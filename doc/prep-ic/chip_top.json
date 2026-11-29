@@ -39,7 +39,7 @@
         "name": "counter1",
         "macro": "counter_top",
         "path": "../../macros/counter",
-        "x": 335.0,
+        "x": 334.84,
         "y": 138.0,
         "rot": 0,
         "io": [
@@ -160,7 +160,7 @@
         "name": "counter2",
         "macro": "counter_top",
         "path": "../../macros/counter",
-        "x": 570.0,
+        "x": 570.04,
         "y": 637.0,
         "rot": 0,
         "io": [],
