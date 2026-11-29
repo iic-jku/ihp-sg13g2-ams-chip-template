@@ -1,0 +1,16 @@
+Power of counter_top from the switching activity of testbenches/cocotb/sim_build/counter_top.vcd
+Liberty: sg13g2_stdcell_typ_1p50V_25C.lib.gz
+
+vcd           219
+unannotated     0
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential            4.124e-05  1.129e-06  1.229e-08  4.238e-05  39.7%
+Combinational         1.078e-05  5.567e-06  4.119e-08  1.638e-05  15.3%
+Clock                 3.546e-05  9.517e-06  3.007e-06  4.798e-05  45.0%
+Macro                 0.000e+00  0.000e+00  0.000e+00  0.000e+00   0.0%
+Pad                   0.000e+00  0.000e+00  0.000e+00  0.000e+00   0.0%
+----------------------------------------------------------------
+Total                 8.747e-05  1.621e-05  3.060e-06  1.067e-04 100.0%
+                          81.9%      15.2%       2.9%
