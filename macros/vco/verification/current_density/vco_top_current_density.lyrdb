@@ -5246,7 +5246,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (27.7,19.66;28.4,25.23)</value>
+    <value>box: (34.995,25.03;35.725,25.23)</value>
     <value>text: 'net net@36.430,23.330, Metal2 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -5597,7 +5597,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (31.855,29.83;32.945,30.43)</value>
+    <value>box: (29.825,30.68;30.035,31.68)</value>
     <value>text: 'net net@29.910,22.330, Metal1 narrower than 14.556 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -5831,7 +5831,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (41.11,25.98;42.35,30.76)</value>
+    <value>box: (32.68,27.07;33.38,31.53)</value>
     <value>text: 'net net@41.980,29.180, Metal2 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -6533,7 +6533,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (25.2,28.67;25.9,28.97)</value>
+    <value>box: (35.975,29.68;36.185,31.68)</value>
     <value>text: 'net net@36.060,30.680, Metal1 narrower than 14.556 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -7417,7 +7417,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (28.755,22.83;29.845,23.43)</value>
+    <value>box: (31.375,30.68;31.585,31.68)</value>
     <value>text: 'net en_b, Metal1 narrower than 14.556 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -7430,7 +7430,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (44.65,2.65;103.84,5.58)</value>
+    <value>box: (35.005,26.05;35.705,29.23)</value>
     <value>text: 'net en_b, Metal2 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -8561,7 +8561,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (27.7,28.67;28.4,28.97)</value>
+    <value>box: (40.045,26.68;40.255,31.68)</value>
     <value>text: 'net net@40.130,29.180, Metal1 narrower than 14.556 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -8574,7 +8574,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (27.7,27.58;28.4,28.92)</value>
+    <value>box: (39.935,5.55;44.15,5.85)</value>
     <value>text: 'net net@40.130,29.180, Metal2 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -9094,7 +9094,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (71.2,0;71.8,3.35)</value>
+    <value>box: (67.265,37;67.765,60.795)</value>
     <value>text: 'net vtune, Metal3 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -9445,7 +9445,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (57.49,11.15;84.51,11.75)</value>
+    <value>box: (34.475,22.08;34.685,23.08)</value>
     <value>text: 'net vbn_buf, Metal1 narrower than 14.556 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -9471,7 +9471,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (3.4,9.65;5.82,9.95)</value>
+    <value>box: (3.435,54.74;4.165,54.94)</value>
     <value>text: 'net vbn_buf, Metal3 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -10771,7 +10771,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (104.47,0.515;120.75,1.125)</value>
+    <value>box: (0.735,31.68;1.465,31.88)</value>
     <value>text: 'net VDD, Metal3 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -12045,7 +12045,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (67.875,41.22;75.285,45.26)</value>
+    <value>box: (63.695,66.5;63.905,68.5)</value>
     <value>text: 'net rf_p, Metal1 narrower than 14.556 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -12058,7 +12058,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (63,40.85;75.285,41.85)</value>
+    <value>box: (63.7,66.535;63.9,68.465)</value>
     <value>text: 'net rf_p, Metal2 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -13345,7 +13345,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (67.875,41.93;75.285,45.97)</value>
+    <value>box: (78.075,66.5;78.285,68.5)</value>
     <value>text: 'net rf_n, Metal1 narrower than 14.556 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -13358,7 +13358,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (67.875,45.34;80,46.34)</value>
+    <value>box: (77.06,66.535;77.26,68.465)</value>
     <value>text: 'net rf_n, Metal2 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -14645,7 +14645,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (58.15,3.47;84.85,10.9)</value>
+    <value>box: (141.575,0.5;141.785,9.94)</value>
     <value>text: 'net VSS, Metal1 narrower than 14.556 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -14658,7 +14658,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (2,8.2;2.6,65.9)</value>
+    <value>box: (8.435,8.45;9.165,8.65)</value>
     <value>text: 'net VSS, Metal2 narrower than 7.278 um, I 14.5556 mA, limit - mA, ratio -'</value>
    </values>
   </item>

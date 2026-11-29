@@ -1,4 +1,4 @@
-Current density of inverter_top in final/gds/inverter_top.gds (PDK ihp-sg13g2, 0.5 s)
+Current density of inverter_top in final/gds/inverter_top.gds (PDK ihp-sg13g2, 0.2 s)
 Limits: SG13G2 Process Specification Rev. 1.2, section 2.15 (11 years at 105 C), resistance: sg13g2_tech.lef (RPERSQ and RESISTANCE)
 Currents: final/current/inverter_top.yaml state amplifier, inverter_top.yaml state amplifier: testbenches/xschem/inverter_top_tb_current.sch: operating point at mos_ff, 1.65 V and 105 C, inputs at VDD/2
 Floor: 0.300 mA (one Cont), a net below it passes without geometry
@@ -14,8 +14,8 @@ Floor: 0.300 mA (one Cont), a net below it passes without geometry
 
 Unresolved (the screen fails and the currents of the devices are not known):
   vout1: 843 elements cannot carry the whole 4.209 mA, and solving the net needs the current of each device
-    Metal1 narrower than 4.209 um at (14.67, 13.59)
-    Metal2 narrower than 2.105 um at (14.67, 13.59)
+    Metal1 narrower than 4.209 um at (14.67, 20.17)
+    Metal2 narrower than 2.105 um at (14.67, 20.17)
     Metal3 narrower than 2.105 um at (34.18, 18.13)
     one Cont at (17.43, 19.46)
     one Cont at (17.43, 19.81)
@@ -26,8 +26,8 @@ Unresolved (the screen fails and the currents of the devices are not known):
     one Cont at (22.95, 28.34)
     one Cont at (22.95, 28.70)
   vout3: 843 elements cannot carry the whole 4.209 mA, and solving the net needs the current of each device
-    Metal1 narrower than 4.209 um at (14.67, 44.15)
-    Metal2 narrower than 2.105 um at (14.67, 44.15)
+    Metal1 narrower than 4.209 um at (14.67, 50.73)
+    Metal2 narrower than 2.105 um at (14.67, 50.73)
     Metal3 narrower than 2.105 um at (34.18, 48.69)
     one Cont at (31.23, 47.88)
     one Cont at (28.47, 48.23)

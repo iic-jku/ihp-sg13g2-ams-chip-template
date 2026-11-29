@@ -1,4 +1,4 @@
-Current density of chip_top_logo_fill in layout/chip_top_logo_fill.gds.gz (PDK ihp-sg13g2, 382.5 s)
+Current density of chip_top_logo_fill in layout/chip_top_logo_fill.gds.gz (PDK ihp-sg13g2, 154.2 s)
 Limits: SG13G2 Process Specification Rev. 1.2, section 2.15 (11 years at 105 C), resistance: sg13g2_tech.lef (RPERSQ and RESISTANCE)
 Currents: flow/current_density/chip_top.yaml
 Black boxes: RM_IHPSG13_* sg13g2_[a-z]* sealring counter_top inverter_top, kept: sg13g2_io_* sg13g2_ip__*

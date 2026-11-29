@@ -1,4 +1,4 @@
-Via redundancy of counter_top in final/gds/counter_top.gds (PDK ihp-sg13g2, 0.4 s)
+Via redundancy of counter_top in final/gds/counter_top.gds (PDK ihp-sg13g2, 0.2 s)
 Black boxes: sg13g2_*
 Nets checked: 83, cuts: 1612, black-box instances: 1027
 Net-opening single cuts: 358 (0 with room for a second cut, 358 without)
