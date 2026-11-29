@@ -92,10 +92,9 @@ _DRC_JOBS_OPT = $(if $(DRC_JOBS),-j $(DRC_JOBS))
 # Override with: make <target> EV_PRECISION=<digits>
 EV_PRECISION ?= 5
 
-# Testbench that writes the pin currents of the current view, and the name of its state (current-view, check-current-density)
-# Override with: make <target> CURRENT_TB=<testbenchname> CURRENT_STATE=<state>
-CURRENT_TB ?= $(TOP)_tb_current
-CURRENT_STATE ?= amplifier
+# Testbench that writes the pin currents of the current view of the CELL cell (current-view)
+# Override with: make current-view CURRENT_TB=<testbenchname>
+CURRENT_TB ?= $(CELL)_tb_current
 
 # Where the currents of the view come from, written into it (the conditions of CURRENT_TB)
 # Override with: make current-view CURRENT_SOURCE="<text>"
@@ -509,17 +508,17 @@ check-via-redundancy: ## Report the single cuts whose failure opens a net of the
 	sak-via-redundancy.py -w $(VIA_RPT_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 .PHONY: check-via-redundancy
 
-current-view: ## Write the current view final/current/<TOP>.yaml, the average current into each pin, from the testbench CURRENT_TB
+current-view: ## Write the current view final/current/<CELL>.yaml, the average current into each pin, from the testbench CURRENT_TB (usage: make current-view [CELL=<cellname>])
 	$(MAKE) sim-xschem TB=$(CURRENT_TB)
 	mkdir -p $(CURRENT_DIR)
-	sak-current-density.py view -o $(CURRENT_DIR)/$(TOP).yaml --gds $(GDS_DIR)/$(TOP).gds --state $(CURRENT_STATE) \
+	sak-current-density.py view -o $(CURRENT_DIR)/$(CELL).yaml --gds $(LAY_DIR)/$(CELL).$(_GDS_EXT) \
 		--source "$(CURRENT_SOURCE)" \
 		--data $(SIM_PLOT_DIR)/data/$(CURRENT_TB).txt
 .PHONY: current-view
 
-check-current-density: ## Check the DC current of the TOP cell against the PDK limits from its current view, a net the screen cannot clear stays unresolved
+check-current-density: ## Check the DC current of the CELL cell against the PDK limits from its current view, a net the screen cannot clear stays unresolved (usage: make check-current-density [CELL=<cellname>])
 	mkdir -p $(CURRENT_RPT_DIR)
-	sak-current-density.py check -w $(CURRENT_RPT_DIR) -v $(CURRENT_DIR)/$(TOP).yaml -s $(CURRENT_STATE) $(GDS_DIR)/$(TOP).gds
+	sak-current-density.py check -w $(CURRENT_RPT_DIR) -v $(CURRENT_DIR)/$(CELL).yaml $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 .PHONY: check-current-density
 # ================================================================================================
 

@@ -19,8 +19,8 @@ keep:
   - "sg13g2_ip__*"
 
 views:
-  - {view: ../../macros/counter/final/current/counter_top.yaml, state: count}
-  - {view: ../../macros/inverter/final/current/inverter_top.yaml, state: amplifier}
+  - {view: ../../macros/counter/final/current/counter_top.yaml}
+  - {view: ../../macros/inverter/final/current/inverter_top.yaml}
 
 # The core logic and the SRAM from the power report of the LibreLane run at its fast corner, over its 1.65 V. The
 # report's Pad group (4.87 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS are

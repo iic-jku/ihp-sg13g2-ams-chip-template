@@ -1,6 +1,6 @@
-Current density of inverter_top in final/gds/inverter_top.gds (PDK ihp-sg13g2, 0.2 s)
+Current density of inverter_top in layout/inverter_top.gds (PDK ihp-sg13g2, 0.2 s)
 Limits: SG13G2 Process Specification Rev. 1.2, section 2.15 (11 years at 105 C), resistance: sg13g2_tech.lef (RPERSQ and RESISTANCE)
-Currents: final/current/inverter_top.yaml state amplifier, inverter_top.yaml state amplifier: testbenches/xschem/inverter_top_tb_current.sch: operating point at mos_ff, 1.65 V and 105 C, inputs at VDD/2
+Currents: final/current/inverter_top.yaml, inverter_top.yaml state default: testbenches/xschem/inverter_top_tb_current.sch: operating point at mos_ff, 1.65 V and 105 C, inputs at VDD/2
 Floor: 0.300 mA (one Cont), a net below it passes without geometry
 
 | Net | I (mA) | Verdict | Stage | Worst ratio | Source of I |

@@ -135,10 +135,9 @@ VTUNE ?= 0 1.5
 # Override with: make sim-corners VPEAK_MAX=<V>
 VPEAK_MAX ?= $(if $(findstring _lpe,$(TB)),1.5,0)
 
-# Testbench whose start-up transient gives the pin currents of the current view, and the name of its state (current-view, check-current-density)
-# Override with: make <target> CURRENT_TB=<testbenchname> CURRENT_STATE=<state>
-CURRENT_TB ?= $(TOP)_tb_tran
-CURRENT_STATE ?= oscillate
+# Testbench whose start-up transient gives the pin currents of the current view of the CELL cell (current-view)
+# Override with: make current-view CURRENT_TB=<testbenchname>
+CURRENT_TB ?= $(CELL)_tb_tran
 
 # Preferred GDS extension: use .gds when available for the CELL, otherwise .klay.gds
 # Resolved per CELL (CELL defaults to TOP), so cells can mix .gds and .klay.gds within one macro.
@@ -710,7 +709,7 @@ check-via-redundancy: ## Report the single cuts whose failure opens a net of the
 .PHONY: check-via-redundancy
 
 # sim_corners.py writes the average VDD current per run, the view takes the higher one of the two tuning ends
-current-view: ## Write the current view final/current/<TOP>.yaml from the start-up transient of CURRENT_TB at mos_ff, res_bcs, 105 C and 1.65 V
+current-view: ## Write the current view final/current/<CELL>.yaml from the start-up transient of CURRENT_TB at mos_ff, res_bcs, 105 C and 1.65 V (usage: make current-view [CELL=<cellname>])
 	$(MAKE) netlist-xschem TB=$(CURRENT_TB)
 	python3 $(SCRIPTS_DIR)/sim_corners.py $(XSCHEM_TB_DIR)/simulations/$(CURRENT_TB).spice \
 		--corners mos_ff --res res_bcs --temps 105 --vdd 1.65 --vtune 0 1.5 --vpeak-max 0 \
@@ -718,14 +717,14 @@ current-view: ## Write the current view final/current/<TOP>.yaml from the start-
 	mkdir -p $(CURRENT_DIR)
 	idd=$$(awk -F, 'NR == 1 {for (i = 1; i <= NF; i++) if ($$i == "idd_ma") c = i; next} c && $$c > m {m = $$c} END {print m}' \
 		$(SIM_PLOT_DIR)/data/$(CURRENT_TB)_current.csv) && \
-	sak-current-density.py view -o $(CURRENT_DIR)/$(TOP).yaml --gds $(GDS_DIR)/$(TOP).gds --state $(CURRENT_STATE) \
+	sak-current-density.py view -o $(CURRENT_DIR)/$(CELL).yaml --gds $(LAY_DIR)/$(CELL).$(_GDS_EXT) \
 		--source "$(XSCHEM_TB_DIR)/$(CURRENT_TB).sch with sim_corners.py: average VDD current of the start-up transient at mos_ff, res_bcs, 105 C and 1.65 V, the higher of vtune 0 and 1.5 V, VSS returns it" \
 		--current VDD=$$idd --current VSS=-$$idd
 .PHONY: current-view
 
-check-current-density: ## Check the DC current of the TOP cell against the PDK limits from its current view, a net the screen cannot clear stays unresolved
+check-current-density: ## Check the DC current of the CELL cell against the PDK limits from its current view, a net the screen cannot clear stays unresolved (usage: make check-current-density [CELL=<cellname>])
 	mkdir -p $(CURRENT_RPT_DIR)
-	sak-current-density.py check -w $(CURRENT_RPT_DIR) -v $(CURRENT_DIR)/$(TOP).yaml -s $(CURRENT_STATE) $(GDS_DIR)/$(TOP).gds
+	sak-current-density.py check -w $(CURRENT_RPT_DIR) -v $(CURRENT_DIR)/$(CELL).yaml $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 .PHONY: check-current-density
 # ================================================================================================
 

@@ -327,7 +327,7 @@ The [inverter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/
 | `make check-boundary`                             | Check that the top cell layout carries the PR boundary box on layer 189 that the chip flow needs. |
 | `make build-top`                                  | Build the analog macro deliverables: PR boundary check, LEF, LIB, Verilog stub, GDS and rendered layout image. |
 | `make check-via-redundancy`                       | Report the single cuts whose failure opens a net of a cell, with a room test for a second cut. |
-| `make current-view` / `check-current-density`     | Write the current view `final/current/<TOP>.yaml` from the testbench `<TOP>_tb_current`, and check the macro against the PDK limits from it. |
+| `make current-view` / `check-current-density`     | Write the current view `final/current/<CELL>.yaml` from the testbench `<CELL>_tb_current`, and check the cell against the PDK limits from it. |
 | `make all`                                        | Write the layouts from their scripts (unless `LAYOUT_SOURCE=manual`), then run the KLayout, gdscheck and Magic verification, the analog macro build flow, all simulations, and the via redundancy and current density checks. |
 | `make clean`                                      | Delete all generated files and folders of the macro, including the CACE outputs. |
 
@@ -345,7 +345,7 @@ The [vco Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/
 | `make snp2le` (`LE_MODEL=<structure|universal>`) | Fit a lumped-element model to the Touchstone file, for ngspice and VACASK.  |
 | `make em-model`                                   | Run `sim-em`, `copy-sparam`, `snp2le` and the ACSP testbench of the coil model. |
 | `make sim-corners` (`TB=<tb>`)                    | Run a start-up transient over MOS and resistor corners, temperatures, `VDD` and `vtune`. |
-| `make current-view`                               | Write the current view `final/current/<TOP>.yaml` from the start-up transient at `mos_ff`, `res_bcs`, 105 C and 1.65 V. |
+| `make current-view`                               | Write the current view `final/current/<CELL>.yaml` from the start-up transient at `mos_ff`, `res_bcs`, 105 C and 1.65 V. |
 | `make sim-tune-lpe`                               | Run the post-layout tuning curve, one ngspice transient per tuning voltage at TT and 27 C. |
 | `make klayout-pex-leads`                          | Extract `vco_top` without the coil and the varactor array for the post-layout testbench. |
 | `make klayout-drc-regular`                        | Run the KLayout DRC of `vco_top` at the regular level, where only the densities the chip's fill meets may fail. |
@@ -3015,8 +3015,8 @@ The currents come from the budget [`flow/current_density/chip_top.yaml`](https:/
 
 ```yaml
 views:
-  - {view: ../../macros/counter/final/current/counter_top.yaml, state: count}
-  - {view: ../../macros/inverter/final/current/inverter_top.yaml, state: amplifier}
+  - {view: ../../macros/counter/final/current/counter_top.yaml}
+  - {view: ../../macros/inverter/final/current/inverter_top.yaml}
 nets:
   VDD:
     loads:
@@ -3027,7 +3027,7 @@ nets:
         source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: sequential, combinational and clock, 503.6 uW over 1.65 V"
 ```
 
-A macro owns its currents. `make current-view` in a macro writes `final/current/<macro>.yaml`, the average current into each pin per operating state. The inverter takes it from the operating point of [`inverter_top_tb_current.sch`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/testbenches/xschem/inverter_top_tb_current.sch) at the worst case of the limits, fast MOS at 1.65 V and 105 C with every input at `VDD/2`, where each inverter draws its highest cross current. The counter takes it from the power of `sim-gl-power-cocotb` (@sec-gl-power) with the fast library at 1.65 V, divided by that voltage. The view records a digest of the macro's GDS, its records without the time stamps, so the chip check refuses a view that is older than the macro's layout instead of reporting stale currents. At the chip level, each macro is a black box whose pin shapes are joined into one node per pin, so the macro's inside counts as ideal, and its pin currents enter there. A LibreLane macro labels one of its supply stripes only, so a pin shape without a label takes the name of the labelled pin it connects to inside the macro.
+A macro owns its currents. `make current-view` in a macro writes `final/current/<macro>.yaml`, the average current into each pin. A view can hold several operating states of a macro, for example on and power-down, and the budget then names the state of each macro. The inverter takes it from the operating point of [`inverter_top_tb_current.sch`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/testbenches/xschem/inverter_top_tb_current.sch) at the worst case of the limits, fast MOS at 1.65 V and 105 C with every input at `VDD/2`, where each inverter draws its highest cross current. The counter takes it from the power of `sim-gl-power-cocotb` (@sec-gl-power) with the fast library at 1.65 V, divided by that voltage. The view records a digest of the macro's GDS, its records without the time stamps, so the chip check refuses a view that is older than the macro's layout instead of reporting stale currents. At the chip level, each macro is a black box whose pin shapes are joined into one node per pin, so the macro's inside counts as ideal, and its pin currents enter there. A LibreLane macro labels one of its supply stripes only, so a pin shape without a label takes the name of the labelled pin it connects to inside the macro.
 
 ```sh
 make -C macros/inverter current-view    # final/current/inverter_top.yaml

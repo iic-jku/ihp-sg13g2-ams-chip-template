@@ -4,8 +4,8 @@ cell: counter_top
 gds: ../gds/counter_top.gds
 gds_digest: 5874bde7359eacef5036767fc8ddf8c35dfef609cf1afbdc28d52ff14638a247
 states:
-  count:
+  default:
     source: 'sim-gl-power-cocotb with sg13g2_stdcell_fast_1p65V_m40C.lib.gz: OpenSTA total power over 1.65 V, VSS returns it'
     pins_ma:
-      VDD: 0.085697
-      VSS: -0.085697
+      VDD: 0.0856364
+      VSS: -0.0856364

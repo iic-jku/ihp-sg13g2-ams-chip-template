@@ -664,7 +664,7 @@ make check-via-redundancy
 make check-via-redundancy CELL=inverter
 ```
 
-**Current view** writes `final/current/inverter_top.yaml`, the average current into each pin, from the operating point of [`inverter_top_tb_current.sch`](testbenches/xschem/inverter_top_tb_current.sch) at the worst case of the current limits: fast MOS at 1.65 V and 105 C, with every input at `VDD/2`, where each inverter draws its highest cross current. The chip's current budget reads it. The view records a digest of `final/gds/inverter_top.gds`, so the chip check refuses it once the layout changes:
+**Current view** writes `final/current/inverter_top.yaml`, the average current into each pin, from the operating point of [`inverter_top_tb_current.sch`](testbenches/xschem/inverter_top_tb_current.sch) at the worst case of the current limits: fast MOS at 1.65 V and 105 C, with every input at `VDD/2`, where each inverter draws its highest cross current. The chip's current budget reads it. The view records a digest of `layout/inverter_top.gds`, so the chip check refuses it once the layout changes. `CELL=<cellname>` writes the view of another cell from its testbench `<cellname>_tb_current.sch`:
 
 ```sh
 make current-view
@@ -674,6 +674,7 @@ make current-view
 
 ```sh
 make check-current-density
+make check-current-density CELL=<cellname>
 ```
 
 
