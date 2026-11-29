@@ -1188,7 +1188,7 @@ To keep the runtime low while still covering the full toolchain, the regression 
 - Only **one** logo (`sg13g2_ip__jku`) is regenerated. It is the only step that exercises the PNG to GDS flow. The other two logos (`sg13g2_ip__jku_names`, `sg13g2_ip__template_name`) use an identical toolchain and reuse their committed views.
 - Exactly **one** CACE parameter set is run (the AC VDD sweep `ac_params`, no Monte Carlo). Swap `ac_params` for `ac_mc_params` / `ac_mm_params` in the target to also exercise the Monte Carlo flow.
 - The vco runs only its layout scripts (`klayout-script-all`), which catch a PDK update that breaks one of them. The chip does not build the vco yet.
-- The current density runs on the inverter, from a current view written by the same run. The chip runs only the via redundancy: the macros the regression rebuilds may differ from their copies in the committed chip GDS, which `check-current-density` refuses.
+- The via redundancy, current view and current density run on the inverter and the counter, and the via redundancy and current density on the chip, from the current views written by the same run.
 
 The regression runs bottom-up: first the inverter macro, the layout scripts of the vco and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo) and finally the chip top-level LibreLane run that integrates the freshly built macros and IP. After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
 
@@ -1207,8 +1207,8 @@ The following tools and flows are checked:
 | KLayout DRC (`sak-drc.sh`) + KLayout LVS (`sak-lvs.sh`) + KLayout PEX (`kpex`) | inverter `klayout-verify CELL=inverter_top` |
 | Magic extract + Netgen LVS (`sak-lvs.sh`) + Magic PEX (`sak-pex.sh`) | inverter `magic-verify CELL=inverter_top` |
 | Magic LEF export + LIB + Verilog stub + `sak-render.py` render | inverter `build-top` |
-| `sak-via-redundancy.py` | inverter and chip `check-via-redundancy` |
-| `sak-current-density.py` (current view and check of a macro) | inverter `current-view`, `check-current-density` |
+| `sak-via-redundancy.py` | inverter, counter and chip `check-via-redundancy` |
+| `sak-current-density.py` (current views, check of a macro and of the chip) | inverter and counter `current-view`, inverter, counter and chip `check-current-density` |
 | Verilator lint | counter `lint-verilog-all` |
 | Icarus Verilog (`iverilog`/`vvp`) | counter `sim-rtl-verilog` |
 | cocotb (RTL + gate-level + timed gate-level with the SDF delays) | counter `sim-rtl-cocotb`, `sim-gl-cocotb`, `sim-gl-sdf-cocotb` |

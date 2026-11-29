@@ -657,7 +657,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/inverter klayout-verify CELL=inverter_top
 	$(MAKE) -C $(MACROS_DIR)/inverter magic-verify CELL=inverter_top
 	$(MAKE) -C $(MACROS_DIR)/inverter build-top
-# 	Via redundancy, and the current view and current density of the GDS that build-top just copied.
+# 	Via redundancy, and the current view and current density of the layout the scripts just wrote.
 	$(MAKE) -C $(MACROS_DIR)/inverter check-via-redundancy
 	$(MAKE) -C $(MACROS_DIR)/inverter current-view
 	$(MAKE) -C $(MACROS_DIR)/inverter check-current-density
@@ -679,6 +679,10 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-cocotb
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-power-cocotb
+# 	Via redundancy, and the current view and current density of the final GDS, whose view the chip check below reads.
+	$(MAKE) -C $(MACROS_DIR)/counter check-via-redundancy
+	$(MAKE) -C $(MACROS_DIR)/counter current-view
+	$(MAKE) -C $(MACROS_DIR)/counter check-current-density
 	$(MAKE) -C $(MACROS_DIR)/counter generate-xspice
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-xschem
 
@@ -691,8 +695,9 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(IP_DIR)/sg13g2_ip__jku all
 # 	librelane-nodrc: full RTL-to-GDS. DRC is skipped for runtime.
 	$(MAKE) librelane-nodrc
-# 	Via redundancy of the committed chip GDS. Its current density stays out: the macros rebuilt above may differ from the copies in that GDS, which the check refuses.
+# 	Via redundancy and current density of the chip GDS, the latter from the current views the macros wrote above.
 	$(MAKE) check-via-redundancy
+	$(MAKE) check-current-density
 .PHONY: regression
 # ================================================================================================
 
