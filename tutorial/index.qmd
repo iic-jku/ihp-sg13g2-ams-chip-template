@@ -3011,7 +3011,7 @@ At the top level every cell but `chip_top` and its via cells is a black box, so 
 2. **Screen.** The whole net current against the narrowest section of every wire and against every single cut. A net that passes is proven, since no element can see more than the whole current. A via array is not judged by its summed capacity here, because its outer cuts carry more than the mean.
 3. **Solve.** Every other net becomes a pixel mesh of its drawn metal, with the pads at 0 V and every load where its current enters. A static resistive solve gives the current of each pixel edge and each cut. A mesh node is the piece of a polygon inside one pixel, and two pieces conduct across the pixel edge they share with the length of metal on it, so the two arms of a hairpin that share a pixel stay apart. The current through each wire cross-section is held against the limit for its width, and the worst single cut of each via array against the limit per cut. Contacts and the diffusion and poly layers are not in the solve: the floor and the screen check the contacts, and a solved net counts the contacts its screen could not clear in a note. The static IR drop at the loads comes out of the same solve.
 
-The currents come from the budget [`flow/current_density/chip_top.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/current_density/chip_top.yaml). It names the cells read only by their pin shapes (the SRAM, the standard cells and the seal ring), the current views of the macros, and the loads of the core logic and the SRAM, each with the source of its number:
+The currents come from the budget [`flow/current_density/chip_top.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/current_density/chip_top.yaml). It names the cells read only by their pin shapes (the SRAM, the standard cells and the seal ring), the current views of the macros, and the loads of the core logic, the decap cells and the SRAM, each with the source of its number. The decap cells leak 0.30 mA at the fast corner, which OpenSTA's power report counts in its Clock group:
 
 ```yaml
 views:
@@ -3023,8 +3023,12 @@ nets:
       - cells: ["sg13g2_[a-z]*"]      # the standard cells (the IO library is uppercase after sg13g2_)
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VDD
-        current_ma: 0.305
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: sequential, combinational and clock, 503.6 uW over 1.65 V"
+        current_ma: 0.0076
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+      - cells: ["sg13g2_decap_*"]
+        pin: VDD
+        current_ma: 0.2976
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V"
 ```
 
 A macro owns its currents. `make current-view` in a macro writes `final/current/<macro>.yaml`, the average current into each pin. A view can hold several operating states of a macro, for example on and power-down, and the budget then names the state of each macro. The inverter takes it from the operating point of [`inverter_top_tb_current.sch`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/testbenches/xschem/inverter_top_tb_current.sch) at the worst case of the limits, fast MOS at 1.65 V and 105 C with every input at `VDD/2`, where each inverter draws its highest cross current. The counter takes it from the power of `sim-gl-power-cocotb` (@sec-gl-power) with the fast library at 1.65 V, divided by that voltage. The view records a digest of the macro's GDS, its records without the time stamps, so the chip check refuses a view that is older than the macro's layout instead of reporting stale currents. At the chip level, each macro is a black box whose pin shapes are joined into one node per pin, so the macro's inside counts as ideal, and its pin currents enter there. A LibreLane macro labels one of its supply stripes only, so a pin shape without a label takes the name of the labelled pin it connects to inside the macro.

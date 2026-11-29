@@ -22,17 +22,23 @@ views:
   - {view: ../../macros/counter/final/current/counter_top.yaml}
   - {view: ../../macros/inverter/final/current/inverter_top.yaml}
 
-# The core logic and the SRAM from the power report of the LibreLane run at its fast corner, over its 1.65 V. The
-# report's Pad group (4.87 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS are
-# listed as pad nets without a current.
+# The core logic, the decap cells and the SRAM from the power report of the LibreLane run at its fast corner, over its
+# 1.65 V. OpenSTA counts cells without signal pins in its Clock group, so the leakage of that group is the decap cells'
+# (41291 cells at 6.0 and 12.0 nW, cell_leakage_power of the fast library), the rest of the logic groups the core logic.
+# The report's Pad group (4.87 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS
+# are listed as pad nets without a current.
 nets:
   VDD:
     loads:
       - cells: ["sg13g2_[a-z]*"]
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VDD
-        current_ma: 0.305
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: sequential, combinational and clock, 503.6 uW over 1.65 V"
+        current_ma: 0.0076
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+      - cells: ["sg13g2_decap_*"]
+        pin: VDD
+        current_ma: 0.2976
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V"
       - cells: ["RM_IHPSG13_*"]
         pin: ["VDD!", "VDDARRAY!"]
         current_ma: 0.168
@@ -42,8 +48,12 @@ nets:
       - cells: ["sg13g2_[a-z]*"]
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VSS
-        current_ma: -0.305
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: sequential, combinational and clock, 503.6 uW over 1.65 V"
+        current_ma: -0.0076
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+      - cells: ["sg13g2_decap_*"]
+        pin: VSS
+        current_ma: -0.2976
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V"
       - cells: ["RM_IHPSG13_*"]
         pin: "VSS!"
         current_ma: -0.168
