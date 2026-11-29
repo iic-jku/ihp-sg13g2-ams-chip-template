@@ -617,7 +617,7 @@ KLayout passes all seven cells at the macro level and `vco_top` at the regular l
 
 ### Current Density
 
-No DRC deck checks electromigration, so the layout scripts do. `check_wire()` and `check_cuts()` in [`vco_layout.py`](scripts/layout/vco_layout.py) hold every DC path of the macro against the limits of the ihp-sg13cmos5l process specification, whose wide-wire and via limits the tech LEF and the layout cheatsheet of this PDK repeat (11 years at 105 C), print the ratio, and stop the script above 1. The limits are 1 mA/um on Metal1 and flat 0.36 mA up to 0.36 um, 2 mA/um on Metal2 to Metal5 and flat 0.6 mA up to 0.3 um, 15 mA/um on TopMetal1, 0.4 mA per cut of Via1 to Via4 and 1.4 mA per cut of TopVia1.
+No DRC deck checks electromigration, so the layout scripts do. `check_wire()` and `check_cuts()` in [`vco_layout.py`](scripts/layout/vco_layout.py) hold every DC path of the macro against the limits of the SG13G2 process specification (Rev. 1.2, section 2.15, 11 years at 105 C), whose wide-wire and via limits the tech LEF and the layout cheatsheet of this PDK repeat, print the ratio, and stop the script above 1. The limits are 1 mA/um on Metal1 and flat 0.36 mA up to 0.36 um, 2 mA/um on Metal2 to Metal5 and flat 0.6 mA up to 0.3 um, 15 mA/um on TopMetal1, 0.4 mA per cut of Via1 to Via4 and 1.4 mA per cut of TopVia1.
 
 The currents are `I_CORE`, `I_TAIL` and `I_BIAS` in the same script: the highest post-layout values at the limits' temperature, FF, `res_bcs` and `VDD` at 1.65 V, 5.9 mA in the core and 7.6 mA in the tail, rounded up. A change of the bias or of `Rct` needs a new look at them. The ten highest ratios:
 
