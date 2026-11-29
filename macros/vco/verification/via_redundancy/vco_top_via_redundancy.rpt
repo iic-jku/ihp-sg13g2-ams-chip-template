@@ -1,5 +1,5 @@
 Via redundancy of vco_top in layout/vco_top.gds (PDK ihp-sg13g2, 0.1 s)
-Nets checked: 22, cuts: 10275, black-box instances: 0
+Nets checked: 20, cuts: 10275, black-box instances: 0
 Net-opening single cuts: 41 (1 with room for a second cut, 40 without)
 By cut layer (room / no room):
   Cont: 0 / 22
@@ -11,7 +11,6 @@ By cell that draws the cut (room / no room):
   vco_bias: 0 / 36
   vco_top: 1 / 2
   vco_buf: 0 / 2
-Cuts that miss a conductor on one side (not checked): TopVia2 16
 Cuts (41 of 41):
   Via4 at (1.1, 0.82) on VDD, Metal4 to Metal5, room for a second cut, drawn in vco_top
   Cont at (34.325, 30.35) on VDD, GatPoly to Metal1, no room, drawn in vco_bias
