@@ -1,4 +1,4 @@
-Via redundancy of vco_top in layout/vco_top.gds (PDK ihp-sg13g2, 0.1 s)
+Via redundancy of vco_top in layout/vco_top.gds (PDK ihp-sg13g2, 0.3 s)
 Nets checked: 22, cuts: 10275, black-box instances: 0
 Net-opening single cuts: 41 (1 with room for a second cut, 40 without)
 By cut layer (room / no room):

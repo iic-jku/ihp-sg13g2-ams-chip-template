@@ -33,7 +33,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (14.32,13.09;39.86,23.17)</value>
+    <value>box: (14.32,13.09;15.02,14.09)</value>
     <value>text: 'net vout1, Metal1 narrower than 4.209 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -46,7 +46,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (14.32,13.09;39.86,23.17)</value>
+    <value>box: (14.32,13.09;15.02,14.09)</value>
     <value>text: 'net vout1, Metal2 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -1333,7 +1333,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (14.32,28.19;39.86,38.27)</value>
+    <value>box: (14.36,28.19;14.98,34.19)</value>
     <value>text: 'net vout2, Metal1 narrower than 4.209 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -1346,7 +1346,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (14.32,28.19;39.86,38.27)</value>
+    <value>box: (14.36,28.19;14.98,34.19)</value>
     <value>text: 'net vout2, Metal2 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -2633,7 +2633,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (14.32,43.65;39.86,53.73)</value>
+    <value>box: (14.32,43.65;15.02,44.65)</value>
     <value>text: 'net vout3, Metal1 narrower than 4.209 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -2646,7 +2646,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (14.32,43.65;39.86,53.73)</value>
+    <value>box: (14.32,43.65;15.02,44.65)</value>
     <value>text: 'net vout3, Metal2 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -3933,7 +3933,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (14.32,58.75;39.86,68.83)</value>
+    <value>box: (14.36,58.75;14.98,64.75)</value>
     <value>text: 'net vout4, Metal1 narrower than 4.209 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -3946,7 +3946,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (14.32,58.75;39.86,68.83)</value>
+    <value>box: (14.36,58.75;14.98,64.75)</value>
     <value>text: 'net vout4, Metal2 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -5259,7 +5259,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (4.995,24.92;49.185,57)</value>
+    <value>box: (4.995,24.92;5.605,26.44)</value>
     <value>text: 'net VDD, Metal4 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -5272,7 +5272,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (4.99,24.92;49.19,57)</value>
+    <value>box: (4.99,24.92;5.61,26.44)</value>
     <value>text: 'net VDD, Metal5 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -6559,7 +6559,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (0,10.4;54.18,71.52)</value>
+    <value>box: (0,10.4;54.18,11.9)</value>
     <value>text: 'net VSS, Metal3 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -6572,7 +6572,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (0.75,10.845;53.43,71.075)</value>
+    <value>box: (0.75,10.845;1.45,11.455)</value>
     <value>text: 'net VSS, Metal4 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>
@@ -6585,7 +6585,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (0.75,10.84;53.43,71.08)</value>
+    <value>box: (0.75,10.84;1.45,11.46)</value>
     <value>text: 'net VSS, Metal5 narrower than 2.105 um, I 4.2095 mA, limit - mA, ratio -'</value>
    </values>
   </item>

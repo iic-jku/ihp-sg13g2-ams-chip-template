@@ -23,7 +23,7 @@ views:
   - {view: ../../macros/inverter/final/current/inverter_top.yaml, state: amplifier}
 
 # The core logic and the SRAM from the power report of the LibreLane run at its fast corner, over its 1.65 V. The
-# report's Pad group (5.17 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS are
+# report's Pad group (4.87 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS are
 # listed as pad nets without a current.
 nets:
   VDD:
@@ -31,8 +31,8 @@ nets:
       - cells: ["sg13g2_[a-z]*"]
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VDD
-        current_ma: 0.326
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: sequential, combinational and clock, 537.7 uW over 1.65 V"
+        current_ma: 0.305
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: sequential, combinational and clock, 503.6 uW over 1.65 V"
       - cells: ["RM_IHPSG13_*"]
         pin: ["VDD!", "VDDARRAY!"]
         current_ma: 0.168
@@ -42,8 +42,8 @@ nets:
       - cells: ["sg13g2_[a-z]*"]
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VSS
-        current_ma: -0.326
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: sequential, combinational and clock, 537.7 uW over 1.65 V"
+        current_ma: -0.305
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: sequential, combinational and clock, 503.6 uW over 1.65 V"
       - cells: ["RM_IHPSG13_*"]
         pin: "VSS!"
         current_ma: -0.168
