@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+# Description: Equivalence check of counter_top: its RTL (gold) against the netlist gate.nl.v (gate).
+# make lec links gate.nl.v to LEC_NETLIST and stdcell.lib.gz to the typical Liberty file of the PDK,
+# then runs in this folder:
+# eqy -f -d work counter_top.eqy
+
+[gold]
+# Synthesis reads the RTL with read_verilog -sv (USE_SLANG is off in config.yaml), and gold with yosys-slang,
+# so that a front end that misreads the RTL cannot do so on both sides
+plugin -i slang
+# The files of MODULES_SIM, --single-unit keeps the defines of constants.sv visible in the other files
+read_slang --single-unit --top counter_top ../../rtl/constants.sv ../../rtl/counter.sv ../../rtl/counter_top.sv
+hierarchy -check -top counter_top
+proc
+flatten -noscopeinfo
+# Makes the clock an input of the proof: EQY's own SBY script assumes one clock,
+# so a flop on the wrong clock net would pass
+clk2fflogic
+
+[gate]
+# The cell functions come from the Liberty file,
+# -ignore_miss_func skips the cells without one (sg13g2_lgcp_1)
+read_liberty -ignore_miss_func stdcell.lib.gz
+read_verilog gate.nl.v
+hierarchy -check -top counter_top
+flatten -noscopeinfo
+# Fails if a cell had no model and stayed a black box
+select -assert-none t:sg13g2_*
+clk2fflogic
+
+[strategy sby]
+use sby
+# Seconds per partition, a partition that runs into it counts as not proved
+timeout 300
+engine abc pdr
