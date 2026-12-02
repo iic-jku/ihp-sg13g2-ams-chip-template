@@ -48,6 +48,7 @@ make regression                    # the CI smoke test
 make -C macros/counter lint-verilog-all     # Verilator lint (template macro)
 make -C macros/counter sim-rtl-verilog      # Icarus Verilog testbench
 make -C macros/counter sim-rtl-cocotb       # cocotb testbench
+make -C macros/counter sim-rtl-xschem       # the RTL in an Xschem testbench (ngspice d_cosim with Icarus Verilog, SIM=verilator for Verilator)
 make -C macros/counter lec                  # prove the final netlist equivalent to the RTL (EQY)
 make -C macros/counter sim-gl-power-cocotb  # OpenSTA power of the final netlist from the gate-level cocotb waveform
 make -C macros/counter all                  # lint, FPGA build, LibreLane, LEC, Magic PEX, simulations
@@ -78,7 +79,7 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 - When the ports of a digital macro change, rebuild its symbol as `macros/README.md` describes (`make symbol-gl`). `symbol-check`, which runs inside `generate-xspice`, rejects pins that no longer match the netlist. The wrapper `testbenches/cocotb/<TOP>_sdf.sv` of `sim-gl-sdf-cocotb` lists the ports too.
 - Analog layout (template `inverter`): `layout/<TOP>.klay.gds` is the KLayout editing source, and `layout/<TOP>.gds` is exported from it with `File > Export Layout For Tapeout` and read by every target. Never hand-edit the exported GDS. Re-export after each layout change and rerun DRC, LVS and PEX. The KLayout scripts `scripts/layout/inverter.py` and `inverter_top.py` write the same four layout files (`make klayout-script-all`, the first step of `make all`) and overwrite a hand edit, so carry a hand edit into them, or set `LAYOUT_SOURCE ?= manual` in the macro `Makefile` for a layout drawn by hand.
 - Keep the PR boundary box (`prBoundary`, layer `189/0`) around a macro top cell. `make check-boundary` checks it, and the chip build fails without it.
-- `<CELL>_pex.sym` is regenerated from `<CELL>.sym` before every extraction, so edit `<CELL>.sym`. Never strip `spectre_format` from a symbol, without it the instances silently drop out of a Spectre/VACASK netlist.
+- `<CELL>_pex.sym` is regenerated from `<CELL>.sym` before every extraction, so edit `<CELL>.sym`. Never strip `spectre_format` from a symbol, without it the instances silently drop out of a Spectre/VACASK netlist. The exception is the `d_cosim` symbol `counter_top_rtl.sym` (template), which only Ngspice simulates.
 
 ## License headers
 
