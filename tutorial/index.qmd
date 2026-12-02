@@ -3019,7 +3019,7 @@ If the chip fails after a change, the header is the first place to look: it show
 - Magic cannot extract IHP's SRAM, because it does not cut a metal line at a separator marker that sits in a child cell. The SRAM is a black box for Netgen (`black_box`), compared by its pin names, while KLayout compares it at device level.
 - Magic extracts each cell on its own. Five small cells inside IHP's IO cells get the implant of a shared diffusion from their neighbor, so on their own they show a well tap that ties the output enable of the bidir pads to `vdd`. Magic reads these cells flat (`magic_flatten`). KLayout evaluates the implant across cells and sees no short, which is how the two engines found the difference.
 
-**The delivery GDS.** `chip_top_logo_fill` holds `chip_top` next to thousands of fill cells and has no labels of its own. KLayout gives `chip_top` no pins there, because no net leaves it, so its reference writes the whole chip under the wrapper's name and the comparer flattens the layout `chip_top` into the wrapper. Magic takes the pins of `chip_top` from its labels and compares it as a cell of its own. Either way, a fill shape that touches a wire of the chip ends up in the comparison.
+**The delivery GDS.** `chip_top_logo_fill` holds `chip_top` next to thousands of fill cells and has no labels of its own. Its KLayout reference writes the whole chip under the wrapper's name, and the comparer flattens the layout `chip_top` into the wrapper. Magic takes the pins of `chip_top` from its labels and compares it as a cell of its own, but under the wrapper, which has no pins, Netgen matches those pins by their connections, so swapped pad labels pass there. Either way, a fill shape that touches a wire of the chip ends up in the comparison.
 
 #### Step 4: Reading the verdict
 
@@ -3028,16 +3028,16 @@ The exit code of an LVS run is not the verdict. The KLayout deck fails the compa
 ```text
 top-level LVS of chip_top_logo_fill, klayout: PASS
 circuit pairs: 89 Match
-expected port mismatches: 312, nets inside the chip, which the wrapper chip_top_logo_fill gives no name
 expected port mismatches: 29, pad nets that the wrapper chip_top_logo_fill names <instance>.<label>, with the label of the reference
+expected port mismatches: 312, unnamed nets in the wrapper chip_top_logo_fill, whose labels only the run on chip_top compares
 devices in the reference, counted flat: 400797
 ```
 
-Every circuit pair has to match. A cell that fails turns every cell above it `Skipped`, without a mismatch of its own, so the summary names the failing cells and why their parents were skipped. To see a mismatch in the layout, open `layout/<CELL>.gds.gz` in KLayout, then `Tools > Netlist Browser` and `File > Open` on the `.lvsdb` of the run folder. The browser shows each circuit pair, the nets and devices that do not match, and highlights them in the layout (@fig-lvs-top-browser). The `.lvsdb` takes 130 to 270 MB and is not committed, `make klayout-lvs` writes it again.
+Every circuit pair has to match, among them the pair of the checked cell, and a report cut off while KLayout writes it fails. A cell that fails turns every cell above it `Skipped`, without a mismatch of its own, so the summary names the failing cells and why their parents were skipped. To see a mismatch in the layout, open `layout/<CELL>.gds.gz` in KLayout, then `Tools > Netlist Browser` and `File > Open` on the `.lvsdb` of the run folder. The browser shows each circuit pair, the nets and devices that do not match, and highlights them in the layout (@fig-lvs-top-browser). The `.lvsdb` takes 130 to 270 MB and is not committed, `make klayout-lvs` writes it again.
 
 ![The KLayout netlist browser on the `.lvsdb` of the planted defect of the next step (`D` and `RESET_B` of a flip-flop in `counter_top` swapped): `counter_top` and its net `NET17` carry the mismatch mark.](fig/lvs_top/lvs_top_browser.png){#fig-lvs-top-browser}
 
-Inside a matched pair KLayout also records errors, and `check` fails on every one except two kinds of port mismatch. On `chip_top` the net of the joined grounds carries both labels, `IOVSS` and `VSS`, where the reference has one port. On `chip_top_logo_fill` KLayout flattens the chip into the wrapper, which has no labels, so the nets inside the chip have no names and the pad nets are named `<instance>.<label>`. `check` accepts the unnamed nets and compares the label of each pad net with the port name of the reference. A missing pad label looks like an unnamed net there, the run on `chip_top` fails on it. Two swapped pad labels fail as a port mismatch, see the next step.
+Inside a matched pair KLayout also records errors, and `check` fails on every one except two kinds of port mismatch. On `chip_top` the net of the joined grounds carries both labels, `IOVSS` and `VSS`, where the reference has one port. On `chip_top_logo_fill` KLayout flattens the chip into the wrapper, which has no labels. The nets inside the chip come out without a name, and so do the supplies `VSS` and `IOVDD`, which belong to the wrapper itself there. The other pad nets are named `<instance>.<label>`. `check` accepts the unnamed nets and compares the label of each named pad net with the port name of the reference. A missing pad label, or a wrong one on `VSS` or `IOVDD`, therefore passes the wrapper run and fails only the run on `chip_top`, so `make all` runs both. Two swapped pad labels fail as a port mismatch, see the next step.
 
 #### Step 5: Proving that the check can fail
 
@@ -3117,7 +3117,7 @@ The comprehensive simulation, build, and DRC pass for the complete chip is run w
 make all
 ```
 
-This calls `build-all` first, then the regular KLayout and gdscheck DRC of `chip_top_logo_fill`, which stops the flow on a violation (see the DRC section above), then the top-level LVS of `chip_top_logo_fill` with KLayout and with Magic + Netgen (@sec-top-lvs), then `sim-all` (RTL and gate-level cocotb, the gate-level power estimate and the gate-level Xschem run), and finally `bondplan`. The simulations therefore run on the netlists that this build has just produced. Depending on the hardware used, `make all` can take a while.
+This calls `build-all` first, then the regular KLayout and gdscheck DRC of `chip_top_logo_fill`, which stops the flow on a violation (see the DRC section above), then the top-level LVS (@sec-top-lvs) of `chip_top` with KLayout and of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then `sim-all` (RTL and gate-level cocotb, the gate-level power estimate and the gate-level Xschem run), and finally `bondplan`. The simulations therefore run on the netlists that this build has just produced. Depending on the hardware used, `make all` can take a while.
 
 ## Releasing for Tapeout
 

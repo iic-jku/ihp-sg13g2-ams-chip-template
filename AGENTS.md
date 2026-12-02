@@ -35,7 +35,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 
 ```sh
 make help                          # targets and variables
-make all                           # build-all, regular KLayout and gdscheck DRC and top-level LVS of chip_top_logo_fill, sim-all, bondplan
+make all                           # build-all, regular KLayout and gdscheck DRC of chip_top_logo_fill, top-level LVS, sim-all, bondplan
 make build-all                     # submodules, bondpad, RF pad, logos, macros, build-top
 make build-top                     # librelane-nodrc, copy reports/GDS/netlists/render, add-logo-fill, render-gds
 make sim-rtl-cocotb                # chip RTL simulation (cocotb on Icarus Verilog)

@@ -576,6 +576,8 @@ all: ## Build, verify, simulate and package the whole chip
 #	$(MAKE) magic-drc CELL=$(TOP)_logo_fill
 	$(MAKE) klayout-drc-regular
 	$(MAKE) gdscheck-drc-regular
+# The run on $(TOP) compares every pad label, the run on the wrapper leaves the labels of its unnamed nets unchecked.
+	$(MAKE) klayout-lvs
 	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) sim-all
