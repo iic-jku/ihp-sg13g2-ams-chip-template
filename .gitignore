@@ -40,5 +40,6 @@ sim_build/
 /macros/*/schematic/xschem/simulations
 /macros/*/testbenches/xschem/simulations
 /macros/*/flow/final
-/macros/*/flow/eqy
+/macros/*/flow/eqy/*
+!/macros/*/flow/eqy/*.eqy
 /macros/*/fpga/*/build/
