@@ -882,7 +882,7 @@ make klayout-lvs CELL=chip_top_logo_fill  # the same on the delivery GDS with lo
 make magic-lvs CELL=chip_top_logo_fill
 ```
 
-`make all` runs both on `chip_top_logo_fill` after the DRC. On a laptop with the `2026.11` image, KLayout took 4 min at 0.9 GB on `chip_top` and 22 min at 2.0 GB on `chip_top_logo_fill`, Magic + Netgen 12 min at 1.4 GB and 16 min at 2.4 GB.
+`make all` runs KLayout on `chip_top` and both engines on `chip_top_logo_fill` after the DRC. On a laptop with the `2026.11` image, KLayout took 4 min at 0.9 GB on `chip_top` and 22 min at 2.0 GB on `chip_top_logo_fill`, Magic + Netgen 12 min at 1.4 GB and 16 min at 2.4 GB.
 
 **Reference netlist.** `klayout-lvs-netlist` and `magic-lvs-netlist` build it with [`scripts/lvs_top.py`](scripts/lvs_top.py) from the netlists the GDS was made from, listed in [`flow/lvs/config.yaml`](flow/lvs/config.yaml), and write it to `netlist/schematic/<CELL>_klayout.cdl` and `netlist/schematic/<CELL>_magic.spice`:
 
@@ -893,7 +893,7 @@ make magic-lvs CELL=chip_top_logo_fill
 | Analog macro `inverter_top` | [`inverter_top_klayout.cdl`](macros/inverter/netlist/schematic/inverter_top_klayout.cdl) / [`inverter_top_magic.spice`](macros/inverter/netlist/schematic/inverter_top_magic.spice), the netlists its own LVS matched |
 | Standard cells | PDK `sg13g2_stdcell.cdl` / `sg13g2_stdcell.spice` |
 | IO cells | PDK `sg13g2_io.cdl` / `sg13g2_io.spice` |
-| SRAM | PDK `RM_IHPSG13_1P_1024x32_c2_bm_bist.cdl` |
+| SRAM | PDK `RM_IHPSG13_1P_1024x32_c2_bm_bist.cdl` / the pin list of the same file, a black box for Netgen |
 
 The script turns the Verilog into subcircuit calls with the pins mapped by name and applies the changes `config.yaml` lists. Each one is a fact of the input files, not of the layout:
 
@@ -912,7 +912,9 @@ The script turns the Verilog into subcircuit calls with the pins mapped by name 
 
 The header of each reference netlist lists every change and the MD5 of every input, so the netlist can be read and checked on its own.
 
-**KLayout** runs `sak-lvs.sh -k`, the PDK's `run_lvs.py` in deep mode with `--disable_tap_extraction`. **Magic + Netgen** runs `lvs_top.py magic`: Magic extracts the GDS hierarchically, because a flat comparison of the chip does not finish, and Netgen compares it with the PDK setup plus the lines `lvs_top.py` adds (`mm_ok` deleted, layout cells without devices ignored by their exact name, `netgen_setup` from `config.yaml`).
+**Reference and schematic.** The reference is digital on top: it starts from the netlist LibreLane placed and routed, so it holds every cell of the layout. The Xschem schematic [`schematic/xschem/chip_top.sch`](schematic/xschem/chip_top.sch) is drawn by hand for the simulations (`sim-gl-xschem`) and the documentation and is no LVS reference. It holds the pads and the four macro instances, but not the SRAM, the glue logic of `chip_core` (the XOR of the SRAM output on `output_PAD[16]`) or the cells LibreLane adds: tie cells, buffers, delay cells of the hold repair, antenna diodes, decaps and fillers. No check compares it with the chip, so a change of the top-level connections starts in `rtl/chip_top.sv` and `rtl/chip_core.sv`, and the schematic follows by hand.
+
+**KLayout** runs `sak-lvs.sh -k`, the PDK's `run_lvs.py` in deep mode with `--disable_tap_extraction`. **Magic + Netgen** runs `lvs_top.py magic`: Magic extracts the GDS hierarchically, because a flat comparison of the chip does not finish, and Netgen compares it with the PDK setup plus the lines `lvs_top.py` adds (`mm_ok` deleted, layout cells without devices ignored by their exact name, `netgen_setup` from `config.yaml`). KLayout compares every cell at device level, the SRAM included. Netgen does the same except for the SRAM, which it compares by its pins (`black_box`).
 
 **Delivery GDS.** `chip_top_logo_fill` holds `chip_top` next to the fill cells and has no labels of its own. The KLayout reference writes the chip under the wrapper's name, and the comparer flattens the layout `chip_top` into the wrapper. Magic gives `chip_top` its pins from its labels, so the Netgen reference calls `chip_top` from a wrapper without pins. Under that wrapper Netgen matches the pins of `chip_top` by their connections, so swapped pad labels pass the Magic + Netgen run of the wrapper.
 

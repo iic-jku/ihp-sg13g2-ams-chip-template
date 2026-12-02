@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="draw.io" version="29.0.3">
   <diagram name="lvs_top_flow" id="lvs-top-flow">
-    <mxGraphModel dx="800" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="680" math="0" shadow="0">
+    <mxGraphModel dx="800" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="695" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -10,7 +10,7 @@
         <mxCell id="inAnalog" value="&lt;b&gt;Analog macros&lt;/b&gt;&lt;br&gt;the netlists their own LVS matched&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size: 12px;&quot;&gt;macros/*/netlist/schematic/&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=12;" parent="1" vertex="1">
           <mxGeometry x="272" y="20" width="235" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="inPdk" value="&lt;b&gt;PDK cells&lt;/b&gt;&lt;br&gt;standard cells, IO cells, SRAM&lt;br&gt;CDL for KLayout, SPICE for Netgen" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=12;" parent="1" vertex="1">
+        <mxCell id="inPdk" value="&lt;b&gt;PDK cells&lt;/b&gt;&lt;br&gt;standard cells, IO cells, SRAM&lt;br&gt;CDL for KLayout, SPICE for Netgen&lt;br&gt;the SRAM as CDL only" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=12;" parent="1" vertex="1">
           <mxGeometry x="525" y="20" width="235" height="80" as="geometry" />
         </mxCell>
         <mxCell id="script" value="&lt;b&gt;&lt;font face=&quot;Courier New&quot;&gt;scripts/lvs_top.py netlist&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;make klayout-lvs-netlist, make magic-lvs-netlist&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=12;" parent="1" vertex="1">
@@ -25,17 +25,17 @@
         <mxCell id="gds" value="&lt;b&gt;Layout&lt;/b&gt;&lt;br&gt;&lt;font face=&quot;Courier New&quot; style=&quot;font-size: 12px;&quot;&gt;layout/&amp;lt;CELL&amp;gt;.gds.gz&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;chip_top or chip_top_logo_fill&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#d5e8d4;strokeColor=#82b366;arcSize=12;" parent="1" vertex="1">
           <mxGeometry x="480" y="260" width="280" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="klayout" value="&lt;b&gt;KLayout&lt;/b&gt;: &lt;font face=&quot;Courier New&quot;&gt;make klayout-lvs&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;&lt;font face=&quot;Courier New&quot;&gt;sak-lvs.sh -k&lt;/font&gt;, the PDK deck in deep mode&lt;br&gt;writes &lt;font face=&quot;Courier New&quot;&gt;&amp;lt;CELL&amp;gt;.lvsdb&lt;/font&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=12;" parent="1" vertex="1">
-          <mxGeometry x="20" y="380" width="360" height="70" as="geometry" />
+        <mxCell id="klayout" value="&lt;b&gt;KLayout&lt;/b&gt;: &lt;font face=&quot;Courier New&quot;&gt;make klayout-lvs&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;&lt;font face=&quot;Courier New&quot;&gt;sak-lvs.sh -k&lt;/font&gt;, the PDK deck in deep mode&lt;br&gt;every cell at device level, the SRAM included&lt;br&gt;writes &lt;font face=&quot;Courier New&quot;&gt;&amp;lt;CELL&amp;gt;.lvsdb&lt;/font&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="380" width="360" height="85" as="geometry" />
         </mxCell>
-        <mxCell id="magic" value="&lt;b&gt;Magic + Netgen&lt;/b&gt;: &lt;font face=&quot;Courier New&quot;&gt;make magic-lvs&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;&lt;font face=&quot;Courier New&quot;&gt;lvs_top.py magic&lt;/font&gt;, hierarchical extraction&lt;br&gt;writes &lt;font face=&quot;Courier New&quot;&gt;&amp;lt;CELL&amp;gt;.lvs.out&lt;/font&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=12;" parent="1" vertex="1">
-          <mxGeometry x="400" y="380" width="360" height="70" as="geometry" />
+        <mxCell id="magic" value="&lt;b&gt;Magic + Netgen&lt;/b&gt;: &lt;font face=&quot;Courier New&quot;&gt;make magic-lvs&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;&lt;font face=&quot;Courier New&quot;&gt;lvs_top.py magic&lt;/font&gt;, hierarchical extraction&lt;br&gt;every cell at device level, the SRAM by its pins&lt;br&gt;writes &lt;font face=&quot;Courier New&quot;&gt;&amp;lt;CELL&amp;gt;.lvs.out&lt;/font&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=12;" parent="1" vertex="1">
+          <mxGeometry x="400" y="380" width="360" height="85" as="geometry" />
         </mxCell>
         <mxCell id="check" value="&lt;b&gt;&lt;font face=&quot;Courier New&quot;&gt;lvs_top.py check&lt;/font&gt;&lt;/b&gt;: the verdict, not the exit code&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot;&gt;KLayout: every circuit pair matched, no error but the expected port mismatches&lt;br&gt;Netgen: Circuits match uniquely, no property errors, no failed pin matching&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;arcSize=12;" parent="1" vertex="1">
-          <mxGeometry x="60" y="500" width="660" height="70" as="geometry" />
+          <mxGeometry x="60" y="515" width="660" height="70" as="geometry" />
         </mxCell>
         <mxCell id="summary" value="&lt;b&gt;&lt;font face=&quot;Courier New&quot;&gt;verification/lvs/&amp;lt;CELL&amp;gt;.&amp;lt;engine&amp;gt;.lvs/&amp;lt;CELL&amp;gt;.lvs.summary&lt;/font&gt;&lt;/b&gt;&lt;br&gt;PASS or FAIL" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f8cecc;strokeColor=#b85450;arcSize=12;" parent="1" vertex="1">
-          <mxGeometry x="150" y="610" width="480" height="50" as="geometry" />
+          <mxGeometry x="150" y="625" width="480" height="50" as="geometry" />
         </mxCell>
         <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#666666;" parent="1" source="inVerilog" target="script" edge="1">
           <mxGeometry relative="1" as="geometry" />
@@ -82,16 +82,16 @@
         <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#666666;" parent="1" source="klayout" target="check" edge="1">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="200" y="475" />
-              <mxPoint x="200" y="475" />
+              <mxPoint x="200" y="490" />
+              <mxPoint x="200" y="490" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#666666;" parent="1" source="magic" target="check" edge="1">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="580" y="475" />
-              <mxPoint x="580" y="475" />
+              <mxPoint x="580" y="490" />
+              <mxPoint x="580" y="490" />
             </Array>
           </mxGeometry>
         </mxCell>
