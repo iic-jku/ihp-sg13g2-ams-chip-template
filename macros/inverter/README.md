@@ -670,7 +670,7 @@ make check-via-redundancy CELL=inverter
 make current-view
 ```
 
-**Current density** (`sak-current-density.py check -v`) checks the macro against the limits of the process from its current view. A net whose current is below what one contact carries passes, and a net whose whole current fits through its narrowest wire and through every single cut passes the screen. Any other net stays unresolved, since solving it needs the current of every transistor. The report and the marker database go to `verification/current_density/`:
+**Current density** (`sak-current-density.py check -v`) checks the macro against the limits of the process from its current view. A net whose current is below what one contact carries passes, and a net whose whole current fits through its narrowest wire and through every single cut passes the screen. Any other net stays unresolved, since solving it needs the current of every transistor, so its wiring is not checked, which a warning at the top of the report says. The report and the marker database go to `verification/current_density/`:
 
 ```sh
 make check-current-density
