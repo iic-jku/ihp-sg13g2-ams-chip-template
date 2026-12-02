@@ -923,11 +923,11 @@ def expected_port_mismatch(msg, cell, top, joins):
         return None
     lay, ref = m.group(1).split(","), m.group(2).upper()
     if cell != top:
-        # the chip is flattened into the wrapper, which has no labels: inner nets get no name, pad nets <instance>.<label>, one prefix per level
+        # the chip is flattened into the wrapper, which has no labels: inner nets and the nets of the wrapper itself (supplies) get no name, pad nets <instance>.<label>
         lay = [re.sub(r"^(\$\d+\.)+", "", n) for n in lay]
         named = [n for n in lay if not re.fullmatch(r"\$I?\d+", n)]
         if not named:
-            return "nets inside the chip, which the wrapper %s gives no name" % cell
+            return "unnamed nets in the wrapper %s, whose labels only the run on %s compares" % (cell, top)
         if all(n.upper() == ref for n in named):
             return "pad nets that the wrapper %s names <instance>.<label>, with the label of the reference" % cell
         lay = named
@@ -948,15 +948,19 @@ def check(args):
             die("no %s, the KLayout run failed (see the log in %s)" % (rel(lvsdb), rel(work)))
         status, bad, expected = collections.Counter(), [], collections.Counter()
         joins = load_config().get("join", []) or []
-        circuit = None
+        circuit, top_pair, closed = None, False, False
         # the circuit pairs of the cross-reference section, X(<layout> <reference> <status> ...), () for none
-        names = {"1": "Match", "W": "MatchWithWarning", "0": "NoMatch", "X": "Mismatch", "S": "Skipped"}
+        names = {"1": "Match", "W": "MatchWithWarning", "0": "Mismatch", "X": "NoMatch", "S": "Skipped"}
         with open(lvsdb, encoding="utf-8", errors="replace") as fh:
             xref = False
             for ln in fh:
                 if ln.startswith("Z("):
                     xref = True
                 elif xref:
+                    if ln.rstrip("\r\n") == ")":
+                        # the section closes at column 0, a report cut off while KLayout wrote it does not
+                        closed = True
+                        continue
                     if re.match(r"\s*M\(E\b", ln):
                         # an error inside a circuit pair, KLayout still counts the pair as matched
                         e = re.search(r"B\('((?:[^'\\]|\\.)*)'\)", ln)
@@ -973,6 +977,7 @@ def check(args):
                     m = re.match(r" X\((\(\)|\S+) (\(\)|\S+) (\S)", ln)
                     if m:
                         circuit = m.group(1)
+                        top_pair = top_pair or circuit.strip("'").lower() == args.cell.lower()
                         st = names.get(m.group(3), m.group(3))
                         status[st] += 1
                         if st not in ("Match", "MatchWithWarning"):
@@ -983,6 +988,10 @@ def check(args):
                         circuit = None
                         status["unparsed"] += 1
                         bad.append("unparsed circuit pair %s" % ln.strip())
+        if not top_pair:
+            bad.append("no circuit pair of %s in the report" % args.cell)
+        if not closed:
+            bad.append("the report ends inside its cross-reference section, KLayout did not finish writing it")
         ok = not bad and status["Match"] + status["MatchWithWarning"] > 0
         rows.append("circuit pairs: %s" % ", ".join("%d %s" % (n, s) for s, n in sorted(status.items())))
         rows += ["expected port mismatches: %d, %s" % (n, why) for why, n in sorted(expected.items())]
