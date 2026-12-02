@@ -75,10 +75,6 @@ OPEN_ARGS ?=
 # Override with: make lec LEC_NETLIST=<netlist>
 LEC_NETLIST ?= final/nl/$(TOP).nl.v
 
-# Time limit of lec per partition in seconds, a partition that runs into it counts as not proved
-# Override with: make lec LEC_TIMEOUT=<seconds>
-LEC_TIMEOUT ?= 300
-
 # Folder structure
 COCOTB_DIR      := testbenches/cocotb
 VERILOG_TB_DIR 	:= testbenches/verilog
@@ -147,7 +143,6 @@ help: ## Show this help message
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
 	@echo 'FORCE=1 lets symbol-gl overwrite an existing symbol instead of refusing.'
 	@echo 'LEC_NETLIST selects the netlist for lec (default: final/nl/$(TOP).nl.v).'
-	@echo 'LEC_TIMEOUT sets the time limit of lec per partition in seconds (default: 300).'
 	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help and clean aborts if $$PDK differs.'
 .PHONY: help
 # ================================================================================================
@@ -477,48 +472,20 @@ magic-pex: ## Run Parasitic Extraction with Magic on the final GDS (usage: make 
 LEC_DIR := flow/eqy
 LEC_LIB := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib.gz
 
-# Read the RTL with the other front end than synthesis (USE_SLANG in config.yaml),
-# so that a front end that misreads the RTL cannot do so on both sides
-ifneq ($(shell grep -Eis '^[[:space:]]*USE_SLANG:[[:space:]]*true' $(LIBRELANE_DIR)/config.yaml),)
-LEC_GOLD_READ := 'read_verilog -sv $(abspath $(MODULES_SIM))'
-else
-LEC_GOLD_READ := 'plugin -i slang' 'read_slang --single-unit --top $(TOP) $(abspath $(MODULES_SIM))'
-endif
-
-# clk2fflogic on both sides makes the clock an input of the proof: EQY's own SBY script assumes one clock,
-# so without it a flop on the wrong clock net would pass
-lec: ## Prove the gate-level netlist equivalent to the RTL with EQY (usage: make lec [LEC_NETLIST=<netlist>] [LEC_TIMEOUT=<seconds>])
+# $(TOP).eqy reads the netlist and the Liberty file under fixed names, so lec links them next to it
+lec: ## Prove the gate-level netlist equivalent to the RTL with EQY (usage: make lec [LEC_NETLIST=<netlist>])
 	@if [ ! -f $(LEC_NETLIST) ]; then \
 		echo "No netlist $(LEC_NETLIST) found. Run 'make build-top' (or 'make copy-final') first."; \
 		exit 1; \
 	fi
+#	Deleted before eqy starts, so that lec-mutant never reads the verdicts of an earlier run
 	rm -rf $(LEC_DIR)/work
-	mkdir -p $(LEC_DIR)
-	@printf '%s\n' \
-		'[gold]' \
-		$(LEC_GOLD_READ) \
-		'hierarchy -check -top $(TOP)' \
-		'proc' \
-		'flatten -noscopeinfo' \
-		'clk2fflogic' \
-		'' \
-		'[gate]' \
-		'read_liberty -ignore_miss_func $(LEC_LIB)' \
-		'read_verilog $(abspath $(LEC_NETLIST))' \
-		'hierarchy -check -top $(TOP)' \
-		'flatten -noscopeinfo' \
-		'select -assert-none t:sg13g2_*' \
-		'clk2fflogic' \
-		'' \
-		'[strategy sby]' \
-		'use sby' \
-		'timeout $(LEC_TIMEOUT)' \
-		'engine abc pdr' > $(LEC_DIR)/$(TOP).eqy
-	cd $(LEC_DIR) && eqy -f $(TOP).eqy -d work
+	ln -sf $(abspath $(LEC_NETLIST)) $(LEC_DIR)/gate.nl.v
+	ln -sf $(LEC_LIB) $(LEC_DIR)/stdcell.lib.gz
+	cd $(LEC_DIR) && eqy -f -d work $(TOP).eqy
 .PHONY: lec
 
 lec-mutant: ## Check that lec catches a difference: change one cell and one clock pin in copies of the netlist and expect lec to fail on each
-	mkdir -p $(LEC_DIR)
 	sed '0,/sg13g2_nand2_1 /s//sg13g2_nor2_1 /' $(LEC_NETLIST) > $(LEC_DIR)/mutant_cell.nl.v
 	sed '0,/\.CLK([^)]*)/s//.CLK(enable_i)/' $(LEC_NETLIST) > $(LEC_DIR)/mutant_clock.nl.v
 #	Only a partition's own FAIL counts: lec also exits non-zero when it never ran a proof
@@ -535,6 +502,8 @@ lec-mutant: ## Check that lec catches a difference: change one cell and one cloc
 			exit 1; \
 		fi; \
 	done
+#	Points gate.nl.v back at LEC_NETLIST for an eqy run by hand
+	ln -sf $(abspath $(LEC_NETLIST)) $(LEC_DIR)/gate.nl.v
 .PHONY: lec-mutant
 # ================================================================================================
 
@@ -555,7 +524,7 @@ all: ## Lint, build, verify and simulate the macro
 
 # Clean Target
 clean: ## Delete all generated files and folders (LibreLane runs, final, netlists, render, reports, simulation and FPGA outputs)
-	rm -rf $(LIBRELANE_DIR)/runs $(FLOW_FINAL_DIR) $(LEC_DIR)
+	rm -rf $(LIBRELANE_DIR)/runs $(FLOW_FINAL_DIR) $(LEC_DIR)/work $(LEC_DIR)/gate.nl.v $(LEC_DIR)/stdcell.lib.gz $(LEC_DIR)/mutant_*.nl.v
 	rm -rf $(FINAL_DIR)
 	rm -rf $(NET_NL_DIR) $(NET_PNL_DIR) $(NET_SPICE_DIR) $(XSPICE_DIR) $(NET_PEX_DIR)
 	rm -rf $(RENDER_IMG_DIR)
