@@ -58,3 +58,7 @@ nets:
         pin: "VSS!"
         current_ma: -0.168
         source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: macro, 276.9 uW over 1.65 V"
+
+# The static IR drop on the chip at each load, the drop on VDD plus the rise on VSS. The package and the board drop more.
+ir_drop:
+  - {supply: VDD, ground: VSS, max_mv: 75, source: "doc/specifications.md: 5 % of the 1.5 V core supply"}

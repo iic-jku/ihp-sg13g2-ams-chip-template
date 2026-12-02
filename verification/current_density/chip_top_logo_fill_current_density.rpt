@@ -1,4 +1,4 @@
-Current density of chip_top_logo_fill in layout/chip_top_logo_fill.gds.gz (PDK ihp-sg13g2, 395.1 s)
+Current density of chip_top_logo_fill in layout/chip_top_logo_fill.gds.gz (PDK ihp-sg13g2, 302.2 s)
 Limits: SG13G2 Process Specification Rev. 1.2, section 2.15 (11 years at 105 C), resistance: sg13g2_tech.lef (RPERSQ and RESISTANCE)
 Currents: flow/current_density/chip_top.yaml
 Black boxes: RM_IHPSG13_* sg13g2_[a-z]* sealring counter_top inverter_top, kept: sg13g2_io_* sg13g2_ip__*
@@ -39,11 +39,11 @@ Worst element per net and layer:
 | VSS | Via1 | - | 171 | 0.0052 | 0.4000 | 0.01 | (164.19, 484.04) |
 | VSS | TopMetal1 | 2.200 | - | 0.4263 | 33.0000 | 0.01 | (1141.08, 681.60) |
 
-Pads of the solved nets (current from the solve, limit: the pad's current when the worst element between its opening and the far side of its IO cell reaches its limit):
-| Net | Pad at (um) | IO cell | I (mA) | Worst from opening to cell | Ratio | Limit (mA) |
-|---|---|---|---|---|---|---|
-| VDD | (105.00, 629.00) | sg13g2_IOPadVdd | 9.0635 | Metal5 at (289.00, 666.83) | 0.02 | 499.2 |
-| VSS | (105.00, 515.00) | sg13g2_IOPadVss | 9.0635 | Metal3 at (135.60, 547.97) | 0.17 | 53.6 |
+Pads of the solved nets (current from the solve, drop: the largest IR drop between its opening and the far side of its IO cell, limit: the pad's current when the worst element there reaches its limit):
+| Net | Pad at (um) | IO cell | I (mA) | Drop (mV) | Worst from opening to cell | Ratio | Limit (mA) |
+|---|---|---|---|---|---|---|---|
+| VDD | (105.00, 629.00) | sg13g2_IOPadVdd | 9.0635 | 0.73 | Metal5 at (289.00, 666.83) | 0.02 | 499.2 |
+| VSS | (105.00, 515.00) | sg13g2_IOPadVss | 9.0635 | 5.65 | Metal3 at (135.60, 547.97) | 0.17 | 53.6 |
 
 IO cell pins with a published rating (sg13g2_io.v, cell_description of sg13g2_IOPadAnalog):
 | Pin | At (um) | Net | I (mA) | Rating (mA) | Ratio |
@@ -61,6 +61,11 @@ Note on VDD: pixel raised from 0.5 to 1.174 um to stay below 1000000 nodes
 Note on VDD: 13834 cuts to device layers (contacts) fail the screen and are not in the solve, so they are not judged
 Note on VSS: pixel raised from 0.5 to 1.200 um to stay below 1000000 nodes
 Note on VSS: 12542 cuts to device layers (contacts) fail the screen and are not in the solve, so they are not judged
+
+IR drop against the limits (at the worst load instance, the drop on the supply plus the rise on the ground):
+| Supply | Ground | Cells | Worst at | Supply (mV) | Ground (mV) | Sum (mV) | Limit (mV) | Ratio | Verdict | Source of the limit |
+|---|---|---|---|---|---|---|---|---|---|---|
+| VDD | VSS | all | inverter_top at (1107.09, 894.82) | 9.38 | 13.94 | 23.31 | 75.00 | 0.31 | pass | doc/specifications.md: 5 % of the 1.5 V core supply |
 
 Static IR drop at the loads (mV, from the sources of the net):
   VSS inverter_top/VSS: 13.94

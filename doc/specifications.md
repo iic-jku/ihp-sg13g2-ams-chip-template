@@ -29,6 +29,7 @@ Related documents:
 | Core area           | 0.87 mm × 0.87 mm: `CORE_AREA: [365, 365, 1235, 1235]`                                                           |
 | Clock frequency     | 50 MHz (`CLOCK_PERIOD: 20` ns in [config.yaml](../flow/librelane/config.yaml))                                   |
 | Core supply         | 1.5 V                                                                                                            |
+| Core IR drop        | At most 75 mV static on chip at each load, the drop on `VDD` plus the rise on `VSS`: 5 % of 1.5 V, half the margin to the slow STA corner at 1.35 V |
 | I/O supply          | 3.3 V                                                                                                            |
 | Total bondpads      | 32 (8 per side), see [pinout.md](pinout.md)                                                                     |
 | Packaging           | QFN-32                                                                                                           |
