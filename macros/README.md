@@ -94,7 +94,7 @@ The new macro still implements the copied design under its new name. What follow
 
 #### From the Counter (Digital)
 
-1. Replace the RTL in `rtl/` and adjust `MODULES_SYNTH` and `MODULES_SIM` in the `Makefile` when you add or drop files. `rtl/constants.sv` keeps its name, its macros were renamed with the rest.
+1. Replace the RTL in `rtl/` and adjust `MODULES_SYNTH` and `MODULES_SIM` in the `Makefile` and the `read_slang` line of the EQY script `flow/eqy/<NAME>_top.eqy` when you add or drop files. `rtl/constants.sv` keeps its name, its macros were renamed with the rest.
 2. When the ports change, delete both symbols in `schematic/xschem/` instead of editing them. An edited copy of the counter symbol looks plausible, but `make symbol-check` rejects every pin that no longer matches a port. Harden once, scaffold the symbol from the ports of the hardened design, arrange it, and only then run the full flow:
 
     ```sh

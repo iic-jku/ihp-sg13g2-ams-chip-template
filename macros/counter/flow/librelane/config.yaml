@@ -24,6 +24,7 @@ VERILOG_FILES: ["dir::../../rtl/constants.sv",
 "dir::../../rtl/counter_top.sv"]
 
 # Enable plugin for better SystemVerilog support
+# When on, change the RTL read in flow/eqy/counter_top.eqy to read_verilog -sv, so that lec keeps the other front end
 # USE_SLANG: True
 
 # Slightly smaller file sizes
