@@ -2959,7 +2959,7 @@ make magic-lvs CELL=chip_top_logo_fill
 
 `make all` runs KLayout on `chip_top` and both engines on `chip_top_logo_fill`, the GDS that goes to the foundry. On a laptop with the `2026.11` image, KLayout needs 4 min on `chip_top` and 22 min on `chip_top_logo_fill`, Magic + Netgen 12 and 16 min, all with less than 2.5 GB of memory. The two engines are independent: they extract the layout with different rule decks and compare with different algorithms, so a pass in both is stronger than a pass in one. KLayout compares every cell down to its devices, the SRAM included, and Magic + Netgen every cell except the inside of the SRAM, which it compares by its pins (Step 3). @fig-lvs-top-flow shows the steps below in one picture.
 
-![The top-level LVS: `scripts/lvs_top.py` assembles the reference netlist from the netlists the GDS was made from and the fixes in `flow/lvs/config.yaml`, KLayout and Magic + Netgen compare it with the layout, and `lvs_top.py check` takes the verdict from their reports.](fig/lvs_top/lvs_top_flow.svg){#fig-lvs-top-flow}
+![The top-level LVS: `scripts/lvs_top.py` assembles the reference netlist from the netlists the GDS was made from and the fixes in `flow/lvs/config.yaml`, KLayout and Magic + Netgen compare it with the layout, `sak-lvs.sh` gives the KLayout verdict and `lvs_top.py check` the Netgen verdict and both summaries.](fig/lvs_top/lvs_top_flow.svg){#fig-lvs-top-flow}
 
 #### Step 1: The netlists that describe the chip
 
@@ -3014,7 +3014,7 @@ If the chip fails after a change, the header is the first place to look: it show
 
 #### Step 3: Extracting and comparing
 
-**KLayout** runs `sak-lvs.sh -k`, the PDK's `run_lvs.py` in deep mode, which keeps the hierarchy of the GDS. It extracts devices and nets per cell, pairs the layout cells with the reference subcircuits by name, flattens every cell that has no partner, and compares pair by pair, bottom-up.
+**KLayout** runs `sak-lvs.sh -k`, the PDK's `run_lvs.py` in deep mode, which keeps the hierarchy of the GDS. The options `-J VSS,IOVSS`, and `-W` on the wrapper, come from `config.yaml` through `lvs_top.py sak-args` (Step 4). It extracts devices and nets per cell, pairs the layout cells with the reference subcircuits by name, flattens every cell that has no partner, and compares pair by pair, bottom-up.
 
 **Magic + Netgen** runs `lvs_top.py magic`. Magic extracts the GDS hierarchically: a flat chip of several hundred thousand devices is a comparison that does not finish. Netgen then compares cell by cell with the PDK's setup and flattens a cell that does not match before it gives up. Two properties of Magic need a setting in `config.yaml`:
 
@@ -3025,21 +3025,30 @@ If the chip fails after a change, the header is the first place to look: it show
 
 #### Step 4: Reading the verdict
 
-The exit code of an LVS run is not the verdict. The KLayout deck fails the comparison on two kinds of port mismatch that the reference fixes cause (see below), and a cell that fails turns its parents `Skipped` instead of failing them. `lvs_top.py check` therefore reads the result itself and writes `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary` (and the same for Magic):
+The verdict of the PDK deck is not the verdict here. The deck fails the comparison on two kinds of port mismatch that the reference fixes cause (see below), and a cell that fails turns its parents `Skipped` instead of failing them. For KLayout, `sak-lvs.sh` therefore reads the `.lvsdb` itself, told by `-J` and `-W` which port mismatches the fixes cause, and `lvs_top.py check` records its exit code with the counts of the report in `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary`. For Magic, `lvs_top.py check` decides from the Netgen report and writes the same file into `<CELL>.magic.lvs/`:
 
 ```text
 top-level LVS of chip_top_logo_fill, klayout: PASS
+verdict of sak-lvs.sh -k -J VSS,IOVSS -W: exit code 0
 circuit pairs: 89 Match
-expected port mismatches: 29, pad nets that the wrapper chip_top_logo_fill names <instance>.<label>, with the label of the reference
-expected port mismatches: 312, unnamed nets in the wrapper chip_top_logo_fill, whose labels only the run on chip_top compares
+port mismatches inside matched pairs: 341, all accepted by sak-lvs.sh
 devices in the reference, counted flat: 400797
 ```
 
-Every circuit pair has to match, among them the pair of the checked cell, and a report cut off while KLayout writes it fails. A cell that fails turns every cell above it `Skipped`, without a mismatch of its own, so the summary names the failing cells and why their parents were skipped. To see a mismatch in the layout, open `layout/<CELL>.gds.gz` in KLayout, then `Tools > Netlist Browser` and `File > Open` on the `.lvsdb` of the run folder. The browser shows each circuit pair, the nets and devices that do not match, and highlights them in the layout (@fig-lvs-top-browser). The `.lvsdb` takes 130 to 270 MB and is not committed, `make klayout-lvs` writes it again.
+`sak-lvs.sh` itself prints which port mismatches it accepted, here on the wrapper:
+
+```text
+[INFO] KLayout: 29 accepted port mismatches, pad nets the wrapper names <instance>.<label>, with the label of the netlist.
+[INFO] KLayout: 312 accepted port mismatches, unnamed nets in the wrapper.
+[WARNING] KLayout: with -W the labels of unnamed nets are not compared, so a missing pad label passes. Run the design cell itself without -W to check the labels.
+[INFO] KLayout LVS is OK, schematic/netlist and layout match!
+```
+
+Every circuit pair has to match, among them the pair of the checked cell, and a report cut off while KLayout writes it fails. A cell that fails turns every cell above it `Skipped`, without a mismatch of its own, and `sak-lvs.sh` lists every pair that did not match, the skipped parents included. To see a mismatch in the layout, open `layout/<CELL>.gds.gz` in KLayout, then `Tools > Netlist Browser` and `File > Open` on the `.lvsdb` of the run folder. The browser shows each circuit pair, the nets and devices that do not match, and highlights them in the layout (@fig-lvs-top-browser). The `.lvsdb` takes 130 to 270 MB and is not committed, `make klayout-lvs` writes it again.
 
 ![The KLayout netlist browser on the `.lvsdb` of the planted defect of the next step (`D` and `RESET_B` of a flip-flop in `counter_top` swapped): `counter_top` and its net `NET17` carry the mismatch mark.](fig/lvs_top/lvs_top_browser.png){#fig-lvs-top-browser}
 
-Inside a matched pair KLayout also records errors, and `check` fails on every one except two kinds of port mismatch. On `chip_top` the net of the joined grounds carries both labels, `IOVSS` and `VSS`, where the reference has one port. On `chip_top_logo_fill` KLayout flattens the chip into the wrapper, which has no labels. The nets inside the chip come out without a name, and so do the supplies `VSS` and `IOVDD`, which belong to the wrapper itself there. The other pad nets are named `<instance>.<label>`. `check` accepts the unnamed nets and compares the label of each named pad net with the port name of the reference. A missing pad label, or a wrong one on `VSS` or `IOVDD`, therefore passes the wrapper run and fails only the run on `chip_top`, so `make all` runs both. Two swapped pad labels fail as a port mismatch, see the next step.
+Inside a matched pair KLayout also records errors, and `sak-lvs.sh` fails on every one except two kinds of port mismatch. On `chip_top` the net of the joined grounds carries both labels, `IOVSS` and `VSS`, where the reference has one port, which `-J VSS,IOVSS` accepts. On `chip_top_logo_fill` KLayout flattens the chip into the wrapper, which has no labels. The nets inside the chip come out without a name, and so do the supplies `VSS` and `IOVDD`, which belong to the wrapper itself there. The other pad nets are named `<instance>.<label>`. With `-W`, `sak-lvs.sh` accepts the unnamed nets and compares the label of each named pad net with the port name of the reference. A missing pad label, or a wrong one on `VSS` or `IOVDD`, therefore passes the wrapper run and fails only the run on `chip_top`, so `make all` runs both. Two swapped pad labels fail as a port mismatch, see the next step.
 
 #### Step 5: Proving that the check can fail
 
@@ -3047,8 +3056,7 @@ A check that passes is only worth something if a wrong chip fails it. `lvs_top.p
 
 ```sh
 python3 scripts/lvs_top.py netlist --engine klayout --top chip_top --cell chip_top --plant counter_top/_66_:D,RESET_B -o /tmp/planted.cdl
-sak-lvs.sh -k -w /tmp/planted -s /tmp/planted.cdl -l layout/chip_top.gds.gz -c chip_top
-python3 scripts/lvs_top.py check --engine klayout --cell chip_top --work /tmp/planted/chip_top.klayout.lvs
+sak-lvs.sh -k -J VSS,IOVSS -w /tmp/planted -s /tmp/planted.cdl -l layout/chip_top.gds.gz -c chip_top   # must exit 1
 ```
 
 One planted defect per kind of cell, with the KLayout result on `chip_top`:
@@ -3064,7 +3072,7 @@ One planted defect per kind of cell, with the KLayout result on `chip_top`:
 
 The last line is no hole in the check. The chip ties every unused SRAM input with a tie cell of its own, so two tied inputs are interchangeable: the netlist with the swap is the same graph as the one without it. LVS compares connectivity, not names, and so cannot tell such pins apart. A planted defect only proves something if it swaps two nets that the chip treats differently.
 
-With Magic + Netgen (`lvs_top.py netlist --engine magic --plant ...`, then `lvs_top.py magic --ref <file> --work <dir>`), the flip-flop swap fails too, and the swapped pad labels fail pin matching. The changed W is subtler: Netgen still ends with `Circuits match uniquely.` and reports the difference only as a property error, which is why `lvs_top.py check` fails a run on property errors as well.
+With Magic + Netgen (`lvs_top.py netlist --engine magic --plant ...`, then `lvs_top.py magic --ref <file> --work <dir>`), the flip-flop swap fails too, the swapped pad labels fail pin matching, and the two SRAM swaps end as with KLayout: the `A_CLK` swap fails, the `A_DIN<0>` swap passes. The changed W is subtler: Netgen still ends with `Circuits match uniquely.` and reports the difference only as a property error, which is why `lvs_top.py check` fails a run on property errors as well.
 
 #### What it does not check
 

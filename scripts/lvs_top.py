@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-# Description: Top-level LVS: builds the transistor-level reference netlist of the chip, runs Magic + Netgen on it, and checks the result of KLayout or Netgen.
+# Description: Top-level LVS: builds the transistor-level reference netlist of the chip, runs Magic + Netgen on it, judges the Netgen result and records the KLayout verdict of sak-lvs.sh.
 #
 # LibreLane's own LVS compares the DEF with every cell and macro as a LEF abstract.
 # This one compares the GDS with a reference netlist assembled from the netlists the GDS was made from (flow/lvs/config.yaml): the powered Verilog of the chip and of every digital macro, the cell netlists of the PDK and the LVS netlist of every analog macro.
@@ -10,7 +10,8 @@
 #
 # usage: lvs_top.py netlist --engine klayout|magic --top <top> --cell <cell> [-o <file>] [--plant <spec>]
 #        lvs_top.py magic --top <top> --cell <cell> [--gds <file>] [--ref <file>] [--work <dir>]
-#        lvs_top.py check --engine klayout|magic [--top <top>] --cell <cell> [--work <dir>]
+#        lvs_top.py sak-args --top <top> --cell <cell>
+#        lvs_top.py check --engine klayout|magic [--top <top>] --cell <cell> [--work <dir>] [--rc <exit code of sak-lvs.sh>]
 # <cell> is the top cell of layout/<cell>.gds.gz: <top> itself, or a wrapper cell that holds <top>.
 import argparse
 import collections
@@ -916,25 +917,14 @@ def run_magic(args):
 
 
 # --- verdict -------------------------------------------------------------------------------------------------------
-def expected_port_mismatch(msg, cell, top, joins):
-    """Why a port mismatch that KLayout reports follows from the reference fixes, or None for a real one."""
-    m = re.match(r"Port mismatch '([^']*)' vs\. '([^']*)'$", msg)
-    if not m:
-        return None
-    lay, ref = m.group(1).split(","), m.group(2).upper()
+def sak_args(top, cell):
+    """The sak-lvs.sh options of the KLayout run: -J per joined group of config.yaml (the net the reference keeps first), -W on a wrapper."""
+    args = []
+    for group in load_config().get("join", []) or []:
+        args += ["-J", ",".join(group)]
     if cell != top:
-        # the chip is flattened into the wrapper, which has no labels: inner nets and the nets of the wrapper itself (supplies) get no name, pad nets <instance>.<label>
-        lay = [re.sub(r"^(\$\d+\.)+", "", n) for n in lay]
-        named = [n for n in lay if not re.fullmatch(r"\$I?\d+", n)]
-        if not named:
-            return "unnamed nets in the wrapper %s, whose labels only the run on %s compares" % (cell, top)
-        if all(n.upper() == ref for n in named):
-            return "pad nets that the wrapper %s names <instance>.<label>, with the label of the reference" % cell
-        lay = named
-    for group in joins:
-        if {n.upper() for n in lay} == {n.upper() for n in group} and ref == group[0].upper():
-            return "the layout keeps both labels of the joined nets %s" % ", ".join(group)
-    return None
+        args.append("-W")
+    return args
 
 
 def check(args):
@@ -943,12 +933,13 @@ def check(args):
     work = args.work or os.path.join(ROOT, "verification", "lvs", "%s.%s.lvs" % (args.cell, engine))
     rows, ok = [], True
     if engine == "klayout":
+        # sak-lvs.sh -k judges the .lvsdb with the options of sak_args, this records its verdict with the counts of the report
+        if args.rc is None:
+            die("check --engine klayout records the verdict of sak-lvs.sh, pass its exit code with --rc")
         lvsdb = os.path.join(work, args.cell + ".lvsdb")
         if not os.path.isfile(lvsdb):
             die("no %s, the KLayout run failed (see the log in %s)" % (rel(lvsdb), rel(work)))
-        status, bad, expected = collections.Counter(), [], collections.Counter()
-        joins = load_config().get("join", []) or []
-        circuit, top_pair, closed = None, False, False
+        status, ports = collections.Counter(), 0
         # the circuit pairs of the cross-reference section, X(<layout> <reference> <status> ...), () for none
         names = {"1": "Match", "W": "MatchWithWarning", "0": "Mismatch", "X": "NoMatch", "S": "Skipped"}
         with open(lvsdb, encoding="utf-8", errors="replace") as fh:
@@ -957,49 +948,19 @@ def check(args):
                 if ln.startswith("Z("):
                     xref = True
                 elif xref:
-                    if ln.rstrip("\r\n") == ")":
-                        # the section closes at column 0, a report cut off while KLayout wrote it does not
-                        closed = True
-                        continue
-                    if re.match(r"\s*M\(E\b", ln):
-                        # an error inside a circuit pair, KLayout still counts the pair as matched
-                        e = re.search(r"B\('((?:[^'\\]|\\.)*)'\)", ln)
-                        if not e:
-                            bad.append("%s: unparsed error %s" % (circuit, ln.strip()))
-                            continue
-                        msg = re.sub(r"\\(.)", r"\1", e.group(1))
-                        why = expected_port_mismatch(msg, args.cell, top, joins)
-                        if why:
-                            expected[why] += 1
-                        else:
-                            bad.append("%s: %s" % (circuit, msg))
-                        continue
                     m = re.match(r" X\((\(\)|\S+) (\(\)|\S+) (\S)", ln)
                     if m:
-                        circuit = m.group(1)
-                        top_pair = top_pair or circuit.strip("'").lower() == args.cell.lower()
-                        st = names.get(m.group(3), m.group(3))
-                        status[st] += 1
-                        if st not in ("Match", "MatchWithWarning"):
-                            why = re.search(r"B\('(.*)'\)", ln)
-                            bad.append("%s / %s: %s%s" % (m.group(1), m.group(2), st,
-                                                          (", " + why.group(1).replace("\\n", " ")) if why else ""))
-                    elif ln.startswith(" X("):
-                        circuit = None
-                        status["unparsed"] += 1
-                        bad.append("unparsed circuit pair %s" % ln.strip())
-        if not top_pair:
-            bad.append("no circuit pair of %s in the report" % args.cell)
-        if not closed:
-            bad.append("the report ends inside its cross-reference section, KLayout did not finish writing it")
-        ok = not bad and status["Match"] + status["MatchWithWarning"] > 0
+                        status[names.get(m.group(3), m.group(3))] += 1
+                    elif re.match(r"\s*M\(E B\('Port mismatch ", ln):
+                        ports += 1
+        ok = args.rc == 0
+        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-k"] + sak_args(top, args.cell)), args.rc))
         rows.append("circuit pairs: %s" % ", ".join("%d %s" % (n, s) for s, n in sorted(status.items())))
-        rows += ["expected port mismatches: %d, %s" % (n, why) for why, n in sorted(expected.items())]
+        rows.append("port mismatches inside matched pairs: %d%s" % (ports, ", all accepted by sak-lvs.sh" if ok else ""))
         ref = os.path.join(ROOT, "netlist", "schematic", args.cell + SUFFIX["klayout"])
         if os.path.isfile(ref):
             # the deck simplifies the layout netlist before it writes it, so a flat count of that file is no comparison
             rows.append("devices in the reference, counted flat: %d" % flat_devices(spice_blocks(ref), args.cell))
-        rows += ["not matched: " + b for b in bad]
     else:
         report = os.path.join(work, args.cell + ".lvs.out")
         if not os.path.isfile(report):
@@ -1047,16 +1008,22 @@ def main():
     p.add_argument("--gds", help="layout (default layout/<cell>.gds.gz)")
     p.add_argument("--ref", help="reference netlist (default netlist/schematic/<cell>_magic.spice)")
     p.add_argument("--work", help="run folder (default verification/lvs/<cell>.magic.lvs)")
-    p = sub.add_parser("check", help="read the result of a run and decide")
+    p = sub.add_parser("sak-args", help="print the sak-lvs.sh options of the KLayout run")
+    p.add_argument("--top", required=True)
+    p.add_argument("--cell", required=True)
+    p = sub.add_parser("check", help="judge a Netgen run, or record the KLayout verdict of sak-lvs.sh, and write the summary")
     p.add_argument("--engine", choices=SUFFIX, required=True)
     p.add_argument("--top", help="the chip, when <cell> is a wrapper that holds it (default <cell>)")
     p.add_argument("--cell", required=True)
     p.add_argument("--work", help="run folder (default verification/lvs/<cell>.<engine>.lvs)")
+    p.add_argument("--rc", type=int, help="KLayout only: the exit code of sak-lvs.sh, which is the verdict")
     args = ap.parse_args()
     if args.cmd == "netlist":
         build(args)
     elif args.cmd == "magic":
         run_magic(args)
+    elif args.cmd == "sak-args":
+        print(" ".join(sak_args(args.top, args.cell)))
     else:
         sys.exit(check(args))
 
