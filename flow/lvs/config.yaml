@@ -55,7 +55,7 @@ flatten:
     - sg13g2_IOPadAnalog
     - sg13g2_IOPadInOut30mA
     - sg13g2_IOPadOut30mA
-    # The SRAM GDS draws these gates flat in BLDRV, DEC04 and the column and row logic, where the CDL calls them.
+    # In BLDRV, DEC04 and the column and row logic the SRAM GDS places other numbers of these gates than the CDL calls (BLDRV: 5 in the CDL, none in the GDS).
     - RSC_IHPSG13_CINVX2
     - RSC_IHPSG13_CINVX4
     - RSC_IHPSG13_CINVX8

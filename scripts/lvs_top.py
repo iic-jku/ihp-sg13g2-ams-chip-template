@@ -937,25 +937,35 @@ def check(args):
         if args.rc is None:
             die("check --engine klayout records the verdict of sak-lvs.sh, pass its exit code with --rc")
         lvsdb = os.path.join(work, args.cell + ".lvsdb")
-        if not os.path.isfile(lvsdb):
-            die("no %s, the KLayout run failed (see the log in %s)" % (rel(lvsdb), rel(work)))
-        status, ports = collections.Counter(), 0
-        # the circuit pairs of the cross-reference section, X(<layout> <reference> <status> ...), () for none
+        status, ports, bad = collections.Counter(), 0, []
+        # the circuit pairs of the cross-reference section, X(<layout> <reference> <status> [B('<reason>')]), () for none
         names = {"1": "Match", "W": "MatchWithWarning", "0": "Mismatch", "X": "NoMatch", "S": "Skipped"}
-        with open(lvsdb, encoding="utf-8", errors="replace") as fh:
-            xref = False
-            for ln in fh:
-                if ln.startswith("Z("):
-                    xref = True
-                elif xref:
-                    m = re.match(r" X\((\(\)|\S+) (\(\)|\S+) (\S)", ln)
-                    if m:
-                        status[names.get(m.group(3), m.group(3))] += 1
-                    elif re.match(r"\s*M\(E B\('Port mismatch ", ln):
-                        ports += 1
-        ok = args.rc == 0
+        if os.path.isfile(lvsdb):
+            with open(lvsdb, encoding="utf-8", errors="replace") as fh:
+                xref, cur = False, None
+                for ln in fh:
+                    if ln.startswith("Z("):
+                        xref = True
+                    elif xref:
+                        m = re.match(r" X\((\(\)|\S+) (\(\)|\S+) (\S)(?: B\('(.*?)(?:\\n|'\)))?", ln)
+                        if m:
+                            cur = m.group(3)
+                            status[names.get(cur, cur)] += 1
+                            if cur not in ("1", "W"):
+                                bad.append("not matched: %s / %s: %s%s" % (m.group(1), m.group(2), names.get(cur, cur),
+                                                                          ", " + m.group(4) if m.group(4) else ""))
+                        elif cur in ("1", "W") and re.match(r"\s*M\(E B\('Port mismatch ", ln):
+                            ports += 1
+        # exit code 0 next to a pair that did not match, or no pairs at all, contradicts the report
+        ok = args.rc == 0 and bool(status) and not bad
         rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-k"] + sak_args(top, args.cell)), args.rc))
-        rows.append("circuit pairs: %s" % ", ".join("%d %s" % (n, s) for s, n in sorted(status.items())))
+        if not os.path.isfile(lvsdb):
+            rows.append("no %s, the run stopped before KLayout wrote it" % rel(lvsdb))
+        elif args.rc == 0 and not ok:
+            rows.append("exit code 0 contradicts the report below")
+        if status:
+            rows.append("circuit pairs: %s" % ", ".join("%d %s" % (n, s) for s, n in sorted(status.items())))
+        rows += bad
         rows.append("port mismatches inside matched pairs: %d%s" % (ports, ", all accepted by sak-lvs.sh" if ok else ""))
         ref = os.path.join(ROOT, "netlist", "schematic", args.cell + SUFFIX["klayout"])
         if os.path.isfile(ref):
@@ -983,6 +993,7 @@ def check(args):
             rows.append("devices in the reference, counted flat: %d" % flat_devices(spice_blocks(ref), args.cell))
     verdict = "PASS" if ok else "FAIL"
     summary = os.path.join(work, args.cell + ".lvs.summary")
+    os.makedirs(work, exist_ok=True)
     with open(summary, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("top-level LVS of %s, %s: %s\n" % (args.cell, engine, verdict))
         for r in rows:
