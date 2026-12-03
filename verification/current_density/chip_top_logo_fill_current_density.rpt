@@ -1,4 +1,4 @@
-Current density of chip_top_logo_fill in layout/chip_top_logo_fill.gds.gz (PDK ihp-sg13g2, 782.4 s)
+Current density of chip_top_logo_fill in layout/chip_top_logo_fill.gds.gz (PDK ihp-sg13g2, 1201.2 s)
 Limits: SG13G2 Process Specification Rev. 1.2, section 2.15 (11 years at 105 C), resistance: sg13g2_tech.lef (RPERSQ and RESISTANCE)
 Currents: flow/current_density/chip_top.yaml
 Black boxes: RM_IHPSG13_* sg13g2_[a-z]* sealring counter_top inverter_top, kept: sg13g2_io_* sg13g2_ip__*
@@ -6,44 +6,44 @@ Floor: 0.300 mA (one Cont), a net below it passes without geometry
 
 | Net | I (mA) | Verdict | Stage | Worst ratio | Source of I |
 |---|---|---|---|---|---|
-| VDD | 10.7735 | pass | solve (1.174 um pixels, 766886 nodes) | 0.21 | counter_top.yaml state default: sim-gl-power-cocotb with sg13g2_stdcell_fast_1p65V_m40C.lib.gz: OpenSTA total power over 1.65 V, VSS returns it; inverter_top.yaml state default: testbenches/xschem/inverter_top_tb_current.sch: operating point at mos_ff, 1.65 V and 105 C, inputs at VDD/2; stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V; stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V; sim_gl_power_cocotb.rpt: i_chip_core.sram_0 with the fast library of the SRAM, 3.098 mW over 1.65 V |
-| VSS | 10.7735 | pass | solve (1.200 um pixels, 660237 nodes) | 0.21 | counter_top.yaml state default: sim-gl-power-cocotb with sg13g2_stdcell_fast_1p65V_m40C.lib.gz: OpenSTA total power over 1.65 V, VSS returns it; inverter_top.yaml state default: testbenches/xschem/inverter_top_tb_current.sch: operating point at mos_ff, 1.65 V and 105 C, inputs at VDD/2; stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V; stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V; sim_gl_power_cocotb.rpt: i_chip_core.sram_0 with the fast library of the SRAM, 3.098 mW over 1.65 V |
+| VDD | 11.8295 | pass | solve (1.174 um pixels, 766886 nodes) | 0.21 | counter_top.yaml state default: sim-gl-power-cocotb with sg13g2_stdcell_fast_1p65V_m40C.lib.gz: OpenSTA total power over 1.65 V, VSS returns it; inverter_top.yaml state default: testbenches/xschem/inverter_top_tb_current.sch: operating point at mos_ff, 1.65 V and 105 C, inputs at VDD/2; stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V; stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V; sim_gl_power_cocotb.rpt: i_chip_core.sram_0, 3.098 mW with the fast library of the SRAM, over its 1.32 V and scaled by 1.65 / 1.32 |
+| VSS | 11.8295 | pass | solve (1.200 um pixels, 660237 nodes) | 0.22 | counter_top.yaml state default: sim-gl-power-cocotb with sg13g2_stdcell_fast_1p65V_m40C.lib.gz: OpenSTA total power over 1.65 V, VSS returns it; inverter_top.yaml state default: testbenches/xschem/inverter_top_tb_current.sch: operating point at mos_ff, 1.65 V and 105 C, inputs at VDD/2; stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V; stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V; sim_gl_power_cocotb.rpt: i_chip_core.sram_0, 3.098 mW with the fast library of the SRAM, over its 1.32 V and scaled by 1.65 / 1.32 |
 
 Worst element per net and layer:
 | Net | Layer | W (um) | Cuts | I avg (mA) | Limit (mA) | Ratio | At (um) |
 |---|---|---|---|---|---|---|---|
-| VDD | TopVia2 | - | 1 | 2.1065 | 10.0000 | 0.21 | (1128.88, 682.66) |
-| VDD | TopMetal2 | 2.200 | - | 2.1334 | 35.2000 | 0.06 | (1210.39, 682.66) |
-| VDD | Metal1 | 0.440 | - | 0.0125 | 0.4400 | 0.03 | (833.54, 876.96) |
-| VDD | Metal5 | 18.000 | - | 0.7747 | 36.0000 | 0.02 | (289.00, 666.83) |
-| VDD | TopMetal1 | 18.000 | - | 4.4110 | 270.0000 | 0.02 | (289.00, 660.96) |
-| VDD | Via4 | - | 1 | 0.0065 | 0.4000 | 0.02 | (292.90, 621.00) |
-| VDD | Metal4 | 15.800 | - | 0.4869 | 31.6000 | 0.02 | (287.90, 700.88) |
-| VDD | Via3 | - | 92 | 0.0060 | 0.4000 | 0.02 | (300.10, 609.00) |
-| VDD | Metal2 | 0.700 | - | 0.0167 | 1.4000 | 0.01 | (300.35, 630.44) |
-| VDD | Metal3 | 12.728 | - | 0.2640 | 25.4558 | 0.01 | (322.85, 309.00) |
-| VDD | TopVia1 | - | 4 | 0.0145 | 1.4000 | 0.01 | (454.48, 546.39) |
-| VDD | Via1 | - | 5 | 0.0021 | 0.4000 | 0.01 | (1134.88, 642.60) |
-| VDD | Via2 | - | 5 | 0.0020 | 0.4000 | 0.01 | (1134.88, 642.60) |
-| VSS | TopVia2 | - | 1 | 2.1179 | 10.0000 | 0.21 | (1133.08, 688.86) |
-| VSS | Metal3 | 4.070 | - | 1.6360 | 8.1400 | 0.20 | (135.60, 547.97) |
-| VSS | Via3 | - | 92 | 0.0668 | 0.4000 | 0.17 | (297.90, 535.00) |
-| VSS | Metal2 | 1.260 | - | 0.3659 | 2.5200 | 0.15 | (178.80, 484.04) |
-| VSS | Metal1 | 1.260 | - | 0.1472 | 1.2600 | 0.12 | (164.40, 484.04) |
-| VSS | Via4 | - | 640 | 0.0288 | 0.4000 | 0.07 | (105.00, 515.00) |
-| VSS | Metal4 | 4.070 | - | 0.5824 | 8.1400 | 0.07 | (132.00, 547.97) |
-| VSS | TopMetal2 | 2.200 | - | 2.2849 | 35.2000 | 0.06 | (1140.00, 688.86) |
-| VSS | Via2 | - | 858 | 0.0183 | 0.4000 | 0.05 | (141.50, 515.00) |
-| VSS | TopVia1 | - | 312 | 0.0554 | 1.4000 | 0.04 | (105.00, 515.00) |
-| VSS | Metal5 | 4.070 | - | 0.1979 | 8.1400 | 0.02 | (129.60, 547.97) |
-| VSS | Via1 | - | 171 | 0.0062 | 0.4000 | 0.02 | (164.19, 484.04) |
-| VSS | TopMetal1 | 2.200 | - | 0.4279 | 33.0000 | 0.01 | (1141.08, 681.60) |
+| VDD | TopVia2 | - | 1 | 2.1075 | 10.0000 | 0.21 | (1128.88, 682.66) |
+| VDD | TopMetal2 | 2.200 | - | 2.1497 | 35.2000 | 0.06 | (1210.39, 682.66) |
+| VDD | Metal1 | 0.440 | - | 0.0119 | 0.4400 | 0.03 | (834.71, 907.20) |
+| VDD | Metal5 | 18.000 | - | 0.8495 | 36.0000 | 0.02 | (289.00, 666.83) |
+| VDD | TopMetal1 | 18.000 | - | 4.8395 | 270.0000 | 0.02 | (289.00, 660.96) |
+| VDD | Via4 | - | 1 | 0.0072 | 0.4000 | 0.02 | (292.90, 621.00) |
+| VDD | Metal4 | 15.800 | - | 0.5328 | 31.6000 | 0.02 | (287.90, 700.88) |
+| VDD | Via3 | - | 92 | 0.0066 | 0.4000 | 0.02 | (300.10, 609.00) |
+| VDD | Metal2 | 0.700 | - | 0.0182 | 1.4000 | 0.01 | (300.35, 630.44) |
+| VDD | TopVia1 | - | 4 | 0.0178 | 1.4000 | 0.01 | (454.48, 546.39) |
+| VDD | Metal3 | 18.000 | - | 0.4007 | 36.0000 | 0.01 | (309.00, 774.84) |
+| VDD | Via1 | - | 5 | 0.0023 | 0.4000 | 0.01 | (378.88, 846.72) |
+| VDD | Via2 | - | 5 | 0.0023 | 0.4000 | 0.01 | (378.88, 846.72) |
+| VSS | Metal3 | 4.070 | - | 1.7964 | 8.1400 | 0.22 | (135.60, 547.97) |
+| VSS | TopVia2 | - | 1 | 2.1192 | 10.0000 | 0.21 | (1133.08, 688.86) |
+| VSS | Via3 | - | 92 | 0.0734 | 0.4000 | 0.18 | (297.90, 535.00) |
+| VSS | Metal2 | 1.260 | - | 0.4018 | 2.5200 | 0.16 | (178.80, 484.04) |
+| VSS | Metal1 | 1.260 | - | 0.1616 | 1.2600 | 0.13 | (164.40, 484.04) |
+| VSS | Via4 | - | 640 | 0.0317 | 0.4000 | 0.08 | (105.00, 515.00) |
+| VSS | Metal4 | 4.070 | - | 0.6395 | 8.1400 | 0.08 | (132.00, 547.97) |
+| VSS | TopMetal2 | 2.200 | - | 2.3026 | 35.2000 | 0.07 | (1140.00, 688.86) |
+| VSS | Via2 | - | 858 | 0.0201 | 0.4000 | 0.05 | (141.50, 515.00) |
+| VSS | TopVia1 | - | 312 | 0.0608 | 1.4000 | 0.04 | (105.00, 515.00) |
+| VSS | Metal5 | 4.070 | - | 0.2173 | 8.1400 | 0.03 | (129.60, 547.97) |
+| VSS | Via1 | - | 171 | 0.0068 | 0.4000 | 0.02 | (164.19, 484.04) |
+| VSS | TopMetal1 | 2.200 | - | 0.4288 | 33.0000 | 0.01 | (1141.08, 681.60) |
 
 Pads of the solved nets (current from the solve, drop: the largest IR drop between its opening and the far side of its IO cell, limit: the pad's current when the worst element there reaches its limit):
 | Net | Pad at (um) | IO cell | I (mA) | Drop (mV) | Worst from opening to cell | Ratio | Limit (mA) |
 |---|---|---|---|---|---|---|---|
-| VDD | (105.00, 629.00) | sg13g2_IOPadVdd | 10.7735 | 0.86 | Metal5 at (289.00, 666.83) | 0.02 | 500.7 |
-| VSS | (105.00, 515.00) | sg13g2_IOPadVss | 10.7735 | 6.72 | Metal3 at (135.60, 547.97) | 0.20 | 53.6 |
+| VDD | (105.00, 629.00) | sg13g2_IOPadVdd | 11.8295 | 0.95 | Metal5 at (289.00, 666.83) | 0.02 | 501.3 |
+| VSS | (105.00, 515.00) | sg13g2_IOPadVss | 11.8295 | 7.38 | Metal3 at (135.60, 547.97) | 0.22 | 53.6 |
 
 IO cell pins with a published rating (sg13g2_io.v, cell_description of sg13g2_IOPadAnalog):
 | Pin | At (um) | Net | I (mA) | Rating (mA) | Ratio |
@@ -65,32 +65,32 @@ Note on VSS: 12542 cuts to device layers (contacts) fail the screen and are not 
 IR drop against the limits (at the worst load instance, the drop on the supply plus the rise on the ground):
 | Supply | Ground | Cells | Worst at | Supply (mV) | Ground (mV) | Sum (mV) | Limit (mV) | Ratio | Verdict | Source of the limit |
 |---|---|---|---|---|---|---|---|---|---|---|
-| VDD | VSS | all | inverter_top at (1107.09, 894.82) | 9.72 | 15.20 | 24.92 | 75.00 | 0.33 | pass | doc/specifications.md: 5 % of the 1.5 V core supply |
+| VDD | VSS | all | inverter_top at (1107.09, 894.82) | 9.93 | 15.97 | 25.90 | 75.00 | 0.35 | pass | doc/specifications.md: 5 % of the 1.5 V core supply |
 
 Static IR drop at the loads (mV, from the sources of the net):
-  VSS inverter_top/VSS: 15.20
-  VDD inverter_top/VDD: 9.72
-  VSS sg13g2_decap_4/VSS: 8.98
-  VSS sg13g2_decap_8/VSS: 8.98
-  VSS sg13g2_tielo/VSS: 8.96
-  VSS counter_top/VSS: 8.50
-  VSS sg13g2_buf_16/VSS: 8.41
-  VSS RM_IHPSG13_1P_1024x32_c2_bm_bist/VSS!: 8.36
-  VSS sg13g2_inv_1/VSS: 8.30
-  VSS sg13g2_dlygate4sd3_1/VSS: 8.13
-  VSS sg13g2_xnor2_1/VSS: 8.12
-  VSS sg13g2_xor2_1/VSS: 8.10
-  VSS sg13g2_tiehi/VSS: 7.99
-  VDD sg13g2_decap_4/VDD: 3.21
-  VDD sg13g2_decap_8/VDD: 3.21
-  VDD sg13g2_tielo/VDD: 3.19
-  VDD counter_top/VDD: 2.72
-  VDD sg13g2_buf_16/VDD: 2.62
-  VDD RM_IHPSG13_1P_1024x32_c2_bm_bist/VDD!+VDDARRAY!: 2.57
-  VDD sg13g2_inv_1/VDD: 2.49
-  VDD sg13g2_xnor2_1/VDD: 2.37
-  VDD sg13g2_dlygate4sd3_1/VDD: 2.34
-  VDD sg13g2_xor2_1/VDD: 2.33
-  VDD sg13g2_tiehi/VDD: 2.22
+  VSS inverter_top/VSS: 15.97
+  VDD inverter_top/VDD: 9.93
+  VSS sg13g2_decap_4/VSS: 9.77
+  VSS sg13g2_decap_8/VSS: 9.77
+  VSS sg13g2_tielo/VSS: 9.75
+  VSS counter_top/VSS: 9.29
+  VSS sg13g2_buf_16/VSS: 9.24
+  VSS RM_IHPSG13_1P_1024x32_c2_bm_bist/VSS!: 9.21
+  VSS sg13g2_inv_1/VSS: 9.11
+  VSS sg13g2_dlygate4sd3_1/VSS: 8.96
+  VSS sg13g2_xnor2_1/VSS: 8.93
+  VSS sg13g2_xor2_1/VSS: 8.90
+  VSS sg13g2_tiehi/VSS: 8.81
+  VDD sg13g2_decap_4/VDD: 3.44
+  VDD sg13g2_decap_8/VDD: 3.44
+  VDD sg13g2_tielo/VDD: 3.42
+  VDD counter_top/VDD: 2.95
+  VDD sg13g2_buf_16/VDD: 2.88
+  VDD RM_IHPSG13_1P_1024x32_c2_bm_bist/VDD!+VDDARRAY!: 2.86
+  VDD sg13g2_inv_1/VDD: 2.73
+  VDD sg13g2_xnor2_1/VDD: 2.61
+  VDD sg13g2_dlygate4sd3_1/VDD: 2.60
+  VDD sg13g2_xor2_1/VDD: 2.57
+  VDD sg13g2_tiehi/VDD: 2.47
 
 Pad nets without a current in the budget (not checked): IOVDD, IOVSS, analog_PAD[0], analog_PAD[1], analog_PAD[2], analog_PAD[3], bidir_PAD[0], bidir_PAD[1], bidir_PAD[2], bidir_PAD[3], clk_PAD, input_PAD, output_PAD[0], output_PAD[10], output_PAD[11], output_PAD[12], output_PAD[13], output_PAD[14], output_PAD[15], output_PAD[16], output_PAD[1], output_PAD[2], output_PAD[3], output_PAD[4], output_PAD[5], output_PAD[6], output_PAD[7], output_PAD[8], output_PAD[9], rst_n_PAD
