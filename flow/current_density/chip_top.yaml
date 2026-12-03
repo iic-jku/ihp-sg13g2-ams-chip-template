@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
+# Johannes Kepler University, Department for Integrated Circuits
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+#
+# Current budget of the chip for make check-current-density (sak-current-density.py check -b).
+# The time-averaged current per load in mA, into the load positive. Paths are relative to this file.
+# Each load names where its number comes from, rerun that source when the design changes.
+
+# Read only by their pin shapes: the SRAM, the standard cells (lowercase after sg13g2_, the IO library is uppercase,
+# except the sg13g2_io_* gates inside the output pads, kept below) and the seal ring. The macros with a view below
+# become black boxes too. The IO cells, the template's IPs (bondpads, RF pads, logos), the fill and the wiring of the
+# chip are read in full, so their metal is checked.
+black_box:
+  - "RM_IHPSG13_*"
+  - "sg13g2_[a-z]*"
+  - "sealring"
+keep:
+  - "sg13g2_io_*"
+  - "sg13g2_ip__*"
+
+views:
+  - {view: ../../macros/counter/final/current/counter_top.yaml}
+  - {view: ../../macros/inverter/final/current/inverter_top.yaml}
+
+# The core logic and the decap cells from the power report of the LibreLane run at its fast corner, over its
+# 1.65 V. OpenSTA counts cells without signal pins in its Clock group, so the leakage of that group is the decap cells'
+# (41291 cells at 6.0 and 12.0 nW, cell_leakage_power of the fast library), the rest of the logic groups the core logic.
+# The SRAM from the power of the gate-level cocotb simulation, whose switching activity gives it 11 times the
+# 276.9 uW of the LibreLane report's default activity. Its only fast library holds that power at 1.32 V, so the
+# current scales at least as C V f, with 1.65 / 1.32, to the chip's fast corner (its read energy grows faster).
+# The report's Pad group (4.87 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS
+# are listed as pad nets without a current.
+nets:
+  VDD:
+    loads:
+      - cells: ["sg13g2_[a-z]*"]
+        exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
+        pin: VDD
+        current_ma: 0.0076
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+      - cells: ["sg13g2_decap_*"]
+        pin: VDD
+        current_ma: 0.2976
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V"
+      - cells: ["RM_IHPSG13_*"]
+        pin: ["VDD!", "VDDARRAY!"]
+        current_ma: 2.934
+        source: "sim_gl_power_cocotb.rpt: i_chip_core.sram_0, 3.098 mW with the fast library of the SRAM, over
+          its 1.32 V and scaled by 1.65 / 1.32"
+  VSS:
+    loads:
+      - cells: ["sg13g2_[a-z]*"]
+        exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
+        pin: VSS
+        current_ma: -0.0076
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+      - cells: ["sg13g2_decap_*"]
+        pin: VSS
+        current_ma: -0.2976
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: clock leakage (the decap cells), 491.1 uW over 1.65 V"
+      - cells: ["RM_IHPSG13_*"]
+        pin: "VSS!"
+        current_ma: -2.934
+        source: "sim_gl_power_cocotb.rpt: i_chip_core.sram_0, 3.098 mW with the fast library of the SRAM, over
+          its 1.32 V and scaled by 1.65 / 1.32"
+
+# The static IR drop on the chip at each load, the drop on VDD plus the rise on VSS. The package and the board drop more.
+ir_drop:
+  - {supply: VDD, ground: VSS, max_mv: 75, source: "doc/specifications.md: 5 % of the 1.5 V core supply"}
