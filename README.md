@@ -767,7 +767,7 @@ This is useful if you want to rebuild the chip from scratch. Clone the repositor
 
 ### Add Logo and Fill
 
-The LibreLane flow adds the chip logo and the fill structures itself, with two steps from the plugin [`flow/librelane/plugins/librelane_plugin_chip_finish.py`](flow/librelane/plugins/librelane_plugin_chip_finish.py) that run after the seal ring:
+The LibreLane flow adds the chip logo and the fill structures itself, with two steps from the plugin [`flow/librelane/plugins/librelane_plugin_chip_finish.py`](flow/librelane/plugins/librelane_plugin_chip_finish.py) in place of `KLayout.Filler`, after the seal ring:
 
 - `ChipFinish.Logo` draws `flow/logo/chip_logo_mono.png` with [ArtistIC](https://github.com/pulp-platform/artistic) on TopMetal2 and adds nofill rectangles (`134/23`, `126/23`) 20 µm around it.
 - `ChipFinish.Fill` adds the fill with the tool in `FILLER`, checks it and adds the die outline on `189/0` for the density checks. The step fails when fill lies on a layer's drawing, its nofill datatype or `NoMetFiller`, or outside the seal ring, and when `klayout` or `magic` leave a fill layer empty. `gdsfill` skips a layer that already meets its density target, so for it an empty layer is a warning.

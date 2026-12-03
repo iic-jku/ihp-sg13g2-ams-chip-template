@@ -160,7 +160,7 @@ CHIP_FINISH_LOGO_POSITION: ["expr::$CORE_AREA[0] + 35", "expr::$CORE_AREA[1] + 1
 CHIP_FINISH_LOGO_NOFILL_LAYERS: ["134/23", "126/23"]
 CHIP_FINISH_LOGO_NOFILL_MARGIN: 20
 
-# Fill (ChipFinish.Fill): every fill layer with the layers its fill must stay out of, its drawing, the nofill datatype 23 and on the metals NoMetFiller (160/0) of the corner logos
+# Fill (ChipFinish.Fill): every fill layer with its keep-outs: its drawing, the nofill datatype 23 and, on the metals, NoMetFiller (160/0) of the corner logos
 CHIP_FINISH_FILL_LAYERS:
   "1/22": ["1/0", "1/23"]
   "5/22": ["5/0", "5/23"]
