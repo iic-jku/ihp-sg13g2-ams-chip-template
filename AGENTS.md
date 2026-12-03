@@ -25,7 +25,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 
 ## Environment and PDK
 
-- Run every target inside the IIC-OSIC-TOOLS container, tag `2026.11` or later. CI uses `hpretl/iic-osic-tools:latest`.
+- Run every target inside the IIC-OSIC-TOOLS container, tag `2026.12` or later. CI uses `hpretl/iic-osic-tools:latest`.
 - The PDK is `ihp-sg13g2`, which is also the PDK a fresh container starts on.
 - `sak-pdk ihp-sg13g2` selects it for the current shell only. `.designinit` exports the same variables (`PDK`, `PDKPATH`, `STD_CELL_LIBRARY`, `SPICE_USERINIT_DIR`, `KLAYOUT_PATH`), and copied into the container's `designs/` folder it selects the PDK at every start. In a shell that does not keep state between commands, select the PDK in the same command line as `make`.
 - PDK guard: the top-level, `macros/`, macro and IP Makefiles compare `$PDK` with `REQUIRED_PDK` (default `ihp-sg13g2`) when parsed and stop with an error that names the `sak-pdk` call to run. Exempt goals are `help` and `clean` (`macros/Makefile`: `help` only), plus `clean-all` at the top level. Fix the PDK instead of passing `REQUIRED_PDK=`: a wrong PDK runs the wrong rule decks, LEFs and cells, and the results still look valid.
@@ -96,7 +96,7 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 <!-- template-only -->
 - The `project-check` job of `license-check.yml` runs `make project NAME=demo FORCE=1` on the checkout and `reuse lint` on the result, so that a change to the template that breaks the target fails in CI.
 <!-- /template-only -->
-- `.github/workflows/regression.yml`: `make regression` in `hpretl/iic-osic-tools:latest` with `PDK=ihp-sg13g2`, on every push to `main` and on manual dispatch. It is a tool and flow smoke test with DRC skipped in the chip LibreLane run, not a sign-off. Logs go to the `regression-logs` artifact.
+- `.github/workflows/regression.yml`: `make regression` in `hpretl/iic-osic-tools:latest` with `PDK=ihp-sg13g2`, on every push to `main` and on manual dispatch. It is a tool and flow smoke test, not a sign-off: DRC is skipped in the chip LibreLane run, and `gdscheck-drc-regular` and `klayout-drc-minimum` check the committed chip GDS instead. Logs go to the `regression-logs` artifact.
 <!-- template-only -->
 - `.github/workflows/quarto-publish.yml` (template): renders `tutorial/` and publishes it to `gh-pages` on every push to `main`. It installs `tutorial/requirements.txt`, so keep that file while the workflow exists.
 <!-- /template-only -->

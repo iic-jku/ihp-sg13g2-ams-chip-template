@@ -23,7 +23,7 @@ format:
 ---
 
 ::: {.callout-important}
-This tutorial and the underlying template repository require the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container with tag `2026.11` or later. All commands below must be executed from within the container, and the working directory must be a folder containing the corresponding `Makefile`.
+This tutorial and the underlying template repository require the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container with tag `2026.12` or later. All commands below must be executed from within the container, and the working directory must be a folder containing the corresponding `Makefile`.
 :::
 
 ::: {.callout-note}
@@ -3205,7 +3205,7 @@ The first build writes the layout, the netlists, the renders and the reports und
 
   The [macros README](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/README.md#register-the-macro-at-the-chip-top-level) lists every place where a new macro is registered at the chip top-level. Remove the example macros once your own ones replace them.
 - **Floorplan, pinout and package.** Adapt the die area, the pad ring and the macro placements in `flow/librelane/config.yaml` (see @sec-top), the `PINOUT` map in `packaging/config.yaml` (see @sec-packaging), and the chip documentation in `doc/`. @sec-exercise4 and @sec-exercise5 walk through exactly these changes.
-- **Regression.** The `regression` target, which CI runs on every push to `main`, runs the top-level KLayout LVS of the committed chip, tests the counter and inverter macros and runs the layout scripts of the vco. Point it at your own macros once the examples are gone, and list their netlists in `flow/lvs/config.yaml`.
+- **Regression.** The `regression` target, which CI runs on every push to `main`, runs the top-level KLayout LVS of the committed chip, tests the counter and inverter macros and runs the layout scripts of the vco. It also DRC-checks the committed chip GDS. The LVS and the DRC pass only once the layout and netlists of your first build are committed, since `make project` deletes the template's. Point it at your own macros once the examples are gone, and list their netlists in `flow/lvs/config.yaml`.
 
 ::: {.callout-important}
 The logos stay, and they put the template's identity on the die. Replace them before a tapeout, @sec-ip shows how the logo IPs are generated from PNG images:
