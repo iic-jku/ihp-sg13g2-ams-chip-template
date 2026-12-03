@@ -351,7 +351,8 @@ class Fill(Step):
             if fill.is_empty():
                 empty.append(spec)
             if inside > 0:
-                errors.append(f"{inside:.1f} µm² of {spec} inside {', '.join(keepout_specs)}")
+                hit = [k for k in keepout_specs if (fill & kdb.Region(top.begin_shapes_rec(layout.layer(*_layer(k))))).area() > 0]
+                errors.append(f"{inside:.1f} µm² of {spec} inside {', '.join(hit)}")
             if outside > 0:
                 errors.append(f"{outside:.1f} µm² of {spec} outside the area {boundary} encloses")
 
@@ -367,9 +368,10 @@ class Fill(Step):
         if errors:
             raise StepError(f"{filler} fill failed the check:\n" + "\n".join(errors))
 
+        # Rewritten only for the outline, so a GDS that gets none stays as the filler wrote it
         if outline := self.config["CHIP_FINISH_DIE_OUTLINE_LAYER"]:
             top.shapes(layout.layer(*_layer(outline))).insert(top.bbox())
-        layout.write(gds)
+            layout.write(gds)
 
 
 @Step.factory.register()
