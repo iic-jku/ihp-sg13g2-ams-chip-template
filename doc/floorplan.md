@@ -29,12 +29,12 @@ Five hard macros are placed inside the core:
 | Macro instance              | Cell                                  | Size (W × H)       | Lower-left (x, y) | Upper-right (x, y) | Orientation |
 | --------------------------- | ------------------------------------- | ------------------ | ----------------- | ------------------ | ----------- |
 | `i_chip_core.sram_0`        | `RM_IHPSG13_1P_1024x32_c2_bm_bist`    | 416.64 × 336.46 µm | (435, 493)        | (851.64, 829.46)   | N           |
-| `i_chip_core.counter1`      | `counter_top`                         | 200 × 100 µm       | (700, 997)        | (900, 1097)        | N           |
-| `i_chip_core.counter2`      | `counter_top`                         | 200 × 100 µm       | (935, 498)        | (1135, 598)        | FS          |
+| `i_chip_core.counter1`      | `counter_top`                         | 200 × 100 µm       | (699.84, 997.08)  | (899.84, 1097.08)  | N           |
+| `i_chip_core.counter2`      | `counter_top`                         | 200 × 100 µm       | (935.04, 498.08)  | (1135.04, 598.08)  | FS          |
 | `i_chip_core.inverter1`     | `inverter_top`                        | 54.18 × 81.92 µm   | (1080.00, 853.86) | (1134.18, 935.78)  | N           |
 | `i_chip_core.inverter2`     | `inverter_top`                        | 54.18 × 81.92 µm   | (1080.00, 658.14) | (1134.18, 740.06)  | N           |
 
-The values are kept in the `instances` blocks of [config.yaml](../flow/librelane/config.yaml). The `inverter_top` coordinates are tied to the `Metal3` routing grid (`X` is a multiple of 0.48 µm, `Y` a multiple of 0.42 µm). See [Librelane Cheatsheet](librelane/librelane_cheatsheet.md) for more details on the orientation and configurations.
+The values are kept in the `instances` blocks of [config.yaml](../flow/librelane/config.yaml). The `counter_top` and `inverter_top` coordinates are tied to the routing grid (`X` is a multiple of 0.48 µm, `Y` a multiple of 0.42 µm, for the mirrored `counter2` its top edge). The counter pins lie on the counter's own routing grid, so this puts each of them on a chip track. An off-track pin made the router land beside it, in a 0.19 µm Metal2 notch against the counter's own wiring. See [Librelane Cheatsheet](librelane/librelane_cheatsheet.md) for more details on the orientation and configurations.
 
 
 ## Macro placement (top view)
@@ -45,7 +45,8 @@ With the current `CORE_AREA` `[365,365,1235,1235]`, the SRAM and `counter2` sit 
 y=1235 ┌───────────────────────────────────────────────┐
        │                                               │
        │                 ┌─counter1─┐                  │
- 1097  │                 │(700,997) │                  │
+ 1097  │                 │(699.84,  │                  │
+       │                 │ 997.08)  │                  │
        │                 └──────────┘                  │
        │                                               │
   936  │                                   ┌inv1────┐  │
@@ -58,7 +59,8 @@ y=1235 ┌───────────────────────�
        │ ┌─sram_0───────────────────────┐  └────────┘  │
        │ │ (435,493) → (851.64, 829.46) │              │
   598  │ │                              │ ┌counter2──┐ │
-       │ │                              │ │(935,498) │ │
+       │ │                              │ │(935.04,  │ │
+       │ │                              │ │ 498.08)  │ │
   493  │ └──────────────────────────────┘ └──────────┘ │
        │                                               │
 y= 365 └───────────────────────────────────────────────┘
