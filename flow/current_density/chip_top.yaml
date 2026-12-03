@@ -27,7 +27,7 @@ views:
 # (41291 cells at 6.0 and 12.0 nW, cell_leakage_power of the fast library), the rest of the logic groups the core logic.
 # The SRAM from the power of the gate-level cocotb simulation, whose switching activity gives it 11 times the
 # 276.9 uW of the LibreLane report's default activity. Its only fast library holds that power at 1.32 V, so the
-# current scales as C V f with 1.65 / 1.32 to the chip's fast corner.
+# current scales at least as C V f, with 1.65 / 1.32, to the chip's fast corner (its read energy grows faster).
 # The report's Pad group (4.87 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS
 # are listed as pad nets without a current.
 nets:
