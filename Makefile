@@ -92,7 +92,7 @@ PEX_SUB_NET ?= VSS
 # Override with: make klayout-pex KPEX_REDUCE=<none|floating|ticer>
 KPEX_REDUCE ?= ticer
 
-# Fill tool of ChipFinish.Fill in the LibreLane flow (used by the librelane* targets and add-logo-fill; default: klayout): klayout or magic (the KLayout or Magic filler of the PDK) or gdsfill
+# Fill tool of ChipFinish.Fill in the LibreLane flow (used by the librelane* targets and add-logo-fill, default: klayout): klayout or magic (the KLayout or Magic filler of the PDK) or gdsfill. On sg13g2, magic fills outside the seal ring, so the step fails (IHP-Open-PDK#1381)
 # Override with: make <target> FILLER=<klayout|magic|gdsfill>
 FILLER ?= klayout
 
@@ -306,7 +306,7 @@ librelane-klayout: ## Open the last LibreLane run in KLayout
 
 
 # Copy Targets
-# The two DRC reports exist only after librelane, librelane-magicdrc or librelane-klayoutdrc, so their lines stay commented out for build-top
+# The two DRC reports exist only after librelane, librelane-magicdrc or librelane-klayoutdrc, whose KLayout DRC trips on the pad ring (IHP-Open-PDK#683), so their lines stay commented out for build-top
 # Using * wildcard to ignore step numbers
 copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturability reports from the last LibreLane run to verification/reports/
 	rm -rf $(REPORT_DIR)/
@@ -413,7 +413,7 @@ add-logo-fill: ## Redo the chip logo and fill structures on the last LibreLane r
 	gzip $(LAY_DIR)/$(TOP)_logo_fill.gds
 .PHONY: add-logo-fill
 
-# The flow leaves out its DRC steps, the DRC targets check both GDS afterwards (klayout-drc*, gdscheck-drc* and magic-drc)
+# The flow leaves out its DRC steps, whose KLayout DRC trips on the pad ring (IHP-Open-PDK#683). The DRC targets check the GDS afterwards (klayout-drc*, gdscheck-drc* and magic-drc)
 build-top: ## Build the chip (LibreLane with logo & filler, copy reports/GDS/netlist/render, render final GDS)
 	$(MAKE) librelane-nodrc
 	$(MAKE) copy-reports
