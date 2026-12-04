@@ -34,12 +34,12 @@ Five hard macros are placed inside the core:
 | `i_chip_core.inverter1`     | `inverter_top`                        | 54.18 × 81.92 µm   | (1080.00, 853.86) | (1134.18, 935.78)  | N           |
 | `i_chip_core.inverter2`     | `inverter_top`                        | 54.18 × 81.92 µm   | (1080.00, 658.14) | (1134.18, 740.06)  | N           |
 
-The values are kept in the `instances` blocks of [config.yaml](../flow/librelane/config.yaml). The `counter_top` and `inverter_top` coordinates are tied to the routing grid (`X` is a multiple of 0.48 µm, `Y` a multiple of 0.42 µm, for the mirrored `counter2` its top edge). The counter pins lie on the counter's own routing grid, so this puts each of them on a chip track. An off-track pin made the router land beside it, in a 0.19 µm Metal2 notch against the counter's own wiring. See [Librelane Cheatsheet](librelane/librelane_cheatsheet.md) for more details on the orientation and configurations.
+The values are kept in the `instances` blocks of [config.yaml](../flow/librelane/config.yaml). The `counter_top` and `inverter_top` coordinates are tied to the routing grid (`X` is a multiple of 0.48 µm, `Y` a multiple of 0.42 µm, for the mirrored `counter2` its top edge). The counter pins lie on the counter's own routing grid, so this puts each of them on a chip track, and the router lands in the middle of the pin. The counter LEF does not show the counter's own wiring within 0.21 µm of a pin, so a wire landing off the pin center can form a Metal2 notch with that wiring, which only the DRC of the chip GDS finds. See [Librelane Cheatsheet](librelane/librelane_cheatsheet.md) for more details on the orientation and configurations.
 
 
 ## Macro placement (top view)
 
-With the current `CORE_AREA` `[365,365,1235,1235]`, the SRAM and `counter2` sit in the lower half of the core, `counter1` is x-centered on the die in the upper half, and both inverter instances sit on the right. [prep-ic/chip_top.json](prep-ic/chip_top.json) holds the same floorplan as a PREP-IC project.
+With the current `CORE_AREA` `[365,365,1235,1235]`, the SRAM and `counter2` sit in the lower half of the core, `counter1` is about x-centered on the die in the upper half, and both inverter instances sit on the right. [prep-ic/chip_top.json](prep-ic/chip_top.json) holds the same floorplan as a PREP-IC project.
 
 ```text
 y=1235 ┌───────────────────────────────────────────────┐
@@ -111,6 +111,6 @@ For every macro `M` placed at `(X, Y)` with size `W × H`:
 
 1. **Inside the core:** `X ≥ 365`, `Y ≥ 365`, `X + W ≤ 1235`, `Y + H ≤ 1235`.
 2. **No overlap** with any other macro rectangle (RePlAce will diverge with `[GPL-0305]` otherwise).
-3. **Aligned to the row grid:** the `inverter_top` macro additionally requires `X` and `Y` to be multiples of the Metal3 pitches (0.48 µm, 0.42 µm).
+3. **Aligned to the routing grid:** the `counter_top` and `inverter_top` macros additionally require `X` to be a multiple of 0.48 µm and `Y` a multiple of 0.42 µm (for the mirrored `counter2` its top edge).
 4. **Clear of the IO ring:** routing inside the bondpad area is reserved for the padframe.
 5. **Rows cut at `VSS` rails:** the macro and its 10 µm halo (`FP_MACRO_VERTICAL_HALO`) start on a row with `VSS` at the bottom (`N`, `y = 366.66 + k · 7.56` µm) and cover an even number of 3.78 µm rows. A cut at a `VDD` rail leaves the NWell of the cut row and of the full row beside it with a concave corner 0.24 µm from the well ties of the decap cells, and KLayout reports `NW.d` on each tie. For the counters and the SRAM the legal `Y` window is about 1 µm wide, so check the first and the last cut row in the DEF after a move.
