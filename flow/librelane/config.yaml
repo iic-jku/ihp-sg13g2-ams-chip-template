@@ -310,8 +310,8 @@ MACROS:
       nom_typ_1p20V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p20V_25C/counter_top__nom_typ_1p20V_25C.lib
       nom_typ_1p50V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p50V_25C/counter_top__nom_typ_1p50V_25C.lib
     instances:
-      # The counter pins lie on its own routing grid, so X is a multiple of 0.48 um and Y of 0.42 um to put them on the chip's tracks.
-      # An off-track pin made the router land beside it, in a 0.19 um Metal2 notch against the counter's own wiring.
+      # X a multiple of 0.48 um and Y of 0.42 um put the counter pins, which lie on the counter's own routing grid, on the chip's tracks.
+      # The counter LEF hides the counter's wiring next to a pin, so a wire landing off the pin center can form a Metal2 notch with it.
       # counter1: upper position, about x-centered on the die (drives output_PAD[3:0] / bidir_PAD[3:0])
       i_chip_core.counter1:
         location: [expr::(0.48 * 1458), expr::(0.42 * 2374)]   # x = 699.84, y = 997.08
