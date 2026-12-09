@@ -363,17 +363,6 @@ C {title-2.sym} 0 0 0 0 {name=l9 author="Simon Dorrer" rev=1.0 lock=true}
 C {devices/gnd.sym} 460 -380 0 0 {name=l14 lab=GND}
 C {vdd.sym} 420 -1200 0 0 {name=l16 lab=VDD}
 C {devices/lab_wire.sym} 580 -1200 3 1 {name=p3 sig_type=std_logic lab=counter1_value0}
-C {code_shown.sym} 1470 -2230 0 0 {name=PAD_MODELS
-only_toplevel=true
-value="
-* The PDK sg13g2_io.spi changed its subcircuit pin order in May 2026, but the
-* PDK Xschem pad symbols still carry the old order, which mis-wires the whole
-* padframe. Use the repo copy, which matches the symbols and is also the one
-* LibreLane and cocotb use.
-.include ../../../ip/sg13g2_io_custom/spice/sg13g2_io.spi
-"
-spice_ignore=false
-      }
 C {devices/vsource.sym} 620 -2130 0 0 {name=VIO value=\{IOVDD\}}
 C {devices/gnd.sym} 620 -2060 0 0 {name=l2 lab=GND
 value=\{IOVDD\}}

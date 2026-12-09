@@ -203,40 +203,35 @@ PDN_MACRO_CONNECTIONS:
 - "i_chip_core.sram_0 VDD VSS VDDARRAY! VSS!"
 - "i_chip_core.sram_0 VDD VSS VDD! VSS!"
 
-# Custom pad files for PADBARE
-PAD_LEFS:           dir::../../ip/sg13g2_io_custom/lef/sg13g2_io.lef
-PAD_VERILOG_MODELS: dir::../../ip/sg13g2_io_custom/verilog/sg13g2_io.v
-# LVS reads the pads from this SPICE view, the PDK one has no padbare pin
-PAD_SPICE_MODELS:   dir::../../ip/sg13g2_io_custom/spice/sg13g2_io.spi
-# The custom IO Liberty files are listed in LIB below. Clear the PDK PAD_LIBS,
-# which name the stock IO cells (no padbare port) and would be read on top.
+# The IO Liberty files are listed in LIB below, one per corner.
+# Clear the PDK PAD_LIBS so that no IO Liberty file is read twice.
 PAD_LIBS: {}
 
 # Technology LIBs
 LIB:
   "*_fast_1p32V_m40C":
     - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib.gz
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_fast_1p32V_3p6V_m40C.lib
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_fast_1p32V_3p6V_m40C.lib.gz
 
   "*_fast_1p65V_m40C":
     - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p65V_m40C.lib.gz
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_fast_1p65V_3p6V_m40C.lib
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_fast_1p65V_3p6V_m40C.lib.gz
 
   "*_slow_1p08V_125C":
     - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib.gz
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_slow_1p08V_3p0V_125C.lib
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_slow_1p08V_3p0V_125C.lib.gz
 
   "*_slow_1p35V_125C":
     - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p35V_125C.lib.gz
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_slow_1p35V_3p0V_125C.lib
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_slow_1p35V_3p0V_125C.lib.gz
 
   "*_typ_1p20V_25C":
     - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib.gz
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib.gz
 
   "*_typ_1p50V_25C":
     - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib.gz
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_typ_1p5V_3p3V_25C.lib
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_typ_1p5V_3p3V_25C.lib.gz
 
 # Corners
 STA_CORNERS:
