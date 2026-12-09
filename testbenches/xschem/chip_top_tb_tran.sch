@@ -344,7 +344,7 @@ value="
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
-.lib ../models/cornerDIO_custom.lib dio_tt
+.lib cornerDIO.lib dio_tt
 "}
 C {devices/vsource.sym} 420 -2130 0 0 {name=VDD value=\{VDD\}}
 C {devices/gnd.sym} 420 -2060 0 0 {name=l3 lab=GND}
