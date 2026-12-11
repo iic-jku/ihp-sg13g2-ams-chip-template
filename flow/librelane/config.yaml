@@ -310,13 +310,15 @@ MACROS:
       nom_typ_1p20V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p20V_25C/counter_top__nom_typ_1p20V_25C.lib
       nom_typ_1p50V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p50V_25C/counter_top__nom_typ_1p50V_25C.lib
     instances:
-      # counter1: upper position, x-centered on the die (drives output_PAD[3:0] / bidir_PAD[3:0])
+      # X a multiple of 0.48 um and Y of 0.42 um put the counter pins, which lie on the counter's own routing grid, on the chip's tracks.
+      # The counter LEF hides the counter's wiring next to a pin, so a wire landing off the pin center can form a Metal2 notch with it.
+      # counter1: upper position, about x-centered on the die (drives output_PAD[3:0] / bidir_PAD[3:0])
       i_chip_core.counter1:
-        location: ["expr::$DIE_AREA[2] / 2 - 100", 997]
+        location: [expr::(0.48 * 1458), expr::(0.42 * 2374)]   # x = 699.84, y = 997.08
         orientation: N
-      # counter2: lower position in the mid-right core (drives output_PAD[11:4] = south pads)
+      # counter2: lower position in the mid-right core (drives output_PAD[11:4] = south pads). FS mirrors the pins, so the top edge Y + 100 is the multiple of 0.42 um.
       i_chip_core.counter2:
-        location: ["expr::365 + 70 + 500", 498]
+        location: [expr::(0.48 * 1948), expr::(0.42 * 1424) - 100]   # x = 935.04, y = 498.08
         orientation: FS
 
   # ----------------------------------------------------------------
