@@ -36,4 +36,5 @@ if {![llength [info commands pin_netlist_dir]]} {
   }
 }
 pin_netlist_dir [file dirname [info script]]
-set load_file_postprocess {pin_netlist_dir [xschem get current_dirname]}
+# Top level only: descending into a macro, as save_params does, keeps netlist_dir
+set load_file_postprocess {if {[xschem get currsch] == 0} {pin_netlist_dir [xschem get current_dirname]}}
