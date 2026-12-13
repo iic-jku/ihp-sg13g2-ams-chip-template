@@ -899,7 +899,7 @@ The script turns the Verilog into subcircuit calls with the pins mapped by name 
 
 - `no_devices`: the bondpads and logos hold metal, passivation openings and labels only, so they are left out by their exact name.
 - Taps: the IO cells tie their wells with `ptap1` cards to a global `sub!`. KLayout runs with `--disable_tap_extraction` and Magic extracts no tap devices, so the script removes each tap card and merges its two nets.
-- `pin_alias`: `padbare` of `sg13g2_IOPadAnalog` is the bond pad metal of `pad` and is missing from the PDK netlists.
+- `pin_alias`: `padbare` of `sg13g2_IOPadAnalog` is the bond pad metal of `pad`. The PDK CDL has no such pin, and the PDK SPICE joins it to `pad` with a 1 mΩ resistor that the layout does not draw, so the script leaves the resistor out.
 - `join`: `VSS` and `IOVSS` are one net in the layout, joined through the substrate.
 - `flatten`: the IO clamps, diodes and three pad types split a net into pieces that only their parent joins, and the SRAM GDS draws small cells flat or puts their devices into the parent. These cells are expanded into their callers, so that the comparer flattens their layout twins too.
 - `rename`: the SRAM CDL comes from another version of IHP's generator than its GDS, so its cells are renamed to the GDS names. Without them the comparer flattens all 32768 bit cells into one circuit and does not finish.

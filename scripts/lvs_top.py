@@ -254,6 +254,25 @@ def tap_merge(b, substrate):
     say("tap merge: %s, %d tap cards removed, ports %s" % (b.name, n, " ".join(b.ports)))
 
 
+def alias_merge(b, aliases):
+    """A pin_alias port that the cell netlist has: the resistor card that joins it to its target is left out and the two ports merge, one conductor in the layout."""
+    for alias, target in aliases.items():
+        if alias not in b.orig_ports:
+            continue
+        keep = b.mapped.get(target, target)
+        wire = [t for t in b.cards if t[0][0].upper() == "R" and {t[1], t[2]} == {alias, keep}]
+        if len(wire) != 1:
+            die("pin_alias: %s has the port %s, but no single resistor card that joins it to %s" % (b.name, alias, target))
+        b.cards.remove(wire[0])
+        for t in b.cards:
+            for i in node_slots(t):
+                if t[i] == alias:
+                    t[i] = keep
+        b.mapped[alias] = keep
+        b.ports = [p for p in b.ports if p != alias]
+        say("pin alias: %s joins %s to %s, the card %s left out" % (b.name, alias, keep, " ".join(wire[0])))
+
+
 def has_devices(b, lib, no_devices, black=()):
     if b.name in black:
         return True
@@ -431,7 +450,8 @@ def module_block(m, lib, mods, cfg, engine):
             if alias in con:
                 if con[alias] and con.get(target):
                     union(con[target][0], con[alias][0])
-                del con[alias]
+                if alias not in b.orig_ports:
+                    del con[alias]
         flat = {}
         for p, nets in con.items():
             if len(nets) > 1 or (nets and p not in b.orig_ports and bus_ports(b, p)):
@@ -693,6 +713,10 @@ def build(args):
         plant(lib, args.plant)
     for b in lib.values():
         tap_merge(b, substrate)
+    # after tap_merge, which sets the port map anew
+    for cell, aliases in (cfg.get("pin_alias", {}) or {}).items():
+        if cell in lib:
+            alias_merge(lib[cell], aliases)
     top = lib[args.top]
     for group in cfg.get("join", []) or []:
         for net in group[1:]:

@@ -31,7 +31,7 @@ no_devices:
   - sg13g2_ip__jku_names
   - sg13g2_ip__template_name
 
-# padbare of the analog pad is the bond pad metal of pad and is missing from the PDK netlists.
+# padbare of the analog pad is the bond pad metal of pad. The CDL has no such pin, the SPICE joins it to pad with a 1 mOhm resistor that the layout does not draw.
 pin_alias:
   sg13g2_IOPadAnalog: {padbare: pad}
 
