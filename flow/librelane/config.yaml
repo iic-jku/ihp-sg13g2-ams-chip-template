@@ -288,6 +288,8 @@ MACROS:
   # The y of each core macro puts the macro and its FP_MACRO_VERTICAL_HALO of 10 um on a row with VSS at the bottom
   # (N, y = 366.66 + k * 7.56) and over an even number of 3.78 um rows, so that the rows are cut at VSS rails only.
   # A cut at a VDD rail leaves a concave NWell corner beside the halo, see doc/floorplan.md.
+  # The x of each counter is a multiple of 0.48 um, the Metal2 track pitch, so that a wire meets each pin of its
+  # north or south face at the pin's center. Off the grid the wire overhung the pin and left a 0.19 um M2.b notch.
   # ----------------------------------------------------------------
   # 2 x counter_top
   # ----------------------------------------------------------------
@@ -310,13 +312,13 @@ MACROS:
       nom_typ_1p20V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p20V_25C/counter_top__nom_typ_1p20V_25C.lib
       nom_typ_1p50V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p50V_25C/counter_top__nom_typ_1p50V_25C.lib
     instances:
-      # counter1: upper position, x-centered on the die (drives output_PAD[3:0] / bidir_PAD[3:0])
+      # counter1: upper position, x-centered on the die within 0.16 um (drives output_PAD[3:0] / bidir_PAD[3:0])
       i_chip_core.counter1:
-        location: ["expr::$DIE_AREA[2] / 2 - 100", 997]
+        location: [699.84, 997]
         orientation: N
       # counter2: lower position in the mid-right core (drives output_PAD[11:4] = south pads)
       i_chip_core.counter2:
-        location: ["expr::365 + 70 + 500", 498]
+        location: [935.04, 498]
         orientation: FS
 
   # ----------------------------------------------------------------

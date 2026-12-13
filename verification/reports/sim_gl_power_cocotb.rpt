@@ -1,0 +1,22 @@
+Power of chip_top from the switching activity of testbenches/cocotb/sim_build/chip_top.vcd
+Liberty: sg13g2_stdcell_typ_1p50V_25C.lib.gz, sg13g2_io_typ_1p5V_3p3V_25C.lib, RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib.gz
+
+vcd          1018
+unannotated     0
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential            8.044e-05  2.024e-06  2.443e-08  8.249e-05   0.9%
+Combinational         1.916e-05  2.746e-05  1.470e-07  4.677e-05   0.5%
+Clock                 1.083e-04  4.350e-05  1.432e-04  2.950e-04   3.0%
+Macro                 3.097e-03  0.000e+00  9.392e-07  3.098e-03  32.0%
+Pad                   6.119e-03  3.016e-05  4.023e-08  6.150e-03  63.6%
+----------------------------------------------------------------
+Total                 9.425e-03  1.031e-04  1.443e-04  9.672e-03 100.0%
+                          97.4%       1.1%       1.5%
+   Internal  Switching    Leakage      Total
+      Power      Power      Power      Power (Watts)
+--------------------------------------------
+  3.097e-03  0.000e+00  9.392e-07  3.098e-03 i_chip_core.sram_0
+  8.563e-05  2.449e-05  3.060e-06  1.132e-04 i_chip_core.counter2
+  8.512e-05  2.373e-05  3.060e-06  1.119e-04 i_chip_core.counter1

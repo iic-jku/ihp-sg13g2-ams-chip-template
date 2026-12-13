@@ -1,0 +1,16 @@
+Power of counter_top from the switching activity of testbenches/cocotb/sim_build/counter_top.vcd
+Liberty: sg13g2_stdcell_fast_1p65V_m40C.lib.gz
+
+vcd           219
+unannotated     0
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential            4.947e-05  1.453e-06  3.693e-08  5.096e-05  36.1%
+Combinational         1.385e-05  7.206e-06  1.299e-07  2.119e-05  15.0%
+Clock                 4.608e-05  1.229e-05  1.076e-05  6.914e-05  48.9%
+Macro                 0.000e+00  0.000e+00  0.000e+00  0.000e+00   0.0%
+Pad                   0.000e+00  0.000e+00  0.000e+00  0.000e+00   0.0%
+----------------------------------------------------------------
+Total                 1.094e-04  2.095e-05  1.093e-05  1.413e-04 100.0%
+                          77.4%      14.8%       7.7%
