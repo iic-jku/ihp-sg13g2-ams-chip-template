@@ -1,4 +1,5 @@
 top-level LVS of chip_top_logo_fill, magic: PASS
+verdict of sak-lvs.sh -m -H -F sg13g2_LevelUp,sg13g2_io_inv_x1,sg13g2_io_nand2_x1,sg13g2_io_nor2_x1,sg13g2_io_tie -B RM_IHPSG13_1P_1024x32_c2_bm_bist -D dantenna,dpantenna -N flow/lvs/netgen_setup.tcl: exit code 0
 final result: Circuits match uniquely.
 cells that did not match on the first try (Netgen then flattens them): 0
 devices in the reference, counted flat: 89709
