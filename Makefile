@@ -472,7 +472,7 @@ klayout-lvs: ## Run the top-level KLayout LVS of the CELL cell (usage: make klay
 	rm -rf $(LVS_RPT_DIR)/$(CELL).klayout.lvs
 	mkdir -p $(LVS_RPT_DIR)
 #	sak-lvs.sh judges the .lvsdb, with -J for the nets config.yaml joins and -W on the wrapper (lvs_top.py sak-args), and lvs_top.py check records its exit code.
-	sak-lvs.sh -d -k $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --top $(TOP) --cell $(CELL)) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
+	sak-lvs.sh -d -k $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --engine klayout --top $(TOP) --cell $(CELL)) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
 	python3 $(SCRIPTS_DIR)/lvs_top.py check --engine klayout --top $(TOP) --cell $(CELL) --rc $$?
 .PHONY: klayout-lvs
 
@@ -484,7 +484,9 @@ magic-lvs-netlist: ## Build the SPICE reference netlist of the top-level Magic +
 magic-lvs: ## Run the top-level Magic + Netgen LVS of the CELL cell (usage: make magic-lvs [CELL=<cellname>])
 	$(MAKE) magic-lvs-netlist CELL=$(CELL)
 	mkdir -p $(LVS_RPT_DIR)
-	python3 $(SCRIPTS_DIR)/lvs_top.py magic --top $(TOP) --cell $(CELL)
+#	sak-lvs.sh -H compares cell by cell, with the flattened cells, black boxes, diode models and Netgen setup of flow/lvs/ (lvs_top.py sak-args), and lvs_top.py check records its exit code.
+	sak-lvs.sh -d -m $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --engine magic --top $(TOP) --cell $(CELL)) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_magic.spice -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
+	python3 $(SCRIPTS_DIR)/lvs_top.py check --engine magic --top $(TOP) --cell $(CELL) --rc $$?
 .PHONY: magic-lvs
 # ================================================================================================
 

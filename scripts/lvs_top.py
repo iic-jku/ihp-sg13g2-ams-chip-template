@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-# Description: Top-level LVS: builds the transistor-level reference netlist of the chip, runs Magic + Netgen on it, judges the Netgen result and records the KLayout verdict of sak-lvs.sh.
+# Description: Top-level LVS: builds the transistor-level reference netlist of the chip, gives sak-lvs.sh the options of config.yaml and records its verdict for KLayout and Magic + Netgen.
 #
 # LibreLane's own LVS compares the DEF with every cell and macro as a LEF abstract.
 # This one compares the GDS with a reference netlist assembled from the netlists the GDS was made from (flow/lvs/config.yaml): the powered Verilog of the chip and of every digital macro, the cell netlists of the PDK and the LVS netlist of every analog macro.
@@ -9,23 +9,20 @@
 # Each change made to the input netlists is printed and written into the header of the reference netlist.
 #
 # usage: lvs_top.py netlist --engine klayout|magic --top <top> --cell <cell> [-o <file>] [--plant <spec>]
-#        lvs_top.py magic --top <top> --cell <cell> [--gds <file>] [--ref <file>] [--work <dir>]
-#        lvs_top.py sak-args --top <top> --cell <cell>
-#        lvs_top.py check --engine klayout|magic [--top <top>] --cell <cell> [--work <dir>] [--rc <exit code of sak-lvs.sh>]
+#        lvs_top.py sak-args --engine klayout|magic --top <top> --cell <cell>
+#        lvs_top.py check --engine klayout|magic [--top <top>] --cell <cell> [--work <dir>] --rc <exit code of sak-lvs.sh>
 # <cell> is the top cell of layout/<cell>.gds.gz: <top> itself, or a wrapper cell that holds <top>.
 import argparse
 import collections
-import gzip
 import hashlib
 import os
 import re
-import shutil
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CONFIG = os.path.join(ROOT, "flow", "lvs", "config.yaml")
+NETGEN_SETUP = os.path.join(ROOT, "flow", "lvs", "netgen_setup.tcl")
 SUFFIX = {"klayout": "_klayout.cdl", "magic": "_magic.spice"}
 TAPS = ("ptap1", "ntap1")
 
@@ -724,15 +721,7 @@ def build(args):
             die("black box %s is in no cell netlist" % name)
         lib[name].cards = []
         say("black box: %s is compared by its pin names only" % name)
-    if engine == "magic":
-        diodes, n = set(cfg.get("diode_wl", []) or []), 0
-        for b in lib.values():
-            for i, t in enumerate(b.cards):
-                b.cards[i], hit = diode_wl(t, diodes)
-                n += hit
-        if n:
-            say("diodes: %d diode cards get the longer side as w, as lvs_top.py magic writes the layout netlist" % n)
-    gds = os.path.join(ROOT, "layout", args.cell + ".gds.gz")
+    gds =os.path.join(ROOT, "layout", args.cell + ".gds.gz")
     if not os.path.isfile(gds):
         die("layout %s not found" % rel(gds))
     table = gds_table(gds)
@@ -766,7 +755,7 @@ def build(args):
     print("[lvs_top] written %s (%d subcircuits, %d devices counted flat)" % (rel(out), len(blocks), flat_devices(blocks, args.cell)))
 
 
-# --- Magic + Netgen ------------------------------------------------------------------------------------------------
+# --- SPICE netlists ------------------------------------------------------------------------------------------------
 def spice_blocks(path):
     """Subcircuits of a SPICE netlist: name -> (ports, cards)."""
     blocks, cur = {}, None
@@ -806,124 +795,25 @@ def flat_devices(blocks, top):
     return count(top) if top in blocks else 0
 
 
-def si(value):
-    """A SPICE number with a unit suffix as float."""
-    m = re.match(r"([-+]?[\d.]+(?:[eE][-+]?\d+)?)(meg|[afpnumkgt])?", value.lower())
-    scale = {"a": 1e-18, "f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "meg": 1e6, "g": 1e9, "t": 1e12}
-    return float(m.group(1)) * scale.get(m.group(2), 1.0)
-
-
-def diode_wl(t, models):
-    """Puts the longer side of a diode into w, Magic writes w and l in the order of the diode's orientation."""
-    if t[0][0].upper() != "X" or x_parts(t)[1] not in models:
-        return t, False
-    iw = [i for i, x in enumerate(t) if x.lower().startswith("w=")]
-    il = [i for i, x in enumerate(t) if x.lower().startswith("l=")]
-    if not iw or not il or si(t[iw[0]][2:]) >= si(t[il[0]][2:]):
-        return t, False
-    t = list(t)
-    t[iw[0]], t[il[0]] = "w=" + t[il[0]][2:], "l=" + t[iw[0]][2:]
-    return t, True
-
-
-def fix_layout_netlist(path, black, diodes):
-    """The Magic netlist as Netgen compares it: black boxes keep only their port lists, diodes get w >= l."""
-    out, inside, swapped = [], False, 0
-    for s in logical_lines(path):
-        t = s.split()
-        if t and t[0].lower() == ".subckt":
-            inside = t[1] in black
-        elif t and t[0].lower() == ".ends":
-            inside = False
-        elif inside:
-            continue
-        elif t and diodes:
-            t2, hit = diode_wl(t, diodes)
-            if hit:
-                s, swapped = " ".join(t2), swapped + 1
-        out.append(s + "\n")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.writelines(out)
-    return swapped
-
-
-def run_magic(args):
-    pdk, pdkpath = os.environ["PDK"], os.path.join(os.environ["PDK_ROOT"], os.environ["PDK"])
-    gds = os.path.abspath(args.gds) if args.gds else os.path.join(ROOT, "layout", args.cell + ".gds.gz")
-    ref = args.ref or os.path.join(ROOT, "netlist", "schematic", args.cell + SUFFIX["magic"])
-    work = args.work or os.path.join(ROOT, "verification", "lvs", args.cell + ".magic.lvs")
-    for f in (gds, ref):
-        if not os.path.isfile(f):
-            die("%s not found" % rel(f))
-    shutil.rmtree(work, ignore_errors=True)
-    os.makedirs(work)
-    raw = os.path.join(work, args.cell + ".lvstmp.gds")
-    with gzip.open(gds, "rb") as fi, open(raw, "wb") as fo:
-        shutil.copyfileobj(fi, fo)
-    ext = os.path.join(work, args.cell + ".ext.spc")
-    tcl = os.path.join(work, "ext_%s.tcl" % args.cell)
-    cfg = load_config()
-    flatglob = ["gds flatglob %s" % n for n in cfg.get("magic_flatten", []) or []]
-    with open(tcl, "w", encoding="utf-8", newline="\n") as fh:
-        # hierarchical: a flat extraction of the chip makes a compare that does not finish
-        fh.write("\n".join([
-            "crashbackups stop", "drc off"] + flatglob + ["gds read %s" % raw, "load %s" % args.cell, "select top cell",
-            "extract path %s" % work, "extract no capacitance", "extract no coupling", "extract no resistance",
-            "extract no length", "extract unique notopports", "extract all", "ext2spice lvs",
-            # the top as a .subckt also when it has no ports (a wrapper), so that Netgen finds it by name
-            "ext2spice subcircuit top on",
-            "ext2spice -p %s -o %s" % (work, ext), "quit -noprompt", ""]))
-    say("Magic extracts %s hierarchically" % rel(gds))
-    with open(os.path.join(work, "magic.log"), "w", encoding="utf-8") as lg:
-        subprocess.run(["magic", "-dnull", "-noconsole", "-rcfile", os.path.join(pdkpath, "libs.tech", "magic", pdk + ".magicrc"), tcl],
-                       cwd=work, stdout=lg, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, check=False)
-    for f in os.listdir(work):
-        if f.endswith(".ext"):
-            os.remove(os.path.join(work, f))
-    os.remove(raw)
-    if not os.path.isfile(ext):
-        die("Magic wrote no netlist, see %s" % rel(os.path.join(work, "magic.log")))
-    black = set((cfg.get("black_box", {}) or {}).get("magic", []) or [])
-    swapped = fix_layout_netlist(ext, black, set(cfg.get("diode_wl", []) or []))
-    if black:
-        say("black box: %s emptied in the layout netlist, Netgen compares it by its pin names" % " ".join(sorted(black)))
-    if swapped:
-        say("diodes: %d layout diodes get the longer side as w" % swapped)
-    # a layout cell without devices has nothing to compare, Netgen ignores it by its exact name
-    blocks = spice_blocks(ext)
-    empty = sorted(n for n in blocks if n != args.cell and n not in black and flat_devices(blocks, n) == 0)
-    setup = os.path.join(work, "netgen_setup_%s.tcl" % args.cell)
-    with open(setup, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("# Written by scripts/lvs_top.py: the PDK setup, then the changes below.\n")
-        fh.write("source {%s}\n" % os.path.join(pdkpath, "libs.tech", "netgen", pdk + "_setup.tcl"))
-        fh.write("# the Monte Carlo switch mm_ok of the Xschem netlists does not describe the layout\n")
-        fh.write('foreach c [cells list -all -circuit1] { catch {property "-circuit1 $c" delete mm_ok} }\n')
-        fh.write('foreach c [cells list -all -circuit2] { catch {property "-circuit2 $c" delete mm_ok} }\n')
-        fh.write("# layout cells without devices\n")
-        for n in empty:
-            fh.write('catch {ignore class "-circuit1 %s"}\n' % n)
-        extra = cfg.get("netgen_setup", []) or []
-        if extra:
-            fh.write("# from %s\n" % rel(CONFIG))
-            fh.write("\n".join(extra) + "\n")
-    say("Netgen compares, %d layout cells without devices ignored: %s" % (len(empty), " ".join(empty)))
-    report = os.path.join(work, args.cell + ".lvs.out")
-    env = dict(os.environ, MAGIC_EXT_USE_GDS="1")
-    with open(os.path.join(work, args.cell + ".lvs.log"), "w", encoding="utf-8") as lg:
-        subprocess.run(["netgen", "-batch", "lvs", "%s %s" % (ext, args.cell), "%s %s" % (ref, args.cell), setup, report]
-                       + (["-blackbox"] if black else []),
-                       cwd=work, stdout=lg, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, check=False)
-    sys.exit(check(argparse.Namespace(engine="magic", top=args.top, cell=args.cell, work=work)))
-
-
 # --- verdict -------------------------------------------------------------------------------------------------------
-def sak_args(top, cell):
-    """The sak-lvs.sh options of the KLayout run: -J per joined group of config.yaml (the net the reference keeps first), -W on a wrapper."""
-    args = []
-    for group in load_config().get("join", []) or []:
-        args += ["-J", ",".join(group)]
-    if cell != top:
-        args.append("-W")
+def sak_args(engine, top, cell):
+    """The sak-lvs.sh options of config.yaml.
+    KLayout: -J per joined group (the net the reference keeps first), -W on a wrapper.
+    Magic + Netgen: -H, -F magic_flatten, -B the black boxes, -D diode_wl, and -N flow/lvs/netgen_setup.tcl."""
+    cfg, args = load_config(), []
+    if engine == "klayout":
+        for group in cfg.get("join", []) or []:
+            args += ["-J", ",".join(group)]
+        if cell != top:
+            args.append("-W")
+        return args
+    args.append("-H")
+    for opt, names in (("-F", cfg.get("magic_flatten", [])), ("-B", (cfg.get("black_box", {}) or {}).get("magic", [])),
+                       ("-D", cfg.get("diode_wl", []))):
+        if names:
+            args += [opt, ",".join(names)]
+    if os.path.isfile(NETGEN_SETUP):
+        args += ["-N", os.path.relpath(NETGEN_SETUP)]
     return args
 
 
@@ -934,8 +824,6 @@ def check(args):
     rows, ok = [], True
     if engine == "klayout":
         # sak-lvs.sh -k judges the .lvsdb with the options of sak_args, this records its verdict with the counts of the report
-        if args.rc is None:
-            die("check --engine klayout records the verdict of sak-lvs.sh, pass its exit code with --rc")
         lvsdb = os.path.join(work, args.cell + ".lvsdb")
         status, ports, bad = collections.Counter(), 0, []
         # the circuit pairs of the cross-reference section, X(<layout> <reference> <status> [B('<reason>')]), () for none
@@ -958,7 +846,7 @@ def check(args):
                             ports += 1
         # exit code 0 next to a pair that did not match, or no pairs at all, contradicts the report
         ok = args.rc == 0 and bool(status) and not bad
-        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-k"] + sak_args(top, args.cell)), args.rc))
+        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-k"] + sak_args(engine, top, args.cell)), args.rc))
         if not os.path.isfile(lvsdb):
             rows.append("no %s, the run stopped before KLayout wrote it" % rel(lvsdb))
         elif args.rc == 0 and not ok:
@@ -972,21 +860,33 @@ def check(args):
             # the deck simplifies the layout netlist before it writes it, so a flat count of that file is no comparison
             rows.append("devices in the reference, counted flat: %d" % flat_devices(spice_blocks(ref), args.cell))
     else:
+        # sak-lvs.sh -m judges the Netgen report with the options of sak_args, this records its verdict with the counts of the report
         report = os.path.join(work, args.cell + ".lvs.out")
-        if not os.path.isfile(report):
-            die("no %s, the Netgen run failed" % rel(report))
-        with open(report, encoding="utf-8", errors="replace") as fh:
-            text = fh.read()
+        text = ""
+        if os.path.isfile(report):
+            with open(report, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
         final = re.findall(r"^Final result: (.*)$", text, flags=re.M)
         prop = re.search(r"^(Property errors were found\.|The following cells had property errors:)", text, flags=re.M)
         nomatch = re.findall(r"^Netlists do not match\.", text, flags=re.M)
         pins = re.findall(r"^(.*failed pin matching.*)$", text, flags=re.M)
-        ok = bool(final) and final[-1] == "Circuits match uniquely." and not prop and not pins
-        rows.append("final result: %s" % (final[-1] if final else "none"))
-        rows.append("cells that did not match on the first try (Netgen then flattens them): %d" % len(nomatch))
-        if prop:
-            rows.append("property errors found")
-        rows += pins
+        # a cell empty in one netlist only, which Netgen then compares by its pins
+        stubs = re.search(r"^The following subcircuits were treated as black boxes", text, flags=re.M)
+        # exit code 0 next to a report that does not match, or no report, contradicts it
+        ok = args.rc == 0 and bool(final) and final[-1] == "Circuits match uniquely." and not prop and not pins and not stubs
+        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-m"] + sak_args(engine, top, args.cell)), args.rc))
+        if not text:
+            rows.append("no %s, the run stopped before Netgen wrote it" % rel(report))
+        else:
+            if args.rc == 0 and not ok:
+                rows.append("exit code 0 contradicts the report below")
+            rows.append("final result: %s" % (final[-1] if final else "none"))
+            rows.append("cells that did not match on the first try (Netgen then flattens them): %d" % len(nomatch))
+            if prop:
+                rows.append("property errors found")
+            if stubs:
+                rows.append("cells empty in one netlist only, compared by their pins")
+            rows += pins
         ref = os.path.join(ROOT, "netlist", "schematic", args.cell + SUFFIX["magic"])
         if os.path.isfile(ref):
             # Magic writes every finger as a device of its own, so a flat count of its netlist is no comparison
@@ -1013,28 +913,21 @@ def main():
     p.add_argument("--cell", required=True)
     p.add_argument("-o", help="output file (default netlist/schematic/<cell>_klayout.cdl or _magic.spice)")
     p.add_argument("--plant", help="a planted defect for a negative control")
-    p = sub.add_parser("magic", help="extract the layout with Magic and compare with Netgen")
+    p = sub.add_parser("sak-args", help="print the sak-lvs.sh options of the run")
+    p.add_argument("--engine", choices=SUFFIX, required=True)
     p.add_argument("--top", required=True)
     p.add_argument("--cell", required=True)
-    p.add_argument("--gds", help="layout (default layout/<cell>.gds.gz)")
-    p.add_argument("--ref", help="reference netlist (default netlist/schematic/<cell>_magic.spice)")
-    p.add_argument("--work", help="run folder (default verification/lvs/<cell>.magic.lvs)")
-    p = sub.add_parser("sak-args", help="print the sak-lvs.sh options of the KLayout run")
-    p.add_argument("--top", required=True)
-    p.add_argument("--cell", required=True)
-    p = sub.add_parser("check", help="judge a Netgen run, or record the KLayout verdict of sak-lvs.sh, and write the summary")
+    p = sub.add_parser("check", help="record the verdict of sak-lvs.sh with the counts of its report, and write the summary")
     p.add_argument("--engine", choices=SUFFIX, required=True)
     p.add_argument("--top", help="the chip, when <cell> is a wrapper that holds it (default <cell>)")
     p.add_argument("--cell", required=True)
     p.add_argument("--work", help="run folder (default verification/lvs/<cell>.<engine>.lvs)")
-    p.add_argument("--rc", type=int, help="KLayout only: the exit code of sak-lvs.sh, which is the verdict")
+    p.add_argument("--rc", type=int, required=True, help="the exit code of sak-lvs.sh, which is the verdict")
     args = ap.parse_args()
     if args.cmd == "netlist":
         build(args)
-    elif args.cmd == "magic":
-        run_magic(args)
     elif args.cmd == "sak-args":
-        print(" ".join(sak_args(args.top, args.cell)))
+        print(" ".join(sak_args(args.engine, args.top, args.cell)))
     else:
         sys.exit(check(args))
 

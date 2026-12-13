@@ -2958,7 +2958,7 @@ make magic-lvs CELL=chip_top_logo_fill
 
 `make all` runs KLayout on `chip_top` and both engines on `chip_top_logo_fill`, the GDS that goes to the foundry. On a laptop, KLayout needs 4 min on `chip_top` and 22 min on `chip_top_logo_fill`, Magic + Netgen 12 and 16 min, all with less than 2.5 GB of memory. The two engines are independent: they extract the layout with different rule decks and compare with different algorithms, so a pass in both is stronger than a pass in one. KLayout compares every cell down to its devices, the SRAM included, and Magic + Netgen every cell except the inside of the SRAM, which it compares by its pins (Step 3). @fig-lvs-top-flow shows the steps below in one picture.
 
-![The top-level LVS: `scripts/lvs_top.py` assembles the reference netlist from the netlists the GDS was made from and the fixes in `flow/lvs/config.yaml`, KLayout and Magic + Netgen compare it with the layout, `sak-lvs.sh` gives the KLayout verdict and `lvs_top.py check` the Netgen verdict and both summaries.](fig/lvs_top/lvs_top_flow.svg){#fig-lvs-top-flow}
+![The top-level LVS: `scripts/lvs_top.py` assembles the reference netlist from the netlists the GDS was made from and the fixes in `flow/lvs/config.yaml`, KLayout and Magic + Netgen compare it with the layout, `sak-lvs.sh` gives the verdict of both engines and `lvs_top.py check` records it in the summaries.](fig/lvs_top/lvs_top_flow.svg){#fig-lvs-top-flow}
 
 #### Step 1: The netlists that describe the chip
 
@@ -3015,16 +3015,16 @@ If the chip fails after a change, the header is the first place to look: it show
 
 **KLayout** runs `sak-lvs.sh -k`, the PDK's `run_lvs.py` in deep mode, which keeps the hierarchy of the GDS. The options `-J VSS,IOVSS`, and `-W` on the wrapper, come from `config.yaml` through `lvs_top.py sak-args` (Step 4). It extracts devices and nets per cell, pairs the layout cells with the reference subcircuits by name, flattens every cell that has no partner, and compares pair by pair, bottom-up.
 
-**Magic + Netgen** runs `lvs_top.py magic`. Magic extracts the GDS hierarchically: a flat chip of several hundred thousand devices is a comparison that does not finish. Netgen then compares cell by cell with the PDK's setup and flattens a cell that does not match before it gives up. Two properties of Magic need a setting in `config.yaml`:
+**Magic + Netgen** runs `sak-lvs.sh -m -H`. Magic extracts the GDS hierarchically: a flat chip of several hundred thousand devices is a comparison that does not finish. Netgen then compares cell by cell with the PDK's setup and flattens a cell that does not match before it gives up. Two properties of Magic need a setting in `config.yaml`, which `lvs_top.py sak-args` passes on:
 
-- Magic cannot extract IHP's SRAM, because it does not cut a metal line at a separator marker that sits in a child cell. The SRAM is a black box for Netgen (`black_box`), compared by its pin names, while KLayout compares it at device level.
-- Magic extracts each cell on its own. Five small cells inside IHP's IO cells get the implant of a shared diffusion from their neighbor, so on their own they show a well tap that ties the output enable of the bidir pads to `vdd`. Magic reads these cells flat (`magic_flatten`). KLayout evaluates the implant across cells and sees no short, which is how the two engines found the difference.
+- Magic cannot extract IHP's SRAM, because it does not cut a metal line at a separator marker that sits in a child cell. The SRAM is a black box for Netgen (`black_box`, `sak-lvs.sh -B`), compared by its pin names, while KLayout compares it at device level.
+- Magic extracts each cell on its own. Five small cells inside IHP's IO cells get the implant of a shared diffusion from their neighbor, so on their own they show a well tap that ties the output enable of the bidir pads to `vdd`. Magic reads these cells flat (`magic_flatten`, `sak-lvs.sh -F`). KLayout evaluates the implant across cells and sees no short, which is how the two engines found the difference.
 
 **The delivery GDS.** `chip_top_logo_fill` holds `chip_top` next to thousands of fill cells and has no labels of its own. Its KLayout reference writes the whole chip under the wrapper's name, and the comparer flattens the layout `chip_top` into the wrapper. Magic takes the pins of `chip_top` from its labels and compares it as a cell of its own, but under the wrapper, which has no pins, Netgen matches those pins by their connections, so swapped pad labels pass there. Either way, a fill shape that touches a wire of the chip ends up in the comparison.
 
 #### Step 4: Reading the verdict
 
-The verdict of the PDK deck is not the verdict here: the deck fails the comparison on two kinds of port mismatch that the reference fixes cause (see below). For KLayout, `sak-lvs.sh` therefore reads the `.lvsdb` itself, told by `-J` and `-W` which port mismatches the fixes cause, and `lvs_top.py check` records its exit code with the circuit pairs of the report and each pair that did not match in `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary`. For Magic, `lvs_top.py check` decides from the Netgen report and writes the same file into `<CELL>.magic.lvs/`:
+The verdict of the PDK deck is not the verdict here: the deck fails the comparison on two kinds of port mismatch that the reference fixes cause (see below). For KLayout, `sak-lvs.sh` therefore reads the `.lvsdb` itself, told by `-J` and `-W` which port mismatches the fixes cause, and `lvs_top.py check` records its exit code with the circuit pairs of the report and each pair that did not match in `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary`. For Magic, `sak-lvs.sh` decides from the Netgen report, and `lvs_top.py check` writes the same file into `<CELL>.magic.lvs/`:
 
 ```text
 top-level LVS of chip_top_logo_fill, klayout: PASS
@@ -3071,7 +3071,7 @@ One planted defect per kind of cell, with the KLayout result on `chip_top`:
 
 The last line is no hole in the check. The chip ties every unused SRAM input with a tie cell of its own, so two tied inputs are interchangeable: the netlist with the swap is the same graph as the one without it. LVS compares connectivity, not names, and so cannot tell such pins apart. A planted defect only proves something if it swaps two nets that the chip treats differently.
 
-With Magic + Netgen (`lvs_top.py netlist --engine magic --plant ...`, then `lvs_top.py magic --ref <file> --work <dir>`), the flip-flop swap fails too, the swapped pad labels fail pin matching, and the two SRAM swaps end as with KLayout: the `A_CLK` swap fails, the `A_DIN<0>` swap passes. The changed W is subtler: Netgen still ends with `Circuits match uniquely.` and reports the difference only as a property error, which is why `lvs_top.py check` fails a run on property errors as well.
+With Magic + Netgen (`lvs_top.py netlist --engine magic --plant ...`, then `sak-lvs.sh -m` with the options of `lvs_top.py sak-args --engine magic` on that file), the flip-flop swap fails too, the swapped pad labels fail pin matching, and the two SRAM swaps end as with KLayout: the `A_CLK` swap fails, the `A_DIN<0>` swap passes. The changed W is subtler: Netgen still ends with `Circuits match uniquely.` and reports the difference only as a property error, which is why `sak-lvs.sh` fails a run on property errors as well.
 
 #### What it does not check
 
