@@ -903,7 +903,7 @@ The script turns the Verilog into subcircuit calls with the pins mapped by name 
 - `join`: `VSS` and `IOVSS` are one net in the layout, joined through the substrate.
 - `flatten`: the IO clamps, diodes and three pad types split a net into pieces that only their parent joins, and the SRAM GDS draws small cells flat or puts their devices into the parent. These cells are expanded into their callers, so that the comparer flattens their layout twins too.
 - `rename`: the SRAM CDL comes from another version of IHP's generator than its GDS, so its cells are renamed to the GDS names. Without them the comparer flattens all 32768 bit cells into one circuit and does not finish.
-- `card_edit`: the SRAM CDL writes its LVS-only metal separators as `lvsres` without a layer, the KLayout deck extracts them as `res_metal<N>`.
+- `card_edit`: the SRAM bit cell draws its LVS-only metal separators 0.20 µm wide, its CDL writes them 0.26 µm wide.
 - `black_box`: Magic cannot extract the SRAM, so Netgen compares it by its pin names only (`sak-lvs.sh -B`). KLayout compares it at device level.
 - `magic_flatten`, Netgen only: five small cells inside the IO cells get the implant of a shared diffusion from a neighboring cell. Magic extracts each cell on its own and would short the output enable of the bidir pads to `vdd`, so it reads these cells flat (`sak-lvs.sh -F`).
 - `diode_wl`, Netgen only: Magic writes W and L of a diode in the order of its orientation, so both netlists get the longer side as W (`sak-lvs.sh -D`).

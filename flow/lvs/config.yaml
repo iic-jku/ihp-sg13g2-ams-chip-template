@@ -103,20 +103,13 @@ rename:
     cells: {MATRIX_pcell_1: MATRIX_256x64, COLUMN_pcell_0: COLUMN_256, DLY_pcell_2: DLY_2, DLY_pcell_3: DLY_4}
 
 # Single cards the reference rewrites, per engine, cell and card. An empty value deletes a token.
-# The SRAM CDL writes its LVS-only metal separators as lvsres without a layer, the KLayout deck extracts each one from its <metal>/29 marker as res_metal<N>.
-# Metal and width are read off the GDS: the bit cell draws its separators 0.20 um wide where the CDL writes 0.26 um.
+# The bit cell of the SRAM draws its LVS-only metal separators 0.20 um wide, its CDL writes them 0.26 um wide.
 card_edit:
   klayout:
     RM_IHPSG13_1024x32_c2_1P_BITKIT_CELL:
-      R0: {lvsres: res_metal2, w=2.6e-07: w=2e-07}
-      R1: {lvsres: res_metal2, w=2.6e-07: w=2e-07}
-      R2: {lvsres: res_metal3, w=2.6e-07: w=2e-07}
-    RSC_IHPSG13_MET2RES:
-      R0: {lvsres: res_metal2}
-    RSC_IHPSG13_MET3RES:
-      R0: {lvsres: res_metal3}
-    RSC_IHPSG13_CDLYX1_DUMMY:
-      R0: {lvsres: res_metal1}
+      R0: {w=2.6e-07: w=2e-07}
+      R1: {w=2.6e-07: w=2e-07}
+      R2: {w=2.6e-07: w=2e-07}
 
 # Cells compared by their pin names only, per engine (Magic + Netgen: sak-lvs.sh -B).
 # Magic cannot extract the SRAM: it does not cut a metal line at a separator marker that sits in a child cell, and ext2spice fails on the macro's bus and ! net names.

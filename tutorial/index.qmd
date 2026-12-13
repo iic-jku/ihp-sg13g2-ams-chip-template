@@ -2984,7 +2984,7 @@ The script reads these netlists and writes one reference netlist per engine, a C
 - **Pin alias.** The template's analog pads connect the bare bond pad through a pin `padbare`, which is the same metal as `pad`. The PDK's CDL lacks the pin and its SPICE joins it to `pad` with a 1 mΩ resistor, so the reference merges the two (`pin_alias`).
 - **One substrate.** `VSS` and `IOVSS` both tap the p-substrate, so the extracted layout has one net where the Verilog has two (`join`).
 - **Nets that only the parent joins.** IHP's ESD clamps and diodes draw their fingers so that one net, for example the pad, is several separate pieces inside the cell, joined only by the pad cell above. The cell alone can never match its netlist. The script expands these cells into their callers (`flatten`), and KLayout then flattens their layout twins too, because a layout cell without a partner is always flattened.
-- **SRAM.** IHP's SRAM CDL comes from another version of the memory generator than its GDS: other cell names (`rename`), seven small gates drawn flat in the GDS (`flatten`), and the LVS-only metal separators written as `lvsres` without a layer (`card_edit`). Without the GDS names the comparer would flatten all 32768 bit cells into one circuit and not finish.
+- **SRAM.** IHP's SRAM CDL comes from another version of the memory generator than its GDS: other cell names (`rename`), seven small gates drawn flat in the GDS (`flatten`), and the LVS-only metal separators of the bit cell written 0.26 µm wide where the GDS draws them 0.20 µm wide (`card_edit`). Without the GDS names the comparer would flatten all 32768 bit cells into one circuit and not finish.
 - **Copies of standard cells.** The counter's GDS carries its own copy of every standard cell it uses. When LibreLane merged it into the chip, the copies were renamed `sg13g2_inv_1$1` and so on, and inside `counter_top` the reference calls these names.
 - **Unconnected outputs.** KLayout gives a layout cell a pin only for a net that leaves the cell. The clock tree places a load inverter whose output goes nowhere, so for KLayout its cell is written without that pin.
 
@@ -2994,14 +2994,14 @@ Every change is printed and written into the header of the reference netlist, to
 * Reference netlist of the top-level LVS of chip_top_logo_fill for KLayout, written by scripts/lvs_top.py
 * Inputs (MD5):
 *   a1f2c0a4ef1fa08728eaaa7d4077a40c $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/cdl/sg13g2_stdcell.cdl
-*   ba19d1ee8cfdc7796130f04cdaa43d14 $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_io/cdl/sg13g2_io.cdl
-*   92da9b30210a9cf3c07cba51caba9193 $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/cdl/RM_IHPSG13_1P_1024x32_c2_bm_bist.cdl
+*   607334ceb4dd387e560b8cf590b73780 $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_io/cdl/sg13g2_io.cdl
+*   eae6cc25600e1a8204cb6f6aa412c1d5 $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/cdl/RM_IHPSG13_1P_1024x32_c2_bm_bist.cdl
 *   d10900facc49110abea1bdc6ed070488 macros/inverter/netlist/schematic/inverter_top_klayout.cdl
 *   ad62757220e9223b0083503502460bfc netlist/pnl/chip_top.pnl.v
 *   26991a6c565db92c3eec9e07e0393e7c macros/counter/final/pnl/counter_top.pnl.v
 *   947c23db1ad514e26b78798df566589f layout/chip_top_logo_fill.gds.gz
 * Changes against the inputs:
-*   card edit: R0 in RM_IHPSG13_1024x32_c2_1P_BITKIT_CELL: lvsres -> res_metal2, w=2.6e-07 -> w=2e-07
+*   card edit: R0 in RM_IHPSG13_1024x32_c2_1P_BITKIT_CELL: w=2.6e-07 -> w=2e-07
 *   ...
 *   rename: 54 cells take the names of their GDS
 *   chip_top: cells without devices left out: {'sg13g2_ip__bondpad_70x70': 32, 'sg13g2_ip__jku': 1, ...}
