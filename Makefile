@@ -92,7 +92,7 @@ PEX_SUB_NET ?= VSS
 # Override with: make klayout-pex KPEX_REDUCE=<none|floating|ticer>
 KPEX_REDUCE ?= ticer
 
-# Fill tool of ChipFinish.Fill in the LibreLane flow (used by the librelane* targets and add-logo-fill, default: klayout): klayout or magic (the KLayout or Magic filler of the PDK) or gdsfill. On sg13g2, magic fills outside the seal ring, so the step fails (IHP-Open-PDK#1381)
+# Fill tool of ChipFinish.Fill in the LibreLane flow (used by the librelane* targets and add-logo-fill, default: klayout): klayout or magic (the KLayout or Magic filler of the PDK) or gdsfill
 # Override with: make <target> FILLER=<klayout|magic|gdsfill>
 FILLER ?= klayout
 

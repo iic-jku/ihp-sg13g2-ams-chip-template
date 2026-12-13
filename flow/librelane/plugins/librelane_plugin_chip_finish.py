@@ -290,7 +290,8 @@ class Fill(Step):
         fill_gds = os.path.join(work, f"{top_name}_fill_pattern.gds.gz")
         shutil.copyfile(in_gds, top_gds)
 
-        # ~/.magicrc of IIC-OSIC-TOOLS sources the PDK magicrc, which loads the regular tech over the -T GDS tech of generate_fill.py and quits, so Magic runs with a home of its own (IHP-Open-PDK#1380)
+        # ~/.magicrc of IIC-OSIC-TOOLS sources the PDK magicrc, which loads the regular tech over the -T GDS tech of generate_fill.py and quits.
+        # The IHP scripts pass -norcfile since image 2026.12 (IHP-Open-PDK#1380), the sky130A one does not (open-pdks#586), so Magic runs with a home of its own.
         self.run_subprocess(
             ["python3", str(script), os.path.basename(top_gds), *(self.config["MAGIC_FILLER_OPTIONS"] or [])],
             log_to=os.path.join(self.step_dir, "magic_filler.log"),

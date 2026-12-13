@@ -778,8 +778,8 @@ The `FILLER` parameter selects the fill tool:
 | `FILLER` | Tool | Notes |
 | --- | --- | --- |
 | `klayout` _(default)_ | KLayout filler macros of the PDK | Fill distances from `CHIP_FINISH_KLAYOUT_DISTANCES`, set in copies of the macros. Gives the same layout as the former `scripts/add_logo_fill.sh`, whose output passes the regular KLayout DRC on this chip. |
-| `magic` | `generate_fill.py` of the PDK | Fixed fill pattern, Metal3 to Metal5 end above the 60 % maximum density on this chip. The `ihp-sg13g2` version of the script also fills the band between the seal ring and the die edge ([IHP-Open-PDK#1381](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1381)), so the step fails on it. Runs Magic with a home folder of its own, see [IHP-Open-PDK#1380](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1380). |
-| `gdsfill` | [gdsfill](https://github.com/aesc-silicon/gdsfill) | Fills towards a density target per layer (`CHIP_FINISH_GDSFILL_CONFIG`). Needs a gdsfill newer than 0.1.11: version 0.1.11 fills the nofill layers and `NoMetFiller` ([gdsfill#56](https://github.com/aesc-silicon/gdsfill/issues/56)), so the step fails with it. |
+| `magic` | `generate_fill.py` of the PDK | Fixed fill pattern. |
+| `gdsfill` | [gdsfill](https://github.com/aesc-silicon/gdsfill) | Fills towards a density target per layer (`CHIP_FINISH_GDSFILL_CONFIG`). Needs gdsfill 0.1.12 or later, which image 2026.12 ships: 0.1.11 fills the nofill layers and `NoMetFiller` ([gdsfill#56](https://github.com/aesc-silicon/gdsfill/issues/56)), so the step fails with it. |
 
 To redo only the logo and the fill on the last LibreLane run, for example with another fill tool, run:
 
