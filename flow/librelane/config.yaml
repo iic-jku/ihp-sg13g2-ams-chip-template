@@ -424,10 +424,19 @@ MACROS:
         orientation: N
 
 MAGIC_GDS_FLATGLOB:
- # For DRC of SRAM macros
+ # For DRC of SRAM macros, as in the PDK's libs.tech/magic/read_sram_gds.tcl
  - "lvsres_*"
  - "VIA_M1_*"
  - "VIA_M2_*"
  - "*_CELL_CORNER"
+ - "*_BITKIT_CORNER"
  - "RSC_*"
  - "*_CELL_SUB"
+ # For DRC of the IO cells, as in the PDK's libs.tech/magic/read_io_gds.tcl
+ - "sg13g2_DCPDiode"
+ - "sg13g2_Clamp_P2N2D"
+ - "sg13g2_Clamp_P15N15D"
+ - "sg13g2_LevelDown"
+ - "sg13g2_LevelUp"
+ - "sg13g2_LevelUpInv"
+ - "sg13g2_RCClampInverter"
