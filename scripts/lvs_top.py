@@ -904,7 +904,9 @@ def check(args):
         final = re.findall(r"^Final result: (.*)$", text, flags=re.M)
         prop = re.search(r"^(Property errors were found\.|The following cells had property errors:)", text, flags=re.M)
         nomatch = re.findall(r"^Netlists do not match\.", text, flags=re.M)
-        pins = re.findall(r"^(.*failed pin matching.*)$", text, flags=re.M)
+        pins = re.findall(r"^(?!Final result)(.*failed pin matching.*)$", text, flags=re.M)
+        # a cell whose pins Netgen paired by their connections where the names differ or one side has no such pin
+        ports = len(re.findall(r"^Netlists match.* with port errors\.$", text, flags=re.M))
         # a cell empty in one netlist only, which Netgen then compares by its pins
         stubs = re.search(r"^The following subcircuits were treated as black boxes", text, flags=re.M)
         # exit code 0 next to a report that does not match, or no report, contradicts it
@@ -917,6 +919,7 @@ def check(args):
                 rows.append("exit code 0 contradicts the report below")
             rows.append("final result: %s" % (final[-1] if final else "none"))
             rows.append("cells that did not match on the first try (Netgen then flattens them): %d" % len(nomatch))
+            rows.append("cells matched with port errors: %d%s" % (ports, ", all accepted by sak-lvs.sh" if ok else ""))
             if prop:
                 rows.append("property errors found")
             if stubs:
