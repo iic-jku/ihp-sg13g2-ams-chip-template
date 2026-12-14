@@ -254,15 +254,26 @@ def tap_merge(b, substrate):
     say("tap merge: %s, %d tap cards removed, ports %s" % (b.name, n, " ".join(b.ports)))
 
 
+SCALE = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "meg": 1e6, "g": 1e9, "t": 1e12}
+
+
+def spice_value(s):
+    """The number of a plain SPICE value such as 1m or 4.7k, None for anything else."""
+    m = re.fullmatch(r"((?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(meg|[fpnumkgt])?", s.lower())
+    return float(m.group(1)) * SCALE.get(m.group(2), 1) if m else None
+
+
 def alias_merge(b, aliases):
-    """A pin_alias port that the cell netlist has: the resistor card that joins it to its target is left out and the two ports merge, one conductor in the layout."""
+    """A pin_alias port that the cell netlist has: the wire of at most 1 Ohm that joins it to its target is left out and the two ports merge, one conductor in the layout."""
     for alias, target in aliases.items():
         if alias not in b.orig_ports:
             continue
         keep = b.mapped.get(target, target)
         wire = [t for t in b.cards if t[0][0].upper() == "R" and {t[1], t[2]} == {alias, keep}]
-        if len(wire) != 1:
-            die("pin_alias: %s has the port %s, but no single resistor card that joins it to %s" % (b.name, alias, target))
+        # a resistor with a model or a real value is a device of the layout, never left out
+        value = spice_value(wire[0][3]) if len(wire) == 1 and len(wire[0]) == 4 else None
+        if value is None or value > 1:
+            die("pin_alias: %s has the port %s, but no single plain resistor card of at most 1 Ohm that joins it to %s" % (b.name, alias, target))
         b.cards.remove(wire[0])
         for t in b.cards:
             for i in node_slots(t):
@@ -745,7 +756,7 @@ def build(args):
             die("black box %s is in no cell netlist" % name)
         lib[name].cards = []
         say("black box: %s is compared by its pin names only" % name)
-    gds =os.path.join(ROOT, "layout", args.cell + ".gds.gz")
+    gds = os.path.join(ROOT, "layout", args.cell + ".gds.gz")
     if not os.path.isfile(gds):
         die("layout %s not found" % rel(gds))
     table = gds_table(gds)
