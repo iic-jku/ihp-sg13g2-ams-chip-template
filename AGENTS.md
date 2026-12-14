@@ -9,7 +9,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 - `Makefile`: the chip flow. `make` alone runs `make help`, which lists every target from its `## ` comment and explains the variables (`CELL`, `EXT_MODE`, `DRC_LEVEL`, `TB`, `SCRIPT`, `VERSION` and more).
 - `rtl/chip_top.sv` (pad ring) and `rtl/chip_core.sv` (macro instances and glue logic).
 - `flow/librelane/`: `config.yaml`, `chip_top.sdc` and `pdn_cfg.tcl` of the chip LibreLane run. `flow/artistic` is a git submodule (ArtistIC logo tool), fetched by `make init-submodules`.
-- `flow/lvs/config.yaml`: the inputs and the reference fixes of the top-level LVS, read by `scripts/lvs_top.py`.
+- `flow/lvs/`: `config.yaml` with the inputs and the reference fixes of the top-level LVS, read by `scripts/lvs_top.py`, and `netgen_setup.tcl` with the Netgen lines of `magic-lvs`.
 - `macros/<name>/`: one hard macro per folder with its own `Makefile` (`help`, `all`, `clean`, PDK guard) and `README.md`. The chip reads the committed views in `macros/<name>/final/`.
 - `macros/counter/` (template, digital): `rtl/`, `flow/librelane/`, `flow/eqy/`, `fpga/`, `testbenches/{verilog,cocotb,xschem}/`, hardened with LibreLane.
 - `macros/inverter/` (template, analog): `schematic/xschem/`, `layout/`, `scripts/layout/` (the layout scripts), `testbenches/xschem/`, `verification/cace/`, verified with KLayout and Magic.
