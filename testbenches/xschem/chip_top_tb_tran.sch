@@ -409,7 +409,7 @@ C {devices/gnd.sym} 1120 -380 0 1 {name=l26 lab=GND}
 C {devices/vsource.sym} 1300 -470 0 0 {name=vsine2 spice_ignore=False value="sin(\{Vcm\} 10m 400k)"
 }
 C {devices/gnd.sym} 1300 -380 0 1 {name=l1 lab=GND}
-C {devices/code_shown.sym} 2320 -2230 0 0 {name=SAVE only_toplevel=true
+C {devices/code_shown.sym} 1970 -2150 0 0 {name=SAVE only_toplevel=true
 format="tcleval( @value )"
 value="
 .include [file rootname [file tail [xschem get schname]]].save
