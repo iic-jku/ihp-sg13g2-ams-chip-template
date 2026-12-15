@@ -212,7 +212,7 @@ sim-gl-cocotb: ## Run gate-level simulation of CELL cell with cocotb (usage: mak
 # Inputs of sim-gl-power-cocotb at DEFAULT_CORNER of flow/librelane/config.yaml (nom_typ_1p50V_25C): the Liberty files that LibreLane reads for the standard cells, the IO cells and the SRAM, the netlists of the macros with a netlist and of the chip, the SPEF of each such macro by cell name, and the chip SPEF and SDC of copy-netlist
 POWER_LIBS := \
 	$(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib.gz \
-	$(IP_DIR)/sg13g2_io_custom/lib/sg13g2_io_typ_1p5V_3p3V_25C.lib \
+	$(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_io/lib/sg13g2_io_typ_1p5V_3p3V_25C.lib.gz \
 	$(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib.gz
 POWER_NETLISTS    := $(MACROS_DIR)/counter/final/nl/counter_top.nl.v $(NET_NL_DIR)/$(TOP).nl.v
 POWER_MACRO_SPEFS := counter_top $(MACROS_DIR)/counter/final/spef/nom/counter_top.nom.spef

@@ -76,7 +76,7 @@ Every target except `help` and `clean` needs the `ihp-sg13g2` PDK. A wrong `$PDK
 | y (µm, 0 is the die edge) | Content |
 | --- | --- |
 | 0 to 70 | The `bondpad` PCell: octagon, 70 µm, `bottomMetal` `3`, with its Passiv opening redrawn 2.7 µm inside `dfpad` so that no TopVia2 sits under it (`Pad.kR`), over a solid Metal1 shield on `vss` with a 3 µm collar |
-| 70 to 250 | The rail bands of `sg13g2_IOPadAnalog` shifted by 70 µm, read from the LEF in `ip/sg13g2_io_custom`, the ESD pair, the supply clamp and the RF line |
+| 70 to 250 | The rail bands of `sg13g2_IOPadAnalog` shifted by 70 µm, read from the PDK's IO LEF, the ESD pair, the supply clamp and the RF line |
 
 **Ports.** `vss`, `vdd`, `iovss`, `iovdd`, `pad` and `padbare`. `pad` is the plate and `padbare` the inner end of the same TopMetal2 conductor, with no series resistor between them. There is no `padres`. `padbare` is 2.0 µm wide on TopMetal2 at y 240 to 250. It is a LEF and Verilog alias, the schematic has no such node.
 
@@ -133,8 +133,8 @@ A chip instantiates it like `sg13g2_IOPadAnalog`, with `.pad` and `.padbare` and
 
 | Variable | Entry |
 | --- | --- |
-| `PAD_LEFS` | `final/lef/sg13g2_ip__rfpad_70x70.lef`, next to the IO library's LEF |
-| `PAD_VERILOG_MODELS` | `final/vh/sg13g2_ip__rfpad_70x70.vh`, next to the IO library's Verilog |
+| `PAD_LEFS` | `pdk_dir::libs.ref/sg13g2_io/lef/sg13g2_io.lef` and `final/lef/sg13g2_ip__rfpad_70x70.lef`. The list replaces the PDK default, so it names the IO LEF too |
+| `PAD_VERILOG_MODELS` | `pdk_dir::libs.ref/sg13g2_io/verilog/sg13g2_io.v` and `final/vh/sg13g2_ip__rfpad_70x70.vh`, for the same reason |
 | `EXTRA_GDS` | `final/gds/sg13g2_ip__rfpad_70x70.gds` |
 | `LIB` | `final/lib/sg13g2_ip__rfpad_70x70.lib`, in every corner. `EXTRA_LIBS` does not work, Yosys then replaces the Verilog blackbox and the power ports are gone |
 | `PAD_PLACE_IO_TERMINALS` | `sg13g2_ip__rfpad_70x70/pad`. `place_bondpad` is what creates a pad's top-level terminal, and this cell gets no bondpad |
