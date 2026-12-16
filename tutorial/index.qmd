@@ -510,9 +510,9 @@ The report [`verification/sim_gl_power_cocotb.rpt`](https://github.com/iic-jku/i
 | Group | LibreLane `power.rpt` | `sim_gl_power_cocotb.rpt` |
 | --- | ---: | ---: |
 | `Clock`, the clock tree | 48.0 µW | 48.0 µW |
-| `Sequential`, the flip-flops | 34.4 µW | 42.3 µW |
-| `Combinational`, the logic | 4.6 µW | 16.3 µW |
-| Total | 86.9 µW | 106.7 µW |
+| `Sequential`, the flip-flops | 34.4 µW | 42.4 µW |
+| `Combinational`, the logic | 4.6 µW | 16.4 µW |
+| Total | 86.9 µW | 106.8 µW |
 
 : Power of `counter_top` at `nom_typ_1p50V_25C` and 50 MHz, without and with the activity of the gate-level simulation. {#tbl-counter-power}
 
@@ -2958,9 +2958,9 @@ The chip netlist, SPEF and SDC come from [`netlist/`](https://github.com/iic-jku
 | --- | ---: | ---: |
 | IO cells (`Pad`) | 6.23 mW | 63.9 % |
 | SRAM `sram_0` (`Macro`) | 3.10 mW | 31.8 % |
-| `counter1` and `counter2` | 110 and 112 µW | 2.3 % |
+| `counter1` and `counter2` | 112 and 113 µW | 2.3 % |
 | Rest of the core | 0.20 mW | 2.0 % |
-| Total | 9.75 mW | 100 % |
+| Total | 9.76 mW | 100 % |
 
 : Power of `chip_top` at `nom_typ_1p50V_25C` and 50 MHz from the gate-level simulation. {#tbl-chip-power}
 
