@@ -111,10 +111,8 @@
 │     ├─ counter_top_rtl.sym
 │     └─ xschemrc
 ├─ 📁 scripts/
-│  ├─ check_pex_ports.py
 │  ├─ sim_gl_power.tcl
-│  ├─ spi2xspice.py
-│  └─ verilog2sym.py
+│  └─ spi2xspice.py
 ├─ 📁 testbenches/
 │  ├─ 📁 cocotb/
 │  │  ├─ counter_top_sdf.sv
@@ -607,7 +605,7 @@ make symbol-gl CELL=<cellname>  # scaffold the symbol of another cell
 make symbol-gl FORCE=1          # overwrite an existing symbol
 ```
 
-`symbol-gl` reads the ports of the powered netlist `netlist/pnl/<CELL>.pnl.v` and writes a first-cut symbol with [`scripts/verilog2sym.py`](scripts/verilog2sym.py). Every port becomes a pin carrying its direction, its bus range and its `sim_pinname`:
+`symbol-gl` reads the ports of the powered netlist `netlist/pnl/<CELL>.pnl.v` and writes a first-cut symbol with `sak-verilog2sym.py` (installed in the IIC-OSIC-TOOLS container from `2027.01` on). Every port becomes a pin carrying its direction, its bus range and its `sim_pinname`:
 
 ```text
 B 5 -2.5 -82.5 2.5 -77.5 {name=VDD dir=inout sim_pinname=VDD}
@@ -656,7 +654,7 @@ Every problem names the file, the line and the pin, and the target exits non-zer
 The script can also be run by hand on any symbol and netlist pair:
 
 ```sh
-python3 scripts/verilog2sym.py netlist/pnl/counter_top.pnl.v schematic/xschem/counter_top.sym --check
+sak-verilog2sym.py netlist/pnl/counter_top.pnl.v schematic/xschem/counter_top.sym --check
 ```
 
 #### RTL Symbol
@@ -760,7 +758,7 @@ make magic-pex CELL=counter_top EXT_MODE=3 THRESHOLD=5000 MINRES=500 MINDELAY=2
 
 The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.sh` option `-n <CELL>_pex`.
 
-Both targets start by running `symbol-pex` (see above), so `schematic/xschem/<CELL>_pex.sym` always reflects the current cell symbol. The `.subckt` pin order in the extracted SPICE file is then reordered with `sak-pin-reorder.py` (installed in the IIC-OSIC-TOOLS container) to match that symbol's pin positions, matching by `sim_pinname` because the symbol and the layout use different pin names. Both targets finish by running [`scripts/check_pex_ports.py`](scripts/check_pex_ports.py), which verifies that every pin of the `.subckt` really reaches the circuit and fails the target otherwise. It is the same check the analog macro runs, see [`macros/inverter/README.md`](../inverter/README.md) for the three cases it catches.
+Both targets start by running `symbol-pex` (see above), so `schematic/xschem/<CELL>_pex.sym` always reflects the current cell symbol. The `.subckt` pin order in the extracted SPICE file is then reordered with `sak-pin-reorder.py` (installed in the IIC-OSIC-TOOLS container) to match that symbol's pin positions, matching by `sim_pinname` because the symbol and the layout use different pin names. Both targets finish by running `sak-check-pex-ports.py`, which verifies that every pin of the `.subckt` really reaches the circuit and fails the target otherwise. It is the same check the analog macro runs, see [`macros/inverter/README.md`](../inverter/README.md) for the three cases it catches.
 
 For `counter_top` the full-RC default extracts 4401 transistors into a 630 KB netlist and takes a few seconds. `klayout-pex` is far slower on a digital macro: `counter_top` takes 9 min in `EXT_MODE=2` and 50 min in full-RC.
 
