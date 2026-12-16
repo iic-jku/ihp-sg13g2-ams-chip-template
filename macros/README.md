@@ -94,9 +94,10 @@ The new macro still implements the copied design under its new name. What follow
 #### From the Counter (Digital)
 
 1. Replace the RTL in `rtl/` and adjust `MODULES_SYNTH` and `MODULES_SIM` in the `Makefile` and the `read_slang` line of the EQY script `flow/eqy/<NAME>_top.eqy` when you add or drop files. `rtl/constants.sv` keeps its name, its macros were renamed with the rest.
-2. When the ports change, delete both symbols in `schematic/xschem/` instead of editing them. An edited copy of the counter symbol looks plausible, but `make symbol-check` rejects every pin that no longer matches a port. Harden once, scaffold the symbol from the ports of the hardened design, arrange it, and only then run the full flow:
+2. When the ports change, delete the three symbols in `schematic/xschem/` instead of editing them. An edited copy of a counter symbol looks plausible, but `make symbol-check-rtl` and `make symbol-check-gl` reject every pin that no longer matches a port. Scaffold the RTL symbol first, it needs no hardening. Then harden once, scaffold the gate-level symbol from the ports of the hardened design, arrange it, and only then run the full flow:
 
     ```sh
+    make symbol-rtl       # scaffold schematic/xschem/<TOP>_rtl.sym from the RTL, keep its pin names
     make librelane        # harden the new design
     make copy-netlist     # brings netlist/pnl/<TOP>.pnl.v into the tree
     make symbol-gl        # scaffold schematic/xschem/<TOP>.sym from its ports
@@ -104,7 +105,7 @@ The new macro still implements the copied design under its new name. What follow
     make all
     ```
 
-    The symbol has to exist before `generate-xspice` runs, so a `make all` on a macro that has none stops there and says so. Wire the Xschem testbench to the finished symbol afterwards, because its pins are what the testbench connects to by coordinate. See [Build the Xschem Symbol](counter/README.md#build-the-xschem-symbol).
+    The RTL symbol has to exist before `build-rtl-xschem` runs and the gate-level symbol before `generate-xspice`, so a `make all` on a macro that lacks one stops there and says so. Wire the Xschem testbenches to the finished symbols afterwards, because their pins are what the testbenches connect to by coordinate. See [Build the Xschem Symbol](counter/README.md#build-the-xschem-symbol).
 3. Update `CLOCK_PORT` and `DIE_AREA` in `flow/librelane/config.yaml`, the pin placement in `flow/librelane/pin_order.cfg`, and the constraints in `impl.sdc` and `signoff.sdc`.
 4. Rewrite the testbenches in `testbenches/verilog/`, `testbenches/cocotb/` (with the port list of the timed gate-level wrapper `<TOP>_sdf.sv`) and `testbenches/xschem/`, and the plot script in `testbenches/xschem/plot_simulations/`.
 5. Update `DUT_SRCS` in `fpga/dut.mk` and the pin constraint file in each `fpga/<board>/` you care about to the ports of the new design. Delete the board folders you do not need, the dispatcher derives its board list from the folders that are there. See [fpga/README.md](counter/fpga/README.md).

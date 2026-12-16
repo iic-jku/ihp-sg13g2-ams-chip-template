@@ -114,6 +114,9 @@ _SIM_SRCS = $(if $(filter $(CELL),$(TOP)),$(MODULES_SIM),$(SRC_DIR)/constants.sv
 # Library that vlnggen writes for build-rtl-xschem: named after the first .v source, or .so without one
 _VLNGGEN_SO = $(basename $(notdir $(firstword $(filter %.v,$(_SIM_SRCS))))).so
 
+# RTL compiled by Icarus Verilog: ngspice simulates it, and symbol-rtl and symbol-check-rtl read the ports from it
+_RTL_VVP = $(XSCHEM_TB_DIR)/simulations/$(CELL).vvp
+
 # Source files for lint-verilog: constants + all synthesis sources for TOP, constants.sv + single-file (auto-detecting .sv/.v) otherwise
 _LINT_SRCS = $(if $(filter $(CELL),$(TOP)),$(SRC_DIR)/constants.sv $(MODULES_SYNTH),$(SRC_DIR)/constants.sv $(or $(wildcard $(SRC_DIR)/$(CELL).sv),$(SRC_DIR)/$(CELL).v))
 
@@ -145,7 +148,7 @@ help: ## Show this help message
 	@echo 'TB_RTL selects the Xschem testbench for sim-rtl-xschem (default: <CELL>_tb_tran_rtl).'
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
-	@echo 'FORCE=1 lets symbol-gl overwrite an existing symbol instead of refusing.'
+	@echo 'FORCE=1 lets symbol-gl and symbol-rtl overwrite an existing symbol instead of refusing.'
 	@echo 'LEC_NETLIST selects the netlist for lec (default: final/nl/$(TOP).nl.v).'
 	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help and clean aborts if $$PDK differs.'
 .PHONY: help
@@ -253,15 +256,20 @@ sim-view-cocotb: ## View CELL cell cocotb simulation waveforms (usage: make sim-
 
 # The RTL has no `timescale, and without one Icarus Verilog counts in seconds and the counter never sees a clock edge.
 # +timescale+ gives every module without a `timescale the one of the Verilog testbench.
+define _BUILD_RTL_VVP
+mkdir -p $(XSCHEM_TB_DIR)/simulations
+echo '+timescale+1ns/1ps' > $(XSCHEM_TB_DIR)/simulations/timescale.f
+iverilog -g2012 -DSIM -s $(CELL) -c $(XSCHEM_TB_DIR)/simulations/timescale.f -o $(_RTL_VVP) $(_SIM_SRCS)
+endef
+
+# symbol-check-rtl also compiles the RTL with Icarus Verilog.
 # vlnggen reads Verilator options only after the --, and it names a library built from .sv sources only .so.
 build-rtl-xschem: ## Compile the RTL of CELL cell for sim-rtl-xschem with Icarus Verilog or Verilator and write the matching d_cosim model (usage: make build-rtl-xschem [CELL=<cellname>] [SIM=<icarus|verilator>])
-	mkdir -p $(XSCHEM_TB_DIR)/simulations
+	$(MAKE) symbol-check-rtl CELL=$(CELL)
 ifeq ($(SIM),verilator)
 	cd $(XSCHEM_TB_DIR)/simulations && rm -f $(_VLNGGEN_SO) && ngspice -- vlnggen -sv -DSIM --top-module $(CELL) $(abspath $(_SIM_SRCS))$(if $(filter-out $(CELL).so,$(_VLNGGEN_SO)), && mv $(_VLNGGEN_SO) $(CELL).so)
 	echo '.model $(CELL)_rtl d_cosim simulation="./$(CELL).so"' > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.model
 else ifeq ($(SIM),icarus)
-	echo '+timescale+1ns/1ps' > $(XSCHEM_TB_DIR)/simulations/timescale.f
-	iverilog -g2012 -DSIM -s $(CELL) -c $(XSCHEM_TB_DIR)/simulations/timescale.f -o $(XSCHEM_TB_DIR)/simulations/$(CELL).vvp $(_SIM_SRCS)
 	echo '.model $(CELL)_rtl d_cosim simulation="ivlng" sim_args=["$(CELL).vvp"]' > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.model
 else
 	$(error build-rtl-xschem needs SIM=icarus or SIM=verilator, not SIM=$(SIM))
@@ -409,15 +417,25 @@ symbol-gl: ## Scaffold <CELL>.sym for a new macro, once, from the powered netlis
 	python3 $(SCRIPTS_DIR)/verilog2sym.py $(NET_PNL_DIR)/$(CELL).pnl.v $(XSCHEM_SCH_DIR)/$(CELL).sym $(if $(FORCE),--force)
 .PHONY: symbol-gl
 
-symbol-check: ## Check <CELL>.sym against the powered netlist ports, runs inside generate-xspice (usage: make symbol-check [CELL=<cellname>])
+symbol-check-gl: ## Check <CELL>.sym against the powered netlist ports, runs inside generate-xspice (usage: make symbol-check-gl [CELL=<cellname>])
 	python3 $(SCRIPTS_DIR)/verilog2sym.py $(NET_PNL_DIR)/$(CELL).pnl.v $(XSCHEM_SCH_DIR)/$(CELL).sym --check
-.PHONY: symbol-check
+.PHONY: symbol-check-gl
+
+symbol-rtl: ## Scaffold <CELL>_rtl.sym for a new macro, once, from the RTL ports (usage: make symbol-rtl [CELL=<cellname>] [FORCE=1])
+	$(_BUILD_RTL_VVP)
+	python3 $(SCRIPTS_DIR)/verilog2sym.py $(_RTL_VVP) $(XSCHEM_SCH_DIR)/$(CELL)_rtl.sym --rtl $(if $(FORCE),--force)
+.PHONY: symbol-rtl
+
+symbol-check-rtl: ## Check <CELL>_rtl.sym against the RTL ports, runs inside build-rtl-xschem (usage: make symbol-check-rtl [CELL=<cellname>])
+	$(_BUILD_RTL_VVP)
+	python3 $(SCRIPTS_DIR)/verilog2sym.py $(_RTL_VVP) $(XSCHEM_SCH_DIR)/$(CELL)_rtl.sym --rtl --check
+.PHONY: symbol-check-rtl
 # ================================================================================================
 
 
 # Generate XSPICE Target
 generate-xspice: ## Generate XSPICE model from the LibreLane-extracted SPICE netlist
-	$(MAKE) symbol-check CELL=$(TOP)
+	$(MAKE) symbol-check-gl CELL=$(TOP)
 	mkdir -p $(XSPICE_DIR)
 	python3 $(SCRIPTS_DIR)/spi2xspice.py $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib.gz -io_time=500p -time=50p -idelay=5p -odelay=50p -cload=250f $(NET_SPICE_DIR)/${TOP}.spice $(XSPICE_DIR)/${TOP}.xspice
 	sak-pin-reorder.py $(XSCHEM_SCH_DIR)/${TOP}.sym $(XSPICE_DIR)/${TOP}.xspice --format xspice
