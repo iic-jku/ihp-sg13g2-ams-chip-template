@@ -291,7 +291,8 @@ The [counter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/b
 | `make sim-view-verilog` / `sim-view-cocotb`       | Open the latest waveform in GTKWave or Surfer.                              |
 | `make librelane` (and `-nodrc`, `-magicdrc`, …)   | Run the LibreLane flow for the counter macro.                               |
 | `make symbol-gl` (`FORCE=1`)                      | Scaffold the Xschem symbol `<CELL>.sym` from the ports of `netlist/pnl/<CELL>.pnl.v`. For a new macro, refuses to overwrite an existing symbol. |
-| `make symbol-check`                               | Check that `<CELL>.sym` still describes those ports. Runs automatically before every XSPICE conversion. |
+| `make symbol-check-gl`                            | Check that `<CELL>.sym` still describes those ports. Runs automatically before every XSPICE conversion. |
+| `make symbol-rtl` (`FORCE=1`) / `symbol-check-rtl` | The same for `<CELL>_rtl.sym`, from the ports of the RTL. The check runs automatically in `make build-rtl-xschem`. |
 | `make generate-xspice`                            | Convert the LibreLane-extracted SPICE netlist into an XSPICE model for Xschem. |
 | `make sim-gl-xschem` / `sim-view-xschem`          | Run the mixed-signal XSPICE simulation in Xschem (batch mode) and plot the results. `TB` defaults to `<CELL>_tb_tran` and `SCRIPT` to `plot_<CELL>`. |
 | `make build-fpga`                                 | Run the full FPGA flow: lint, synthesis, P&R, and bitstream generation. The board is selected with `BOARD=` and defaults to the pico-ice. |
@@ -809,6 +810,8 @@ A1 [ clock reset_n enable ] [ b7 b6 b5 b4 b3 b2 b1 b0 ] counter_top_rtl
 
 The first bracket lists the inputs and the second the outputs, in the order of the module header of `rtl/counter_top.sv`, and a vector goes in MSB first. That is why the pin is called `counter_value_o[7..0]` and the testbench names the bus `b[7..0]`: Xschem connects a bus to a pin bit by bit in the written order, so a bus named `b[0..7]` would put `b0` on bit 7. The gate-level symbol counts the other way round (`do_b[0..7]`), because the pins of the XSPICE model are matched by name. The symbol has no supply pins, since the RTL has none.
 
+Ngspice only warns about a pin count that does not match the RTL, and it cannot see swapped pins at all. `make build-rtl-xschem` therefore starts with `make symbol-check-rtl`, which compares the pins and the `format` with the ports of the RTL and stops on a mismatch. For a new macro, `make symbol-rtl` scaffolds the symbol from the same ports, before any LibreLane run.
+
 ### Bridges between the analog and the digital nets
 
 The ports of `d_cosim` are digital, while the sources and loads of the testbench are analog. Ngspice inserts an `adc_bridge` wherever a digital input is driven by an analog net and a `dac_bridge` wherever a digital output drives one. Two `pre_set` lines at the top of the `.control` block set their models before the netlist is read:
@@ -895,13 +898,13 @@ The macro is hardened, so it has no schematic, and Xschem's "make symbol from a 
 Two targets support that arrangement without taking ownership of the file away from you.
 
 ```sh
-make symbol-gl      # scaffold schematic/xschem/<CELL>.sym, for a new macro
-make symbol-check   # verify the committed symbol, runs inside generate-xspice
+make symbol-gl         # scaffold schematic/xschem/<CELL>.sym, for a new macro
+make symbol-check-gl   # verify the committed symbol, runs inside generate-xspice
 ```
 
 `symbol-gl` reads the ports of the powered netlist `netlist/pnl/<CELL>.pnl.v` and writes a first-cut symbol in which every port is a pin with its direction, its bus range and its `sim_pinname`. The geometry follows Xschem's own symbol generator, so loading the result and saving it again returns it unchanged. It is a scaffold: rename the pins to house style (`clock_i` becomes `di_clock`, `counter_value_o[0..7]` becomes `do_b[0..7]`), arrange them, draw the body, then commit it. Renaming is safe because `sim_pinname` holds the binding to the netlist. The target refuses to overwrite an existing symbol, because that is where the hand work lives.
 
-`symbol-check` is the half that runs in the build. It compares the committed symbol against the same netlist and fails if a port was added, removed, renamed, given a different width, or drawn with the wrong direction. Its most useful check is that **every pin declares `sim_pinname`**: a single pin missing the property drops `sak-pin-reorder.py` out of name matching and into matching by position, which is wrong for an alphabetically sorted netlist and can mis-wire the macro without any error at all.
+`symbol-check-gl` is the half that runs in the build. It compares the committed symbol against the same netlist and fails if a port was added, removed, renamed, given a different width, or drawn with the wrong direction. Its most useful check is that **every pin declares `sim_pinname`**: a single pin missing the property drops `sak-pin-reorder.py` out of name matching and into matching by position, which is wrong for an alphabetically sorted netlist and can mis-wire the macro without any error at all.
 
 ::: {.callout-tip}
 For a new digital macro the order is: harden it once, `make copy-netlist`, `make symbol-gl`, arrange the symbol in Xschem, and only then wire the testbench to it and run `make all`.
@@ -3209,10 +3212,10 @@ The following exercises repeat the corresponding sections of this tutorial with 
 Repeat @sec-digital for a 16-bit synchronous down-counter that wraps from 0 back to $2^{16} - 1 = 65535$. The recommended steps are:
 
 1. Update the RTL ([`counter.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/counter.sv), [`counter_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/counter_top.sv), [`constants.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/constants.sv)). Change the bitwidth and turn the increment block into a decrement, with wrap-around from 0 to `CTR_MAX`.
-2. Update the testbenches in [`testbenches/verilog/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/verilog/), [`testbenches/cocotb/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/cocotb/), and [`testbenches/xschem/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/xschem/) to cover the new behaviour. Adjust the bus width in the waveform view files (`*.gtkw`, `*.surf.ron`) as well.
+2. Update the testbenches in [`testbenches/verilog/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/verilog/), [`testbenches/cocotb/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/cocotb/), and [`testbenches/xschem/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/xschem/) to cover the new behaviour. Adjust the bus width in the waveform view files (`*.gtkw`, `*.surf.ron`) as well, and the bus range in the RTL symbol `counter_top_rtl.sym`, in the pin and in the `format` (`make symbol-check-rtl` prints the `format` it expects).
 3. Run `make sim-all` to validate the new RTL.
 4. Re-run the LibreLane flow with `make build-top`. Check the timing reports. A 16-bit counter at 50 MHz must still pass timing constraints. Then run `make lec`, which proves the new netlist equivalent to the new RTL, now in 16 partitions (see @sec-lec).
-5. Update the bus range of the output pin in the Xschem symbol ([`counter_top.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/schematic/xschem/)), and re-run the gate-level Xschem simulation. The XSPICE model itself is regenerated automatically by `make build-top` (or manually with `make generate-xspice`), and the PEX symbol `counter_top_pex.sym` together with the extracted netlist by `make magic-pex`. Forgetting this step no longer costs you a debugging session: `make symbol-check` runs inside `generate-xspice` and names the eight ports the symbol is now missing. Run `make symbol-gl FORCE=1` in a scratch copy of the macro if you would rather read the widened pin off a fresh scaffold than edit the range by hand.
+5. Update the bus range of the output pin in the Xschem symbol ([`counter_top.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/schematic/xschem/)), and re-run the gate-level Xschem simulation. The XSPICE model itself is regenerated automatically by `make build-top` (or manually with `make generate-xspice`), and the PEX symbol `counter_top_pex.sym` together with the extracted netlist by `make magic-pex`. Forgetting this step no longer costs you a debugging session: `make symbol-check-gl` runs inside `generate-xspice` and names the eight ports the symbol is now missing. Run `make symbol-gl FORCE=1` in a scratch copy of the macro if you would rather read the widened pin off a fresh scaffold than edit the range by hand.
 
 ::: {.callout-tip}
 ## Bonus for advanced designers

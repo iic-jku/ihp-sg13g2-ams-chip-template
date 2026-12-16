@@ -372,7 +372,7 @@ make build-rtl-xschem [SIM=...]     # only compile the RTL and write its d_cosim
 
 The target runs `build-rtl-xschem`, netlists the testbench and runs `ngspice -b` on it, like `sim-gl-xschem`. `build-rtl-xschem` compiles the RTL (`MODULES_SIM`, or `constants.sv` and the cell for another `CELL`) into `testbenches/xschem/simulations/` and writes the matching model to `simulations/<CELL>_rtl.model`, `.model <CELL>_rtl d_cosim simulation="ivlng" sim_args=["<CELL>.vvp"]` for Icarus Verilog or `.model <CELL>_rtl d_cosim simulation="./<CELL>.so"` for Verilator. The RTL has no `` `timescale ``, and without one Icarus Verilog counts in seconds, so the Icarus build passes `+timescale+1ns/1ps` in the command file `simulations/timescale.f`. The Verilator build runs `ngspice -- vlnggen` (the `--` ends the options of ngspice) and renames the library to `<CELL>.so`, since `vlnggen` names it after the first source ending in `.v`, or `.so` without one. Both simulators give the same results on this testbench. Icarus Verilog stays the default, because in a reduced test deck ngspice 47 dropped one output change of a Verilator counter.
 
-The DUT is the symbol `schematic/xschem/counter_top_rtl.sym`. Its `format` writes the instance as `A1 [ <inputs> ] [ <outputs> ] counter_top_rtl`, with the ports in the order of the module header and each vector MSB first, so the pin is `counter_value_o[7..0]` and the testbench bus `b[7..0]`. Nothing checks the pins against the RTL: a change of `COUNTER_MAX_DEFAULT` that changes the width of `counter_value_o` needs the pin edited by hand, as Ngspice accepts a pin count that does not match the port. Its `device_model` is `.include counter_top_rtl.model`, so the last build decides the simulator. The `d_cosim` ports are digital, so Ngspice inserts an `adc_bridge` or `dac_bridge` wherever one meets an analog net. The two `pre_set` lines at the top of the testbench's `.control` block set their models: one input threshold at 0.75 V, because a bridge sends `X` between `in_low` and `in_high` and Icarus Verilog counts 0 to `X` and `X` to 1 as two rising clock edges, and outputs from 0 to 1.5 V.
+The DUT is the symbol `schematic/xschem/counter_top_rtl.sym`. Its `format` writes the instance as `A1 [ <inputs> ] [ <outputs> ] counter_top_rtl`, with the ports in the order of the module header and each vector MSB first, so the pin is `counter_value_o[7..0]` and the testbench bus `b[7..0]`. Ngspice only warns about a pin count that does not match the port and runs on, so `build-rtl-xschem` starts with `symbol-check-rtl` and stops when the symbol does not match the RTL, see [RTL Symbol](#rtl-symbol). Its `device_model` is `.include counter_top_rtl.model`, so the last build decides the simulator. The `d_cosim` ports are digital, so Ngspice inserts an `adc_bridge` or `dac_bridge` wherever one meets an analog net. The two `pre_set` lines at the top of the testbench's `.control` block set their models: one input threshold at 0.75 V, because a bridge sends `X` between `in_low` and `in_high` and Icarus Verilog counts 0 to `X` and `X` to 1 as two rising clock edges, and outputs from 0 to 1.5 V.
 
 Like the gate-level testbench, it switches `reset_n` and `enable` half a clock cycle after a rising edge, so that no input changes together with the clock. It reads the counter three quarters of a clock cycle after the rising edges of cycles 10, 50, 150 and 200, expects 3, 3, 99 and 149, and ends with `quit 1` in a batch run otherwise, so the target fails on a missing timescale, a missing `.vvp`, a threshold band, swapped `reset_n` and `enable` pins, or an RTL that ignores `enable` or counts on the falling edge. Another `SIM` value stops `build-rtl-xschem` with an error.
 
@@ -616,15 +616,15 @@ Renaming the pins is safe because `sim_pinname` carries the binding to the netli
 #### Check the Symbol
 
 ```sh
-make symbol-check                  # check counter_top.sym
-make symbol-check CELL=<cellname>  # check the symbol of another cell
+make symbol-check-gl                  # check counter_top.sym
+make symbol-check-gl CELL=<cellname>  # check the symbol of another cell
 ```
 
-`symbol-check` compares the committed symbol against the same powered netlist and fails if it no longer describes the macro. It runs as the first step of `generate-xspice`, so every build that produces an XSPICE model has verified the symbol first, and a design that grew a port fails there instead of somewhere downstream.
+`symbol-check-gl` compares the committed symbol against the same powered netlist and fails if it no longer describes the macro. It runs as the first step of `generate-xspice`, so every build that produces an XSPICE model has verified the symbol first, and a design that grew a port fails there instead of somewhere downstream.
 
-`sak-pin-reorder.py` already refuses to reorder what it cannot map: it fails on a pin count mismatch, on a `sim_pinname` naming a port the netlist does not have, and on two pins claiming the same port. `symbol-check` adds the case it cannot see and two it has no data for:
+`sak-pin-reorder.py` already refuses to reorder what it cannot map: it fails on a pin count mismatch, on a `sim_pinname` naming a port the netlist does not have, and on two pins claiming the same port. `symbol-check-gl` adds the case it cannot see and two it has no data for:
 
-- **A pin without `sim_pinname`.** This is the one that matters. A single pin missing the property switches `sak-pin-reorder.py` out of name matching for the whole symbol and into matching by position, which is correct only when the netlist keeps the symbol's port order. Magic sorts the ports of an extracted netlist alphabetically, so it does not. On this macro the fallback happens to abort, because the fixed power map it falls back to expects `a_VPWR` and `a_VGND` while the netlist has `a_VDD` and `a_VSS`. Take that accident away by naming the supplies anything else and the reorder exits 0 having mapped `enable_i` onto `counter_value_o[0]` and `counter_value_o[7]` onto `reset_n_i`. `symbol-check` makes the missing property itself the error, so the outcome no longer depends on what the supplies happen to be called.
+- **A pin without `sim_pinname`.** This is the one that matters. A single pin missing the property switches `sak-pin-reorder.py` out of name matching for the whole symbol and into matching by position, which is correct only when the netlist keeps the symbol's port order. Magic sorts the ports of an extracted netlist alphabetically, so it does not. On this macro the fallback happens to abort, because the fixed power map it falls back to expects `a_VPWR` and `a_VGND` while the netlist has `a_VDD` and `a_VSS`. Take that accident away by naming the supplies anything else and the reorder exits 0 having mapped `enable_i` onto `counter_value_o[0]` and `counter_value_o[7]` onto `reset_n_i`. `symbol-check-gl` makes the missing property itself the error, so the outcome no longer depends on what the supplies happen to be called.
 - **A direction that disagrees with the netlist.** Nothing downstream reads `dir=`, because a SPICE instance line is positional, so an input drawn as an output survives the whole flow and misleads every reader of the symbol.
 - **A port added to the RTL and forgotten in the symbol**, reported against the netlist before any conversion runs rather than as a pin count mismatch in the middle of one.
 
@@ -640,6 +640,27 @@ The script can also be run by hand on any symbol and netlist pair:
 ```sh
 python3 scripts/verilog2sym.py netlist/pnl/counter_top.pnl.v schematic/xschem/counter_top.sym --check
 ```
+
+#### RTL Symbol
+
+`schematic/xschem/<CELL>_rtl.sym`, the DUT of the [RTL Xschem Simulation](#rtl-xschem-simulation), has the same two targets:
+
+```sh
+make symbol-rtl                    # write schematic/xschem/counter_top_rtl.sym, FORCE=1 overwrites it
+make symbol-check-rtl              # check it, runs inside build-rtl-xschem
+```
+
+Both compile the RTL with Icarus Verilog, also for `SIM=verilator`, and read the ports from the `.vvp` file, which lists them with their widths in the order of the module header. They work before the first LibreLane run. Yosys is no source for this symbol, as it can return the ports in another order.
+
+This symbol has no `sim_pinname`, because `d_cosim` assigns its nodes to the ports by position. Its pins therefore keep the port names, and `symbol-check-rtl` compares the whole `format` line with the RTL. A port that was added, removed, moved or changed in width fails the check:
+
+```text
+[ERROR] schematic/xschem/counter_top_rtl.sym: format does not match the RTL.
+        found:    @name [ @@clock_i @@reset_n_i @@enable_i ] [ @@counter_value_o[7..0] ] @symname
+        expected: @name [ @@clock_i @@reset_n_i @@enable_i ] [ @@counter_value_o[9..0] ] @symname
+```
+
+Arrange the pins of a new scaffold and redraw its body, but do not rename the pins. Both targets refuse a module with `inout` ports, without an input or without an output, and a bus that is not `[N:0]`, which the Verilator model of Ngspice wires to the wrong bits without a message.
 
 
 ### Build Xschem PEX Symbol
@@ -793,7 +814,7 @@ make generate-xspice
 
 This builds the XSPICE model **directly from the LibreLane-extracted SPICE netlist** in `netlist/spice/<TOP>.spice` (copied from the last run by `make copy-netlist`). Three steps do the work:
 
-1. `symbol-check` verifies that `schematic/xschem/<TOP>.sym` still describes the ports of the macro, see [Check the Symbol](#check-the-symbol). It runs first so that a symbol which no longer matches the design fails the target before anything is converted.
+1. `symbol-check-gl` verifies that `schematic/xschem/<TOP>.sym` still describes the ports of the macro, see [Check the Symbol](#check-the-symbol). It runs first so that a symbol which no longer matches the design fails the target before anything is converted.
 2. `spi2xspice.py` replaces every standard cell with an XSPICE primitive (`d_lut`, `d_dff`, …), taking the pin order from the inline black-box `.subckt` stubs in the extracted netlist and the logic functions from the Liberty file.
 3. `sak-pin-reorder.py` (installed in the IIC-OSIC-TOOLS container) reorders the resulting `.subckt` ports to match the Xschem symbol in `schematic/xschem/<TOP>.sym`.
 
@@ -820,8 +841,8 @@ B 5 ... {name=VDD        dir=inout sim_pinname=VDD}
 The script derives the XSPICE pin from that name (`clock_i` → `a_clock_i`, `counter_value_o[0]` → `a_counter_value_o_0_`) and matches by it, independent of port order. A bus `sim_pinname` may be given as a bare base (`counter_value_o`). The symbol bus indices are applied to it.
 
 > [!NOTE]
-> When you add a port to the design, add the matching pin to the symbol **and** give it a `sim_pinname` equal to the netlist signal name. `make symbol-check` verifies both on every build, and `sak-pin-reorder.py` aborts with a clear `expects XSPICE pin ... which is not in the .subckt` error for anything that reaches it.
-> If any pin lacks `sim_pinname`, `sak-pin-reorder.py` falls back to positional matching (power by a fixed name-map, signals by position), which is only correct when the netlist keeps the symbol's port order (e.g. a Yosys `.nl.v` fed through `vlog2Verilog`). The Magic-extracted netlist used here never does, so `symbol-check` rejects a pin without `sim_pinname` outright rather than leaving the outcome to that fallback.
+> When you add a port to the design, add the matching pin to the symbol **and** give it a `sim_pinname` equal to the netlist signal name. `make symbol-check-gl` verifies both on every build, and `sak-pin-reorder.py` aborts with a clear `expects XSPICE pin ... which is not in the .subckt` error for anything that reaches it.
+> If any pin lacks `sim_pinname`, `sak-pin-reorder.py` falls back to positional matching (power by a fixed name-map, signals by position), which is only correct when the netlist keeps the symbol's port order (e.g. a Yosys `.nl.v` fed through `vlog2Verilog`). The Magic-extracted netlist used here never does, so `symbol-check-gl` rejects a pin without `sim_pinname` outright rather than leaving the outcome to that fallback.
 
 Then run the gate-level simulation as usual (see [Gate-Level Xschem Simulation](#gate-level-xschem-simulation)):
 
