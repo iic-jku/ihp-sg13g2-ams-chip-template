@@ -414,21 +414,21 @@ render-gds: ## Render images from the final GDS using sak-render.py
 
 # Xschem Symbol Targets
 symbol-gl: ## Scaffold <CELL>.sym for a new macro, once, from the powered netlist ports (usage: make symbol-gl [CELL=<cellname>] [FORCE=1])
-	python3 $(SCRIPTS_DIR)/verilog2sym.py $(NET_PNL_DIR)/$(CELL).pnl.v $(XSCHEM_SCH_DIR)/$(CELL).sym $(if $(FORCE),--force)
+	sak-verilog2sym.py $(NET_PNL_DIR)/$(CELL).pnl.v $(XSCHEM_SCH_DIR)/$(CELL).sym $(if $(FORCE),--force)
 .PHONY: symbol-gl
 
 symbol-check-gl: ## Check <CELL>.sym against the powered netlist ports, runs inside generate-xspice (usage: make symbol-check-gl [CELL=<cellname>])
-	python3 $(SCRIPTS_DIR)/verilog2sym.py $(NET_PNL_DIR)/$(CELL).pnl.v $(XSCHEM_SCH_DIR)/$(CELL).sym --check
+	sak-verilog2sym.py $(NET_PNL_DIR)/$(CELL).pnl.v $(XSCHEM_SCH_DIR)/$(CELL).sym --check
 .PHONY: symbol-check-gl
 
 symbol-rtl: ## Scaffold <CELL>_rtl.sym for a new macro, once, from the RTL ports (usage: make symbol-rtl [CELL=<cellname>] [FORCE=1])
 	$(_BUILD_RTL_VVP)
-	python3 $(SCRIPTS_DIR)/verilog2sym.py $(_RTL_VVP) $(XSCHEM_SCH_DIR)/$(CELL)_rtl.sym --rtl $(if $(FORCE),--force)
+	sak-verilog2sym.py $(_RTL_VVP) $(XSCHEM_SCH_DIR)/$(CELL)_rtl.sym --rtl $(if $(FORCE),--force)
 .PHONY: symbol-rtl
 
 symbol-check-rtl: ## Check <CELL>_rtl.sym against the RTL ports, runs inside build-rtl-xschem (usage: make symbol-check-rtl [CELL=<cellname>])
 	$(_BUILD_RTL_VVP)
-	python3 $(SCRIPTS_DIR)/verilog2sym.py $(_RTL_VVP) $(XSCHEM_SCH_DIR)/$(CELL)_rtl.sym --rtl --check
+	sak-verilog2sym.py $(_RTL_VVP) $(XSCHEM_SCH_DIR)/$(CELL)_rtl.sym --rtl --check
 .PHONY: symbol-check-rtl
 # ================================================================================================
 
@@ -499,7 +499,7 @@ klayout-pex: ## Run Parasitic Extraction with the KPEX 2.5D engine on the final 
 	else \
 		echo "No symbol $(XSCHEM_SCH_DIR)/$(CELL)_pex.sym found, skipping pin reorder."; \
 	fi
-	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
+	sak-check-pex-ports.py $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 .PHONY: klayout-pex
 
 magic-pex: ## Run Parasitic Extraction with Magic on the final GDS (usage: make magic-pex [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>])
@@ -518,7 +518,7 @@ magic-pex: ## Run Parasitic Extraction with Magic on the final GDS (usage: make 
 	else \
 		echo "No symbol $(XSCHEM_SCH_DIR)/$(CELL)_pex.sym found, skipping pin reorder."; \
 	fi
-	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
+	sak-check-pex-ports.py $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
 .PHONY: magic-pex
 # ================================================================================================
 

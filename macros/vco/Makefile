@@ -587,7 +587,7 @@ klayout-pex: ## Run Parasitic Extraction with the KPEX 2.5D engine of the CELL c
 	else \
 		echo "No symbol $(XSCHEM_SCH_DIR)/$(CELL)_pex.sym found, skipping pin reorder."; \
 	fi
-	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
+	sak-check-pex-ports.py $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 .PHONY: klayout-pex
 
 # The post-layout testbench simulates the coil by its EM model and the varactor array by its schematic. Magic extracts
@@ -631,7 +631,7 @@ klayout-pex-leads: ## Run KPEX on TOP without the coil and the varactor array, f
 		$(NET_PEX_DIR)/$(TOP)_leads_ties.json $(NET_PEX_DIR)/$(TOP)_leads_cut.json
 	rm -f $(TOP)_leads.nodes $(TOP)_leads.sim
 	sak-pin-reorder.py $(XSCHEM_TB_DIR)/$(TOP)_leads.sym $(NET_PEX_DIR)/$(TOP)_leads_klayout_pex_3.spice --format spice
-	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(NET_PEX_DIR)/$(TOP)_leads_klayout_pex_3.spice
+	sak-check-pex-ports.py $(NET_PEX_DIR)/$(TOP)_leads_klayout_pex_3.spice
 	mkdir -p $(NET_SPECTRE_DIR)
 	python3 $(SCRIPTS_DIR)/spice2spectre.py $(NET_PEX_DIR)/$(TOP)_leads_klayout_pex_3.spice $(NET_SPECTRE_DIR)/$(TOP)_leads.inc
 .PHONY: klayout-pex-leads
@@ -648,7 +648,7 @@ magic-pex: ## Run Parasitic Extraction with Magic of the CELL cell (usage: make 
 	else \
 		echo "No symbol $(XSCHEM_SCH_DIR)/$(CELL)_pex.sym found, skipping pin reorder."; \
 	fi
-	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
+	sak-check-pex-ports.py $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
 .PHONY: magic-pex
 # ================================================================================================
 
