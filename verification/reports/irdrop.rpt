@@ -1,4 +1,4 @@
-+ analyze_power_grid -net VDD -voltage_file /tmp/re/g2_new/flow/librelane/runs/RUN_2026-12-13_21-51-38/55-openroad-irdropreport/net-VDD.csv
++ analyze_power_grid -net VDD -voltage_file /foss/designs/ihp-sg13g2-ams-chip-template/flow/librelane/runs/RUN_2026-12-16_12-32-35/55-openroad-irdropreport/net-VDD.csv
 [INFO PSM-0040] All shapes on net VDD are connected.
 ########## IR report #################
 Net              : VDD
@@ -11,7 +11,7 @@ Average IR drop  : 1.55e-04 V
 Worstcase IR drop: 2.21e-04 V
 Percentage drop  : 0.01 %
 ######################################
-+ analyze_power_grid -net VSS -voltage_file /tmp/re/g2_new/flow/librelane/runs/RUN_2026-12-13_21-51-38/55-openroad-irdropreport/net-VSS.csv
++ analyze_power_grid -net VSS -voltage_file /foss/designs/ihp-sg13g2-ams-chip-template/flow/librelane/runs/RUN_2026-12-16_12-32-35/55-openroad-irdropreport/net-VSS.csv
 [INFO PSM-0040] All shapes on net VSS are connected.
 ########## IR report #################
 Net              : VSS
