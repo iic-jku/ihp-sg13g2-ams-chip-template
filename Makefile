@@ -711,9 +711,8 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) copy-gds
 	$(MAKE) gdscheck-drc-regular
 	$(MAKE) klayout-drc-minimum
-# 	Via redundancy and current density of the committed chip GDS (librelane-nodrc leaves it), the latter from the
-# 	current views the macros wrote above. The current density check refuses that chip when its copy of the counter
-# 	or the inverter differs from the macro built above.
+# 	Via redundancy and current density of the same chip GDS, the latter from the current views the macros wrote above.
+# 	The current density check refuses the chip when its copy of the counter or the inverter differs from the macro built above.
 	$(MAKE) check-via-redundancy
 	$(MAKE) check-current-density
 .PHONY: regression
