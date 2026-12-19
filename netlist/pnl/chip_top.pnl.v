@@ -49,10 +49,9 @@ module chip_top (clk_PAD,
  wire _027_;
  wire _028_;
  wire _029_;
- wire net157;
  wire net158;
+ wire net159;
  wire clknet_0_clk_PAD2CORE;
- wire net1;
  wire net2;
  wire net3;
  wire net4;
@@ -208,6 +207,7 @@ module chip_top (clk_PAD,
  wire net154;
  wire net155;
  wire net156;
+ wire net157;
  wire \analog_PADBARE[0] ;
  wire \analog_PADBARE[1] ;
  wire \analog_PADBARE[2] ;
@@ -276,18 +276,14 @@ module chip_top (clk_PAD,
  wire \i_chip_core.sram_0_out[7] ;
  wire \i_chip_core.sram_0_out[8] ;
  wire \i_chip_core.sram_0_out[9] ;
+ wire net1;
  wire net;
  wire clknet_1_0__leaf_clk_PAD2CORE;
  wire clknet_1_1__leaf_clk_PAD2CORE;
- wire net159;
  wire net160;
+ wire net161;
+ wire net162;
 
- sg13g2_antennanp ANTENNA_1 (.VDD(VDD),
-    .VSS(VSS),
-    .A(\i_chip_core.input_in[0] ));
- sg13g2_antennanp ANTENNA_2 (.VDD(VDD),
-    .VSS(VSS),
-    .A(\i_chip_core.input_in[0] ));
  sg13g2_decap_8 FILLER_0_0 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_0_1001 (.VDD(VDD),
@@ -9046,153 +9042,151 @@ module chip_top (clk_PAD,
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_0 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1001 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1005 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1008 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1012 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1015 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1019 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1022 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1026 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1029 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1033 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1036 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1040 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1043 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1047 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_105 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1050 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1054 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1057 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1061 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1064 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1068 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1071 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1075 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1078 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1082 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1085 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1089 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1092 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1096 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1099 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1103 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1106 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1110 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1113 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1117 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_112 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1120 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1124 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1127 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1131 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1134 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1138 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1141 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1145 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1148 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1152 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1155 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1159 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1162 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1166 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1169 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1173 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1176 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1180 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1183 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1187 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_119 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1190 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1194 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1197 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1201 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1204 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1208 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1211 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1215 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1218 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1222 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1225 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1229 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1232 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1236 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1239 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1243 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1246 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1250 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1253 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1257 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_126 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1260 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1264 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1267 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1271 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1274 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1278 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1281 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1285 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1288 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1292 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1295 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1299 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1302 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1306 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1309 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1313 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1316 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1320 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1323 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1327 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_133 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1330 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1334 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1337 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1341 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1344 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1348 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1351 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1355 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1358 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1362 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1365 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1369 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1372 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1376 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1379 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1383 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1386 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1390 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1393 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1397 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_14 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_140 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1400 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1404 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1407 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1411 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1414 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1418 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1421 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1425 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1428 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1432 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1435 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1439 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1442 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1446 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1449 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1453 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_1456 (.VDD(VDD),
-    .VSS(VSS));
- sg13g2_decap_4 FILLER_127_1463 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_1460 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_fill_1 FILLER_127_1467 (.VDD(VDD),
     .VSS(VSS));
@@ -9374,153 +9368,153 @@ module chip_top (clk_PAD,
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_532 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_539 (.VDD(VDD),
+ sg13g2_fill_2 FILLER_127_539 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_546 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_550 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_553 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_557 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_56 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_560 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_564 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_567 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_571 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_574 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_578 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_581 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_585 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_588 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_592 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_595 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_599 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_602 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_606 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_609 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_613 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_616 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_620 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_623 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_627 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_63 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_630 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_634 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_637 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_641 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_644 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_648 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_651 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_655 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_658 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_662 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_665 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_669 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_672 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_676 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_679 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_683 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_686 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_690 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_693 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_697 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_7 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_70 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_700 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_704 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_707 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_711 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_714 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_718 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_721 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_725 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_728 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_732 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_735 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_739 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_742 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_746 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_749 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_753 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_756 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_760 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_763 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_767 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_77 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_770 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_774 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_777 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_781 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_784 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_788 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_791 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_795 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_798 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_802 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_805 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_809 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_812 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_816 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_819 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_823 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_826 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_830 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_833 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_837 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_84 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_840 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_844 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_847 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_851 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_854 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_858 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_861 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_865 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_868 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_872 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_875 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_879 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_882 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_886 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_889 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_893 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_896 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_900 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_903 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_907 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_91 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_910 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_914 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_917 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_921 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_924 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_928 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_931 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_935 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_938 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_942 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_945 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_949 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_952 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_956 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_959 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_963 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_966 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_970 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_973 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_977 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_127_98 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_980 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_984 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_987 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_991 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_127_994 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_127_998 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_128_0 (.VDD(VDD),
     .VSS(VSS));
@@ -32832,7 +32826,7 @@ module chip_top (clk_PAD,
     .VSS(VSS));
  sg13g2_decap_8 FILLER_171_665 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_fill_1 FILLER_171_672 (.VDD(VDD),
+ sg13g2_decap_4 FILLER_171_672 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_171_7 (.VDD(VDD),
     .VSS(VSS));
@@ -61906,263 +61900,259 @@ module chip_top (clk_PAD,
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_0 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1001 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1006 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1008 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1013 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1015 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1020 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1022 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1027 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1029 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1034 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1036 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1041 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1043 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1048 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_105 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1050 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1055 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1057 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1062 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1064 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1069 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1071 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1076 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1078 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1083 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1085 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1090 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1092 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1097 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1099 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1104 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1106 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1111 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1113 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1118 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_112 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1120 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1125 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1127 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1132 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1134 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1139 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1141 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1146 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1148 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1153 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1155 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1160 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1162 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1167 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1169 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1174 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1176 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1181 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1183 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1188 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_119 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1190 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1195 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1197 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1202 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1204 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1209 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1211 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1216 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1218 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1223 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1225 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1230 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1232 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1237 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1239 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1244 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1246 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1251 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1253 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1258 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_126 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1260 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1265 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1267 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1272 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1274 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1279 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1281 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1286 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1288 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1293 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1295 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1300 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1302 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1307 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1309 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1314 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1316 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1321 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1323 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1328 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_133 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1330 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1335 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1337 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1342 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1344 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1349 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1351 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1356 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1358 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1363 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1365 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1370 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1372 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1377 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1379 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1384 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1386 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1391 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1393 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1398 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_14 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_140 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1400 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1405 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1407 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1412 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1414 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1419 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1421 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1426 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1428 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1433 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1435 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1440 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1442 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1447 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1449 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1454 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1456 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1461 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1463 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1468 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_147 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1470 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1475 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1477 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1482 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1484 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1489 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1491 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1496 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1498 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1503 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1505 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1510 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1512 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1517 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1519 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1524 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1526 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1531 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1533 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1538 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_154 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1540 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1545 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1547 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1552 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1554 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1559 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1561 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1566 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1568 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1573 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1575 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1580 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1582 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1587 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1589 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1594 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1596 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1601 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1603 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1608 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_161 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1610 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1615 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1617 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1622 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1624 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1629 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1631 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1636 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1638 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1643 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1645 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1650 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1652 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1657 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1659 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1664 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1666 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1671 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1673 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1678 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_168 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1680 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1685 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1687 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1692 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1694 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1699 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1701 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1706 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1708 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1713 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1715 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1720 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1722 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1727 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1729 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1734 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1736 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1741 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1743 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1748 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_175 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1750 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1755 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1757 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1762 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1764 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1769 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1771 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1776 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1778 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1783 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1785 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1790 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1792 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1797 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_1799 (.VDD(VDD),
-    .VSS(VSS));
- sg13g2_decap_4 FILLER_228_1806 (.VDD(VDD),
-    .VSS(VSS));
- sg13g2_fill_1 FILLER_228_1810 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_1804 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_182 (.VDD(VDD),
     .VSS(VSS));
@@ -62418,11 +62408,11 @@ module chip_top (clk_PAD,
     .VSS(VSS));
  sg13g2_decap_8 FILLER_228_98 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_980 (.VDD(VDD),
+ sg13g2_decap_4 FILLER_228_980 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_987 (.VDD(VDD),
+ sg13g2_fill_2 FILLER_228_984 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_8 FILLER_228_994 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_228_999 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_22_0 (.VDD(VDD),
     .VSS(VSS));
@@ -71968,7 +71958,9 @@ module chip_top (clk_PAD,
     .VSS(VSS));
  sg13g2_decap_8 FILLER_57_1154 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_fill_2 FILLER_57_1161 (.VDD(VDD),
+ sg13g2_decap_4 FILLER_57_1161 (.VDD(VDD),
+    .VSS(VSS));
+ sg13g2_fill_1 FILLER_57_1165 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_4 FILLER_57_119 (.VDD(VDD),
     .VSS(VSS));
@@ -84583,7 +84575,7 @@ module chip_top (clk_PAD,
     .vdd(VDD),
     .vss(VSS));
  sg13g2_IOPadInOut30mA \g_bidirs[0].bidir_pad  (.c2p(\i_chip_core.counter1_value[4] ),
-    .c2p_en(\i_chip_core.input_in[0] ),
+    .c2p_en(net1),
     .iovdd(IOVDD),
     .iovss(IOVSS),
     .p2c(\i_chip_core.inv1_din1 ),
@@ -84591,7 +84583,7 @@ module chip_top (clk_PAD,
     .vdd(VDD),
     .vss(VSS));
  sg13g2_IOPadInOut30mA \g_bidirs[1].bidir_pad  (.c2p(\i_chip_core.counter1_value[5] ),
-    .c2p_en(\i_chip_core.input_in[0] ),
+    .c2p_en(net1),
     .iovdd(IOVDD),
     .iovss(IOVSS),
     .p2c(\i_chip_core.inv1_din2 ),
@@ -84599,7 +84591,7 @@ module chip_top (clk_PAD,
     .vdd(VDD),
     .vss(VSS));
  sg13g2_IOPadInOut30mA \g_bidirs[2].bidir_pad  (.c2p(\i_chip_core.counter1_value[6] ),
-    .c2p_en(\i_chip_core.input_in[0] ),
+    .c2p_en(net1),
     .iovdd(IOVDD),
     .iovss(IOVSS),
     .p2c(\i_chip_core.inv1_din3 ),
@@ -84607,7 +84599,7 @@ module chip_top (clk_PAD,
     .vdd(VDD),
     .vss(VSS));
  sg13g2_IOPadInOut30mA \g_bidirs[3].bidir_pad  (.c2p(\i_chip_core.counter1_value[7] ),
-    .c2p_en(\i_chip_core.input_in[0] ),
+    .c2p_en(net1),
     .iovdd(IOVDD),
     .iovss(IOVSS),
     .p2c(\i_chip_core.inv1_din4 ),
@@ -84738,19 +84730,23 @@ module chip_top (clk_PAD,
     .iovss(IOVSS),
     .vdd(VDD),
     .vss(VSS));
- sg13g2_dlygate4sd3_1 hold160 (.A(net160),
-    .VDD(VDD),
-    .VSS(VSS),
-    .X(net159));
- sg13g2_dlygate4sd3_1 hold161 (.A(\i_chip_core.rst_n ),
+ sg13g2_dlygate4sd3_1 hold161 (.A(net161),
     .VDD(VDD),
     .VSS(VSS),
     .X(net160));
+ sg13g2_dlygate4sd3_1 hold162 (.A(\i_chip_core.rst_n ),
+    .VDD(VDD),
+    .VSS(VSS),
+    .X(net161));
+ sg13g2_dlygate4sd3_1 hold163 (.A(\i_chip_core.input_in[0] ),
+    .VDD(VDD),
+    .VSS(VSS),
+    .X(net162));
  counter_top \i_chip_core.counter1  (.VDD(VDD),
     .VSS(VSS),
     .clock_i(clknet_1_1__leaf_clk_PAD2CORE),
-    .enable_i(\i_chip_core.input_in[0] ),
-    .reset_n_i(net159),
+    .enable_i(net162),
+    .reset_n_i(net160),
     .counter_value_o({\i_chip_core.counter1_value[7] ,
     \i_chip_core.counter1_value[6] ,
     \i_chip_core.counter1_value[5] ,
@@ -84762,8 +84758,8 @@ module chip_top (clk_PAD,
  counter_top \i_chip_core.counter2  (.VDD(VDD),
     .VSS(VSS),
     .clock_i(clknet_1_0__leaf_clk_PAD2CORE),
-    .enable_i(\i_chip_core.input_in[0] ),
-    .reset_n_i(net159),
+    .enable_i(net162),
+    .reset_n_i(net160),
     .counter_value_o({\i_chip_core.counter2_value[7] ,
     \i_chip_core.counter2_value[6] ,
     \i_chip_core.counter2_value[5] ,
@@ -84785,31 +84781,32 @@ module chip_top (clk_PAD,
  inverter_top \i_chip_core.inverter2  (.vin1(\analog_PADRES[0] ),
     .vin2(\analog_PADRES[1] ),
     .vin3(net),
-    .vin4(net1),
+    .vin4(net2),
     .vout1(\analog_PADBARE[2] ),
     .vout2(\analog_PADBARE[3] ),
     .VSS(VSS),
     .VDD(VDD));
- sg13g2_tielo \i_chip_core.inverter2_1  (.VDD(VDD),
-    .VSS(VSS),
-    .L_LO(net));
  sg13g2_tielo \i_chip_core.inverter2_2  (.VDD(VDD),
     .VSS(VSS),
-    .L_LO(net1));
+    .L_LO(net));
+ sg13g2_tielo \i_chip_core.inverter2_3  (.VDD(VDD),
+    .VSS(VSS),
+    .L_LO(net2));
  RM_IHPSG13_1P_1024x32_c2_bm_bist \i_chip_core.sram_0  (.\VSS! (VSS),
     .\VDD! (VDD),
     .\VDDARRAY! (VDD),
     .A_CLK(clknet_1_0__leaf_clk_PAD2CORE),
-    .A_REN(net158),
-    .A_WEN(net155),
-    .A_MEN(net157),
-    .A_DLY(net156),
-    .A_BIST_EN(net87),
-    .A_BIST_CLK(net54),
-    .A_BIST_REN(net89),
-    .A_BIST_WEN(net90),
-    .A_BIST_MEN(net88),
-    .A_ADDR({net11,
+    .A_REN(net159),
+    .A_WEN(net156),
+    .A_MEN(net158),
+    .A_DLY(net157),
+    .A_BIST_EN(net88),
+    .A_BIST_CLK(net55),
+    .A_BIST_REN(net90),
+    .A_BIST_WEN(net91),
+    .A_BIST_MEN(net89),
+    .A_ADDR({net12,
+    net11,
     net10,
     net9,
     net8,
@@ -84817,9 +84814,9 @@ module chip_top (clk_PAD,
     net6,
     net5,
     net4,
-    net3,
-    net2}),
-    .A_BIST_ADDR({net21,
+    net3}),
+    .A_BIST_ADDR({net22,
+    net21,
     net20,
     net19,
     net18,
@@ -84827,9 +84824,9 @@ module chip_top (clk_PAD,
     net16,
     net15,
     net14,
-    net13,
-    net12}),
-    .A_BIST_BM({net53,
+    net13}),
+    .A_BIST_BM({net54,
+    net53,
     net52,
     net51,
     net50,
@@ -84859,9 +84856,9 @@ module chip_top (clk_PAD,
     net26,
     net25,
     net24,
-    net23,
-    net22}),
-    .A_BIST_DIN({net86,
+    net23}),
+    .A_BIST_DIN({net87,
+    net86,
     net85,
     net84,
     net83,
@@ -84891,9 +84888,9 @@ module chip_top (clk_PAD,
     net59,
     net58,
     net57,
-    net56,
-    net55}),
-    .A_BM({net122,
+    net56}),
+    .A_BM({net123,
+    net122,
     net121,
     net120,
     net119,
@@ -84923,9 +84920,9 @@ module chip_top (clk_PAD,
     net95,
     net94,
     net93,
-    net92,
-    net91}),
-    .A_DIN({net154,
+    net92}),
+    .A_DIN({net155,
+    net154,
     net153,
     net152,
     net151,
@@ -84955,8 +84952,7 @@ module chip_top (clk_PAD,
     net127,
     net126,
     net125,
-    net124,
-    net123}),
+    net124}),
     .A_DOUT({\i_chip_core.sram_0_out[31] ,
     \i_chip_core.sram_0_out[30] ,
     \i_chip_core.sram_0_out[29] ,
@@ -85178,9 +85174,9 @@ module chip_top (clk_PAD,
  sg13g2_tielo \i_chip_core.sram_0_156  (.VDD(VDD),
     .VSS(VSS),
     .L_LO(net155));
- sg13g2_tiehi \i_chip_core.sram_0_157  (.VDD(VDD),
+ sg13g2_tielo \i_chip_core.sram_0_157  (.VDD(VDD),
     .VSS(VSS),
-    .L_HI(net156));
+    .L_LO(net156));
  sg13g2_tiehi \i_chip_core.sram_0_158  (.VDD(VDD),
     .VSS(VSS),
     .L_HI(net157));
@@ -85190,6 +85186,9 @@ module chip_top (clk_PAD,
  sg13g2_tielo \i_chip_core.sram_0_16  (.VDD(VDD),
     .VSS(VSS),
     .L_LO(net15));
+ sg13g2_tiehi \i_chip_core.sram_0_160  (.VDD(VDD),
+    .VSS(VSS),
+    .L_HI(net159));
  sg13g2_tielo \i_chip_core.sram_0_17  (.VDD(VDD),
     .VSS(VSS),
     .L_LO(net16));
@@ -85229,9 +85228,6 @@ module chip_top (clk_PAD,
  sg13g2_tielo \i_chip_core.sram_0_29  (.VDD(VDD),
     .VSS(VSS),
     .L_LO(net28));
- sg13g2_tielo \i_chip_core.sram_0_3  (.VDD(VDD),
-    .VSS(VSS),
-    .L_LO(net2));
  sg13g2_tielo \i_chip_core.sram_0_30  (.VDD(VDD),
     .VSS(VSS),
     .L_LO(net29));
@@ -85469,4 +85465,8 @@ module chip_top (clk_PAD,
     .vdd(VDD),
     .vss(VSS));
  sg13g2_ip__template_name template_name ();
+ sg13g2_buf_8 wire1 (.A(\i_chip_core.input_in[0] ),
+    .X(net1),
+    .VDD(VDD),
+    .VSS(VSS));
 endmodule

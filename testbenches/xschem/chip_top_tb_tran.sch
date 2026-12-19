@@ -344,7 +344,7 @@ value="
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
-.lib ../models/cornerDIO_custom.lib dio_tt
+.lib cornerDIO.lib dio_tt
 "}
 C {devices/vsource.sym} 420 -2130 0 0 {name=VDD value=\{VDD\}}
 C {devices/gnd.sym} 420 -2060 0 0 {name=l3 lab=GND}
@@ -355,7 +355,7 @@ C {devices/vsource.sym} 420 -1630 0 0 {name=vclk value="pulse(0 \{IOVDD\} 0 100p
 }
 C {devices/lab_wire.sym} 820 -1720 0 0 {name=p18 sig_type=std_logic lab=reset_n}
 C {devices/gnd.sym} 820 -1560 0 0 {name=l10 lab=GND}
-C {devices/vsource.sym} 820 -1630 0 0 {name=vrst value="pulse(\{IOVDD\} 0 \{2/fclk\} 100p 100p \{2/fclk\} 1 1)"
+C {devices/vsource.sym} 820 -1630 0 0 {name=vrst value="pulse(\{IOVDD\} 0 \{2.5/fclk\} 100p 100p \{2/fclk\} 1 1)"
 }
 C {devices/lab_wire.sym} 380 -940 0 0 {name=p1 sig_type=std_logic lab=reset_n}
 C {devices/lab_wire.sym} 380 -1000 0 0 {name=p2 sig_type=std_logic lab=clock}
@@ -363,17 +363,6 @@ C {title-2.sym} 0 0 0 0 {name=l9 author="Simon Dorrer" rev=1.0 lock=true}
 C {devices/gnd.sym} 460 -380 0 0 {name=l14 lab=GND}
 C {vdd.sym} 420 -1200 0 0 {name=l16 lab=VDD}
 C {devices/lab_wire.sym} 580 -1200 3 1 {name=p3 sig_type=std_logic lab=counter1_value0}
-C {code_shown.sym} 1470 -2230 0 0 {name=PAD_MODELS
-only_toplevel=true
-value="
-* The PDK sg13g2_io.spi changed its subcircuit pin order in May 2026, but the
-* PDK Xschem pad symbols still carry the old order, which mis-wires the whole
-* padframe. Use the repo copy, which matches the symbols and is also the one
-* LibreLane and cocotb use.
-.include ../../../ip/sg13g2_io_custom/spice/sg13g2_io.spi
-"
-spice_ignore=false
-      }
 C {devices/vsource.sym} 620 -2130 0 0 {name=VIO value=\{IOVDD\}}
 C {devices/gnd.sym} 620 -2060 0 0 {name=l2 lab=GND
 value=\{IOVDD\}}
@@ -402,7 +391,7 @@ C {devices/lab_wire.sym} 1200 -1000 0 1 {name=p24 sig_type=std_logic lab=inv1_do
 C {devices/lab_wire.sym} 380 -880 0 0 {name=p25 sig_type=std_logic lab=enable}
 C {devices/lab_wire.sym} 380 -580 0 0 {name=p27 sig_type=std_logic lab=sram_0_out}
 C {devices/lab_wire.sym} 380 -820 0 0 {name=p28 sig_type=std_logic lab=VIO}
-C {devices/vsource.sym} 420 -1890 0 0 {name=Venable value="pulse(\{IOVDD\} 0 \{100/fclk\} 100p 100p \{100/fclk\} 1 1)"}
+C {devices/vsource.sym} 420 -1890 0 0 {name=Venable value="pulse(\{IOVDD\} 0 \{100.5/fclk\} 100p 100p \{100/fclk\} 1 1)"}
 C {devices/gnd.sym} 420 -1820 0 0 {name=Venable1 lab=GND
 value=\{IOVDD\}}
 C {devices/lab_wire.sym} 420 -1960 0 0 {name=p29 sig_type=std_logic lab=enable}
@@ -420,7 +409,7 @@ C {devices/gnd.sym} 1120 -380 0 1 {name=l26 lab=GND}
 C {devices/vsource.sym} 1300 -470 0 0 {name=vsine2 spice_ignore=False value="sin(\{Vcm\} 10m 400k)"
 }
 C {devices/gnd.sym} 1300 -380 0 1 {name=l1 lab=GND}
-C {devices/code_shown.sym} 2320 -2230 0 0 {name=SAVE only_toplevel=true
+C {devices/code_shown.sym} 1970 -2150 0 0 {name=SAVE only_toplevel=true
 format="tcleval( @value )"
 value="
 .include [file rootname [file tail [xschem get schname]]].save

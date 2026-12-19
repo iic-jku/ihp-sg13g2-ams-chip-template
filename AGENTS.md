@@ -8,14 +8,14 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 
 - `Makefile`: the chip flow. `make` alone runs `make help`, which lists every target from its `## ` comment and explains the variables (`CELL`, `EXT_MODE`, `DRC_LEVEL`, `TB`, `SCRIPT`, `VERSION` and more).
 - `rtl/chip_top.sv` (pad ring) and `rtl/chip_core.sv` (macro instances and glue logic).
-- `flow/librelane/`: `config.yaml`, `chip_top.sdc` and `pdn_cfg.tcl` of the chip LibreLane run. `flow/artistic` is a git submodule (ArtistIC logo tool), fetched by `make init-submodules`.
+- `flow/librelane/`: `config.yaml`, `chip_top.sdc` and `pdn_cfg.tcl` of the chip LibreLane run, and `plugins/librelane_plugin_chip_finish.py` with the steps `ChipFinish.Logo` and `ChipFinish.Fill`, which write `chip_top_logo_fill.gds` next to the unfilled `chip_top.gds`. `flow/artistic` is a git submodule (ArtistIC logo tool), fetched by `make init-submodules`.
 - `flow/lvs/`: `config.yaml` with the inputs and the reference fixes of the top-level LVS, read by `scripts/lvs_top.py`, and `netgen_setup.tcl` with the Netgen lines of `magic-lvs`.
 - `macros/<name>/`: one hard macro per folder with its own `Makefile` (`help`, `all`, `clean`, PDK guard) and `README.md`. The chip reads the committed views in `macros/<name>/final/`.
 - `macros/counter/` (template, digital): `rtl/`, `flow/librelane/`, `flow/eqy/`, `fpga/`, `testbenches/{verilog,cocotb,xschem}/`, hardened with LibreLane.
 - `macros/inverter/` (template, analog): `schematic/xschem/`, `layout/`, `scripts/layout/` (the layout scripts), `testbenches/xschem/`, `verification/cace/`, verified with KLayout and Magic.
 - `macros/vco/` (template, RF): `schematic/xschem/`, `testbenches/xschem/` with ngspice and VACASK benches (a `_vacask` in the testbench name selects VACASK), the KLayout Python scripts in `scripts/layout/` that write every layout (`make klayout-script-all`, edit the script, never the GDS), the Palace EM simulation of the coil in `verification/em/` (`make sim-em`, about three hours at third order, so on a compute host), and its snp2le model in `netlist/spice/` and `netlist/spectre/` (`make snp2le`). `make sim-corners` runs the start-up transient over corners, and `vco_top_tb_tran_lpe` is the post-layout bench, on one KPEX netlist of the macro without the coil and the varactor array (`make klayout-pex-leads`). `make sim-powerup`, `make sim-trannoise`, `make sim-trannoise-lpe` and `make sim-pss-lpe` (the post-layout PSS, which needs VACASK `f29d2b0` or later) run for hours, so on a compute host. One supply, `VDD`, which needs a quiet pad of its own: the coil's center tap hangs on a resistor from it. Not built by the chip yet.
 - `macros/Makefile`: one job, `make macro FROM=<macro> NAME=<name>` starts a new macro as a renamed copy of an existing one.
-- `ip/`: bondpad `sg13g2_ip__bondpad_70x70`, RF pad `sg13g2_ip__rfpad_70x70` and the logos `sg13g2_ip__jku`, `sg13g2_ip__jku_names` and `sg13g2_ip__template_name` (template), each with a `Makefile`. `ip/sg13g2_io_custom/` is third-party IHP IO cell data.
+- `ip/`: bondpad `sg13g2_ip__bondpad_70x70`, RF pad `sg13g2_ip__rfpad_70x70` and the logos `sg13g2_ip__jku`, `sg13g2_ip__jku_names` and `sg13g2_ip__template_name` (template), each with a `Makefile`.
 - `schematic/xschem/`, `testbenches/xschem/`, `testbenches/cocotb/`: chip schematic, symbols and testbenches. Every folder holding schematics has its own `xschemrc`, see "Xschem Configuration" in `README.md`.
 - `layout/`, `netlist/`, `verification/`, `render/img/`: build outputs, committed. `packaging/` holds `config.yaml` and `scripts/run_bondplan.py` for `make bondplan` plus their committed outputs. `release/v.<VERSION>/` holds published versions.
 - `doc/`: hand-maintained `specifications.md`, `pinout.md` and `floorplan.md` plus tool and PDK notes. A number changed in `flow/librelane/config.yaml`, `rtl/` or `packaging/config.yaml` is mirrored there, and a moved macro or a changed pad list also in the PREP-IC project `doc/prep-ic/chip_top.json`.
@@ -37,7 +37,8 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 make help                          # targets and variables
 make all                           # build-all, regular KLayout and gdscheck DRC of chip_top_logo_fill, top-level LVS, sim-all, bondplan
 make build-all                     # submodules, bondpad, RF pad, logos, macros, build-top
-make build-top                     # librelane-nodrc, copy reports/GDS/netlists/render, add-logo-fill, render-gds
+make build-top                     # librelane-nodrc with logo and fill, copy reports/both GDS/netlists/render, render-gds
+make add-logo-fill FILLER=gdsfill  # redo only logo and fill on the last LibreLane run (FILLER: klayout, magic or gdsfill)
 make sim-rtl-cocotb                # chip RTL simulation (cocotb on Icarus Verilog)
 make sim-all                       # RTL and gate-level cocotb, gate-level power, gate-level Xschem/ngspice
 make sim-gl-power-cocotb           # OpenSTA power of the chip from the gate-level cocotb waveform
@@ -51,6 +52,7 @@ make regression                    # the CI smoke test
 make -C macros/counter lint-verilog-all     # Verilator lint (template macro)
 make -C macros/counter sim-rtl-verilog      # Icarus Verilog testbench
 make -C macros/counter sim-rtl-cocotb       # cocotb testbench
+make -C macros/counter sim-rtl-xschem       # the RTL in an Xschem testbench (ngspice d_cosim with Icarus Verilog, SIM=verilator for Verilator)
 make -C macros/counter lec                  # prove the final netlist equivalent to the RTL (EQY)
 make -C macros/counter sim-gl-power-cocotb  # OpenSTA power of the final netlist from the gate-level cocotb waveform
 make -C macros/counter all                  # lint, FPGA build, LibreLane, LEC, Magic PEX, simulations
@@ -63,7 +65,7 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 - The Xschem targets netlist in batch mode and run `ngspice -b`, so `plot` commands in a testbench `.control` block do nothing. Testbenches write results with `wrdata` to `testbenches/xschem/plot_simulations/data/`, and `sim-view-xschem` plots them.
 - The top-level `sim-gl-xschem` includes `macros/counter/netlist/xspice/counter_top.xspice` (template), which `clean-all` deletes. Run `make build-counter` before it.
 - `klayout-pex` runs the 2.5D engine of `kpex` through `sak-pex.sh -k`, which the image ships from `2026.11` on (with kpex 0.10.0). A full-RC extraction of the small `inverter_top` takes about 2 min where Magic takes seconds, so use `magic-pex` for a quick netlist. `klayout-pex-leads` of the `vco` (template) stays on the Magic engine of kpex.
-- `build-top` runs `librelane-nodrc` on purpose until IHP fixes the `metal1_pin_offgrid` errors (see the comment in `Makefile`). Run DRC separately with `magic-drc`, `klayout-drc-minimum`, `klayout-drc-regular` or the matching `gdscheck-drc-*` targets. `DRC_JOBS=<n>` caps the KLayout processes and sets the gdscheck threads (default 4 and every CPU). More than 4 only pays off for the full chip on a server.
+- `build-top` runs `librelane-nodrc` on purpose: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring (IHP-Open-PDK#683). The flow also leaves out its density check, since its own GDS carries no fill. Run DRC separately with `magic-drc`, `klayout-drc-minimum`, `klayout-drc-regular` or the matching `gdscheck-drc-*` targets. `DRC_JOBS=<n>` caps the KLayout processes and sets the gdscheck threads (default 4 and every CPU). More than 4 only pays off for the full chip on a server.
 - KLayout is the sign-off DRC. `magic-drc` flattens the IO and SRAM subcells the PDK lists (`sak-drc.sh -p`), since Magic flags them read hierarchically. Magic and gdscheck flag IHP's own cells (the nBuLay ring of the `pmos` guard ring PCell, IHP-Open-PDK#954, fixed in gdscheck after 0.2.0), so until a gdscheck release with that fix is in the image `make build-all` and `make all` stop at gdscheck. Magic also flags `Cnt.c` in the SRAM and takes about a day on the chip, so the flows leave the Magic DRC out: its lines are commented out in `magic-verify`, in the IP `all` and in `make all`. Fix such a report upstream, not with make's `-` prefix in a flow. Keep `-f` patterns for Magic away from the top cell: `sak-drc.sh` refuses one that matches it, because Magic would check an empty cell.
 - At the top level, `klayout-lvs` and `magic-lvs` are the top-level LVS: `scripts/lvs_top.py` builds the reference netlist from the netlists in `flow/lvs/config.yaml`, `sak-lvs.sh -k` gives the KLayout verdict with `-J` for the `join` nets and `-W` on the wrapper (`lvs_top.py sak-args`), since the deck's own verdict also fails on those port mismatches, `sak-lvs.sh -m -H` gives the Netgen verdict with the options of `config.yaml` and `flow/lvs/netgen_setup.tcl`, and `lvs_top.py check` records both in the summaries. A failing circuit turns its parents `Skipped`, so read the summary in `verification/lvs/<CELL>.<engine>.lvs/`. Change `config.yaml`, never the reference netlist, and give each new entry its reason in a comment. KLayout compares the SRAM at device level, Netgen by its pins only (`black_box`).
 
@@ -79,16 +81,16 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 - RTL is SystemVerilog. Each file starts with the SPDX lines and a `// Description:` comment. Modules sit between `` `default_nettype none `` and `` `default_nettype wire ``, and macro RTL also has an include guard (`` `ifndef __COUNTER_TOP__ ``).
 - Shared constants are `` `define `` macros in `rtl/constants.sv` of the digital macro, not a package, because Yosys 0.64 cannot parse `import pkg::*` in a module header. That file compiles first.
 - A digital macro lists its RTL files in five places: `MODULES_SYNTH` and `MODULES_SIM` in its `Makefile`, `VERILOG_FILES` in `flow/librelane/config.yaml`, `DUT_SRCS` in `fpga/dut.mk`, `sources` in `testbenches/cocotb/<TOP>_tb.py` and `read_slang` in `flow/eqy/<TOP>.eqy`. Keep them in step.
-- When the ports of a digital macro change, rebuild its symbol as `macros/README.md` describes (`make symbol-gl`). `symbol-check`, which runs inside `generate-xspice`, rejects pins that no longer match the netlist. The wrapper `testbenches/cocotb/<TOP>_sdf.sv` of `sim-gl-sdf-cocotb` lists the ports too.
+- When the ports of a digital macro change, rebuild its symbols as `macros/README.md` describes (`make symbol-rtl`, `make symbol-gl`). `symbol-check-rtl`, which runs inside `build-rtl-xschem`, and `symbol-check-gl`, which runs inside `generate-xspice`, reject pins that no longer match the RTL and the netlist. The wrapper `testbenches/cocotb/<TOP>_sdf.sv` of `sim-gl-sdf-cocotb` lists the ports too.
 - Analog layout (template `inverter`): `layout/<TOP>.klay.gds` is the KLayout editing source, and `layout/<TOP>.gds` is exported from it with `File > Export Layout For Tapeout` and read by every target. Never hand-edit the exported GDS. Re-export after each layout change and rerun DRC, LVS and PEX. The KLayout scripts `scripts/layout/inverter.py` and `inverter_top.py` write the same four layout files (`make klayout-script-all`, the first step of `make all`) and overwrite a hand edit, so carry a hand edit into them, or set `LAYOUT_SOURCE ?= manual` in the macro `Makefile` for a layout drawn by hand.
 - Keep the PR boundary box (`prBoundary`, layer `189/0`) around a macro top cell. `make check-boundary` checks it, and the chip build fails without it.
-- `<CELL>_pex.sym` is regenerated from `<CELL>.sym` before every extraction, so edit `<CELL>.sym`. Never strip `spectre_format` from a symbol, without it the instances silently drop out of a Spectre/VACASK netlist.
+- `<CELL>_pex.sym` is regenerated from `<CELL>.sym` before every extraction, so edit `<CELL>.sym`. Never strip `spectre_format` from a symbol, without it the instances silently drop out of a Spectre/VACASK netlist. The exception is the `d_cosim` symbol `counter_top_rtl.sym` (template), which only Ngspice simulates.
 
 ## License headers
 
 - Every new source file (SystemVerilog, Python, shell, Makefile, `.mk`, YAML, Tcl, SDC, workflow) starts with two lines in its own comment syntax, after the shebang if there is one: `SPDX-FileCopyrightText: <year> <holders>` and `SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1`. Copy them from a neighboring file of the same kind.
 - Files that cannot carry a comment (GDS, netlists, Xschem files, figures, reports, the root Markdown files) are annotated by path in `REUSE.toml`. A new one outside the existing globs needs an entry there.
-- Third-party files keep their original copyright and license (last section of `REUSE.toml`, for example `ip/sg13g2_io_custom/**`). A file adapted from one adds this repo's holders to its existing copyright line, as `flow/librelane/chip_top.sdc` does.
+- Third-party files keep their original copyright and license (last section of `REUSE.toml`, for example the PDK model copies in `macros/*/testbenches/xschem/models/`). A file adapted from one adds this repo's holders to its existing copyright line, as `flow/librelane/chip_top.sdc` does.
 
 ## CI
 
@@ -96,7 +98,7 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 <!-- template-only -->
 - The `project-check` job of `license-check.yml` runs `make project NAME=demo FORCE=1` on the checkout and `reuse lint` on the result, so that a change to the template that breaks the target fails in CI.
 <!-- /template-only -->
-- `.github/workflows/regression.yml`: `make regression` in `hpretl/iic-osic-tools:latest` with `PDK=ihp-sg13g2`, on every push to `main` and on manual dispatch. It is a tool and flow smoke test, not a sign-off: DRC is skipped in the chip LibreLane run, and `gdscheck-drc-regular` and `klayout-drc-minimum` check the committed chip GDS instead. Logs go to the `regression-logs` artifact.
+- `.github/workflows/regression.yml`: `make regression` in `hpretl/iic-osic-tools:latest` with `PDK=ihp-sg13g2`, on every push to `main` and on manual dispatch. It is a tool and flow smoke test, not a sign-off: DRC is skipped in the chip LibreLane run, and `gdscheck-drc-regular` and `klayout-drc-minimum` check the chip GDS of the run instead, after `copy-gds`. Logs go to the `regression-logs` artifact.
 <!-- template-only -->
 - `.github/workflows/quarto-publish.yml` (template): renders `tutorial/` and publishes it to `gh-pages` on every push to `main`. It installs `tutorial/requirements.txt`, so keep that file while the workflow exists.
 <!-- /template-only -->
@@ -105,7 +107,7 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 
 - Run `make clean` or `make clean-all` only when asked. Most of what they delete is committed, and the LibreLane runs in `flow/librelane/runs/` are not tracked at all.
 - Never hand-edit generated files: the top-level `layout/`, `netlist/` and `verification/`, and per macro `final/`, `netlist/` and `*_pex.sym`. Rerun the target that writes them. Leave `release/` alone, it holds published versions.
-- Renaming `TOP` in `Makefile` also needs the `chip_top` file names in `REUSE.toml`. `make add-logo-fill` and `make bondplan` pass `TOP` to `scripts/add_logo_fill.sh` and `packaging/scripts/run_bondplan.py`, so never hard-code the name in either.
+- Renaming `TOP` in `Makefile` also needs the `chip_top` file names in `REUSE.toml` and `DESIGN_NAME` in `flow/librelane/config.yaml`, which names `<DESIGN_NAME>_logo_fill.gds`. `make bondplan` passes `TOP` to `packaging/scripts/run_bondplan.py`, so never hard-code the name there.
 - The `Makefile` reads `PACKAGE_NAME:` from `packaging/config.yaml` with `sed`, so keep it a plain `key: value` line.
 
 ## Writing style

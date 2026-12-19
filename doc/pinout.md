@@ -134,3 +134,8 @@ The `sg13g2_IOPadAnalog` cell exposes two internal nodes per pad:
 | `padbare` | **Direct** connection to the pad metal (only primary ESD diodes present) | Output signals: bypasses the resistor to minimise parasitic RC and signal distortion |
 
 `inverter2.vin1/vin2` are connected to `analog_PADRES[0:1]` (through the resistor) and `inverter2.vout1/vout2` are driven onto `analog_PADBARE[2:3]` (direct connection). In [chip_core.sv](../rtl/chip_core.sv), these appear as the corresponding core nets `analog_padres[0:1]` and `analog_padbare[2:3]`.
+
+Two details of the pad cell matter for the flow:
+
+- `padbare` is the core-side end of the pad metal. The PDK's `sg13g2_io` carries it as a LEF pin, a Liberty pin in all seven Liberty files, a Verilog port and, in the SPICE view, a 1 mOhm resistor `Rpadbare` to `pad`. The GDS and the CDL have no `padbare`, there it is the `pad` metal itself.
+- `padres` and `padbare` are exposed on Metal2 and Metal3 at the top edge of the 80 × 180 µm pad cell. The `pad` pin itself is drawn on Metal2 to Metal5, TopMetal1 and TopMetal2.
