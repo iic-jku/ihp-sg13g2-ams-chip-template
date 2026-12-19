@@ -288,27 +288,6 @@ Cell pin lists are equivalent.
 Device classes sg13g2_a21oi_1$1 and sg13g2_a21oi_1$1 are equivalent.
 
 Subcircuit summary:
-Circuit 1: sg13g2_buf_1$1                  |Circuit 2: sg13g2_buf_1$1                  
--------------------------------------------|-------------------------------------------
-sg13_lv_nmos (2)                           |sg13_lv_nmos (2)                           
-sg13_lv_pmos (2)                           |sg13_lv_pmos (2)                           
-Number of devices: 4                       |Number of devices: 4                       
-Number of nets: 5                          |Number of nets: 5                          
----------------------------------------------------------------------------------------
-Netlists match uniquely.
-
-Subcircuit pins:
-Circuit 1: sg13g2_buf_1$1                  |Circuit 2: sg13g2_buf_1$1                  
--------------------------------------------|-------------------------------------------
-VSS                                        |VSS                                        
-VDD                                        |VDD                                        
-A                                          |A                                          
-X                                          |X                                          
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_buf_1$1 and sg13g2_buf_1$1 are equivalent.
-
-Subcircuit summary:
 Circuit 1: sg13g2_dlygate4sd3_1$1          |Circuit 2: sg13g2_dlygate4sd3_1$1          
 -------------------------------------------|-------------------------------------------
 sg13_lv_pmos (4)                           |sg13_lv_pmos (4)                           
@@ -465,6 +444,27 @@ VSS                                        |VSS
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes sg13g2_or3_1$1 and sg13g2_or3_1$1 are equivalent.
+
+Subcircuit summary:
+Circuit 1: sg13g2_buf_1$1                  |Circuit 2: sg13g2_buf_1$1                  
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (2)                           |sg13_lv_nmos (2)                           
+sg13_lv_pmos (2)                           |sg13_lv_pmos (2)                           
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 5                          |Number of nets: 5                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: sg13g2_buf_1$1                  |Circuit 2: sg13g2_buf_1$1                  
+-------------------------------------------|-------------------------------------------
+VSS                                        |VSS                                        
+VDD                                        |VDD                                        
+A                                          |A                                          
+X                                          |X                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_buf_1$1 and sg13g2_buf_1$1 are equivalent.
 
 Class sg13g2_buf_4$1 (0):  Merged 7 parallel devices.
 Subcircuit summary:
@@ -775,32 +775,32 @@ VDD                                        |VDD
 Cell pin lists are equivalent.
 Device classes sg13g2_buf_16 and sg13g2_buf_16 are equivalent.
 
-Class counter_top (0):  Merged 908 parallel devices.
-Class counter_top (1):  Merged 908 parallel devices.
+Class counter_top (0):  Merged 903 parallel devices.
+Class counter_top (1):  Merged 903 parallel devices.
 Subcircuit summary:
 Circuit 1: counter_top                     |Circuit 2: counter_top                     
 -------------------------------------------|-------------------------------------------
 sg13g2_decap_8$1 (888->1)                  |sg13g2_decap_8$1 (888->1)                  
 sg13g2_dfrbpq_1$1 (8)                      |sg13g2_dfrbpq_1$1 (8)                      
 sg13g2_buf_16$1 (3)                        |sg13g2_buf_16$1 (3)                        
-sg13g2_nor2_1$1 (1)                        |sg13g2_nor2_1$1 (1)                        
-sg13g2_xor2_1$1 (1)                        |sg13g2_xor2_1$1 (1)                        
+sg13g2_nor2_1$1 (2)                        |sg13g2_nor2_1$1 (2)                        
+sg13g2_xor2_1$1 (3)                        |sg13g2_xor2_1$1 (3)                        
 sg13g2_a21oi_1$1 (4)                       |sg13g2_a21oi_1$1 (4)                       
-sg13g2_buf_1$1 (11)                        |sg13g2_buf_1$1 (11)                        
-sg13g2_dlygate4sd3_1$1 (18)                |sg13g2_dlygate4sd3_1$1 (18)                
-sg13g2_xnor2_1$1 (3)                       |sg13g2_xnor2_1$1 (3)                       
+sg13g2_dlygate4sd3_1$1 (20)                |sg13g2_dlygate4sd3_1$1 (20)                
+sg13g2_xnor2_1$1 (1)                       |sg13g2_xnor2_1$1 (1)                       
 sg13g2_nand4_1$1 (2)                       |sg13g2_nand4_1$1 (2)                       
 sg13g2_o21ai_1$1 (4)                       |sg13g2_o21ai_1$1 (4)                       
 sg13g2_nand3_1$1 (2)                       |sg13g2_nand3_1$1 (2)                       
 sg13g2_nand2_1$1 (2)                       |sg13g2_nand2_1$1 (2)                       
 sg13g2_or3_1$1 (4)                         |sg13g2_or3_1$1 (4)                         
+sg13g2_buf_1$1 (10)                        |sg13g2_buf_1$1 (10)                        
 sg13g2_buf_4$1 (1)                         |sg13g2_buf_4$1 (1)                         
-sg13g2_decap_4$1 (22->1)                   |sg13g2_decap_4$1 (22->1)                   
-sg13g2_and2_1$1 (3)                        |sg13g2_and2_1$1 (3)                        
+sg13g2_decap_4$1 (17->1)                   |sg13g2_decap_4$1 (17->1)                   
+sg13g2_and2_1$1 (2)                        |sg13g2_and2_1$1 (2)                        
 sg13g2_tiehi$1 (8)                         |sg13g2_tiehi$1 (8)                         
 sg13g2_inv_1$1 (2)                         |sg13g2_inv_1$1 (2)                         
-Number of devices: 79                      |Number of devices: 79                      
-Number of nets: 82                         |Number of nets: 82                         
+Number of devices: 80                      |Number of devices: 80                      
+Number of nets: 83                         |Number of nets: 83                         
 ---------------------------------------------------------------------------------------
 Netlists match uniquely.
 
@@ -810,19 +810,41 @@ Circuit 1: counter_top                     |Circuit 2: counter_top
 clock_i                                    |clock_i                                    
 enable_i                                   |enable_i                                   
 reset_n_i                                  |reset_n_i                                  
-counter_value_o[1]                         |counter_value_o[1]                         
-counter_value_o[4]                         |counter_value_o[4]                         
-counter_value_o[3]                         |counter_value_o[3]                         
-counter_value_o[5]                         |counter_value_o[5]                         
-counter_value_o[0]                         |counter_value_o[0]                         
-counter_value_o[6]                         |counter_value_o[6]                         
 counter_value_o[7]                         |counter_value_o[7]                         
 counter_value_o[2]                         |counter_value_o[2]                         
+counter_value_o[3]                         |counter_value_o[3]                         
+counter_value_o[4]                         |counter_value_o[4]                         
+counter_value_o[5]                         |counter_value_o[5]                         
+counter_value_o[6]                         |counter_value_o[6]                         
+counter_value_o[1]                         |counter_value_o[1]                         
+counter_value_o[0]                         |counter_value_o[0]                         
 VDD                                        |VDD                                        
 VSS                                        |VSS                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes counter_top and counter_top are equivalent.
+
+Class sg13g2_buf_8 (0):  Merged 18 parallel devices.
+Subcircuit summary:
+Circuit 1: sg13g2_buf_8                    |Circuit 2: sg13g2_buf_8                    
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (11->2)                       |sg13_lv_nmos (2)                           
+sg13_lv_pmos (11->2)                       |sg13_lv_pmos (2)                           
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 5                          |Number of nets: 5                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: sg13g2_buf_8                    |Circuit 2: sg13g2_buf_8                    
+-------------------------------------------|-------------------------------------------
+A                                          |A                                          
+X                                          |X                                          
+VSS                                        |VSS                                        
+VDD                                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13g2_buf_8 and sg13g2_buf_8 are equivalent.
 Flattening unmatched subcell sg13g2_DCNDiode in circuit sg13g2_IOPadIOVss (0)(1 instance)
 Flattening unmatched subcell sg13g2_DCPDiode in circuit sg13g2_IOPadIOVss (0)(1 instance)
 
@@ -929,12 +951,12 @@ VDD                                        |VDD
 VSS                                        |VSS                                        
 vin1                                       |vin1                                       
 vin3                                       |vin3                                       
-vin2                                       |vin2                                       
 vin4                                       |vin4                                       
+vin2                                       |vin2                                       
 vout1                                      |vout1                                      
 vout3                                      |vout3                                      
-vout2                                      |vout2                                      
 vout4                                      |vout4                                      
+vout2                                      |vout2                                      
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes inverter_top and inverter_top are equivalent.
@@ -969,26 +991,6 @@ sg13g2_DCNDiode_0/guard                    |(no matching pin)
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes sg13g2_IOPadVss and sg13g2_IOPadVss are equivalent.
-
-Subcircuit summary:
-Circuit 1: sg13g2_antennanp                |Circuit 2: sg13g2_antennanp                
--------------------------------------------|-------------------------------------------
-dpantenna (1)                              |dpantenna (1)                              
-dantenna (1)                               |dantenna (1)                               
-Number of devices: 2                       |Number of devices: 2                       
-Number of nets: 3                          |Number of nets: 3                          
----------------------------------------------------------------------------------------
-Netlists match uniquely.
-
-Subcircuit pins:
-Circuit 1: sg13g2_antennanp                |Circuit 2: sg13g2_antennanp                
--------------------------------------------|-------------------------------------------
-VSS                                        |VSS                                        
-VDD                                        |VDD                                        
-A                                          |A                                          
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes sg13g2_antennanp and sg13g2_antennanp are equivalent.
 Flattening unmatched subcell sg13g2_Clamp_N43N43D4R in circuit sg13g2_IOPadVdd (0)(1 instance)
 Flattening unmatched subcell sg13g2_RCClampResistor in circuit sg13g2_IOPadVdd (0)(1 instance)
 
@@ -1340,30 +1342,30 @@ Flattening unmatched subcell sg13g2_Clamp_N15N15D in circuit chip_top (0)(4 inst
 Flattening unmatched subcell sg13g2_DCPDiode in circuit chip_top (0)(4 instances)
 Flattening unmatched subcell sg13g2_Clamp_P15N15D in circuit chip_top (0)(4 instances)
 
-Class chip_top (0):  Merged 42476 parallel devices.
-Class chip_top (1):  Merged 41366 parallel devices.
+Class chip_top (0):  Merged 42473 parallel devices.
+Class chip_top (1):  Merged 41363 parallel devices.
 Subcircuit summary:
 Circuit 1: chip_top                        |Circuit 2: chip_top                        
 -------------------------------------------|-------------------------------------------
-sg13g2_decap_8 (40807->1)                  |sg13g2_decap_8 (40807->1)                  
+sg13g2_decap_8 (40804->1)                  |sg13g2_decap_8 (40804->1)                  
 dantenna (71->46)                          |dantenna (71->46)                          
 sg13_hv_nmos (395->25)                     |sg13_hv_nmos (25)                          
 dpantenna (71->46)                         |dpantenna (71->46)                         
 sg13g2_GateLevelUpInv (17)                 |sg13g2_GateLevelUpInv (17)                 
 sg13_hv_pmos (790->25)                     |sg13_hv_pmos (50->25)                      
-sg13g2_decap_4 (485->1)                    |sg13g2_decap_4 (485->1)                    
+sg13g2_decap_4 (486->1)                    |sg13g2_decap_4 (486->1)                    
 sg13g2_xnor2_1 (28)                        |sg13g2_xnor2_1 (28)                        
 sg13g2_tielo (156)                         |sg13g2_tielo (156)                         
 sg13g2_SecondaryProtection (4)             |sg13g2_SecondaryProtection (4)             
 rppd (8)                                   |rppd (8)                                   
 sg13g2_buf_16 (3)                          |sg13g2_buf_16 (3)                          
 counter_top (2)                            |counter_top (2)                            
+sg13g2_buf_8 (1)                           |sg13g2_buf_8 (1)                           
 sg13g2_IOPadIOVss (1)                      |sg13g2_IOPadIOVss (1)                      
-sg13g2_dlygate4sd3_1 (2)                   |sg13g2_dlygate4sd3_1 (2)                   
+sg13g2_dlygate4sd3_1 (3)                   |sg13g2_dlygate4sd3_1 (3)                   
 sg13g2_IOPadIOVdd (1)                      |sg13g2_IOPadIOVdd (1)                      
 inverter_top (2)                           |inverter_top (2)                           
 sg13g2_IOPadVss (1)                        |sg13g2_IOPadVss (1)                        
-sg13g2_antennanp (2->1)                    |sg13g2_antennanp (2->1)                    
 sg13g2_IOPadVdd (1)                        |sg13g2_IOPadVdd (1)                        
 sg13g2_xor2_1 (3)                          |sg13g2_xor2_1 (3)                          
 RM_IHPSG13_1P_1024x32_c2_bm_bist (1)       |RM_IHPSG13_1P_1024x32_c2_bm_bist (1)       
@@ -1372,25 +1374,25 @@ sg13g2_LevelDown (4)                       |sg13g2_LevelDown (4)
 sg13g2_IOPadIn (3)                         |sg13g2_IOPadIn (3)                         
 sg13g2_tiehi (3)                           |sg13g2_tiehi (3)                           
 sg13g2_inv_1 (1)                           |sg13g2_inv_1 (1)                           
-Number of devices: 390                     |Number of devices: 390                     
-Number of nets: 342                        |Number of nets: 342                        
+Number of devices: 391                     |Number of devices: 391                     
+Number of nets: 344                        |Number of nets: 344                        
 ---------------------------------------------------------------------------------------
 Netlists match uniquely.
 
 Subcircuit pins:
 Circuit 1: chip_top                        |Circuit 2: chip_top                        
 -------------------------------------------|-------------------------------------------
+analog_PAD[0]                              |analog_PAD[0]                              
+analog_PAD[1]                              |analog_PAD[1]                              
+bidir_PAD[3]                               |bidir_PAD[3]                               
+bidir_PAD[2]                               |bidir_PAD[2]                               
+bidir_PAD[0]                               |bidir_PAD[0]                               
+bidir_PAD[1]                               |bidir_PAD[1]                               
 input_PAD                                  |input_PAD                                  
 clk_PAD                                    |clk_PAD                                    
 rst_n_PAD                                  |rst_n_PAD                                  
 analog_PAD[2]                              |analog_PAD[2]                              
 analog_PAD[3]                              |analog_PAD[3]                              
-analog_PAD[0]                              |analog_PAD[0]                              
-analog_PAD[1]                              |analog_PAD[1]                              
-bidir_PAD[3]                               |bidir_PAD[3]                               
-bidir_PAD[0]                               |bidir_PAD[0]                               
-bidir_PAD[1]                               |bidir_PAD[1]                               
-bidir_PAD[2]                               |bidir_PAD[2]                               
 IOVDD                                      |IOVDD                                      
 output_PAD[10]                             |output_PAD[10]                             
 output_PAD[11]                             |output_PAD[11]                             
@@ -1401,10 +1403,10 @@ output_PAD[15]                             |output_PAD[15]
 output_PAD[16]                             |output_PAD[16]                             
 output_PAD[4]                              |output_PAD[4]                              
 output_PAD[0]                              |output_PAD[0]                              
-output_PAD[5]                              |output_PAD[5]                              
 output_PAD[1]                              |output_PAD[1]                              
-output_PAD[2]                              |output_PAD[2]                              
+output_PAD[5]                              |output_PAD[5]                              
 output_PAD[6]                              |output_PAD[6]                              
+output_PAD[2]                              |output_PAD[2]                              
 output_PAD[7]                              |output_PAD[7]                              
 output_PAD[3]                              |output_PAD[3]                              
 output_PAD[8]                              |output_PAD[8]                              
