@@ -95,9 +95,10 @@ The new macro still implements the copied design under its new name. What follow
 #### From the Counter (Digital)
 
 1. Replace the RTL in `rtl/` and adjust `MODULES_SYNTH` and `MODULES_SIM` in the `Makefile` and the `read_slang` line of the EQY script `flow/eqy/<NAME>_top.eqy` when you add or drop files. `rtl/constants.sv` keeps its name, its macros were renamed with the rest.
-2. When the ports change, delete both symbols in `schematic/xschem/` instead of editing them. An edited copy of the counter symbol looks plausible, but `make symbol-check` rejects every pin that no longer matches a port. Harden once, scaffold the symbol from the ports of the hardened design, arrange it, and only then run the full flow:
+2. When the ports change, delete the three symbols in `schematic/xschem/` instead of editing them. An edited copy of a counter symbol looks plausible, but `make symbol-check-rtl` and `make symbol-check-gl` reject every pin that no longer matches a port. Scaffold the RTL symbol first, it needs no hardening. Then harden once, scaffold the gate-level symbol from the ports of the hardened design, arrange it, and only then run the full flow:
 
     ```sh
+    make symbol-rtl       # scaffold schematic/xschem/<TOP>_rtl.sym from the RTL, keep its pin names
     make librelane        # harden the new design
     make copy-netlist     # brings netlist/pnl/<TOP>.pnl.v into the tree
     make symbol-gl        # scaffold schematic/xschem/<TOP>.sym from its ports
@@ -105,7 +106,7 @@ The new macro still implements the copied design under its new name. What follow
     make all
     ```
 
-    The symbol has to exist before `generate-xspice` runs, so a `make all` on a macro that has none stops there and says so. Wire the Xschem testbench to the finished symbol afterwards, because its pins are what the testbench connects to by coordinate. See [Build the Xschem Symbol](counter/README.md#build-the-xschem-symbol).
+    The RTL symbol has to exist before `build-rtl-xschem` runs and the gate-level symbol before `generate-xspice`, so a `make all` on a macro that lacks one stops there and says so. Wire the Xschem testbenches to the finished symbols afterwards, because their pins are what the testbenches connect to by coordinate. See [Build the Xschem Symbol](counter/README.md#build-the-xschem-symbol).
 3. Update `CLOCK_PORT` and `DIE_AREA` in `flow/librelane/config.yaml`, the pin placement in `flow/librelane/pin_order.cfg`, and the constraints in `impl.sdc` and `signoff.sdc`.
 4. Rewrite the testbenches in `testbenches/verilog/`, `testbenches/cocotb/` (with the port list of the timed gate-level wrapper `<TOP>_sdf.sv`) and `testbenches/xschem/`, and the plot script in `testbenches/xschem/plot_simulations/`.
 5. Update `DUT_SRCS` in `fpga/dut.mk` and the pin constraint file in each `fpga/<board>/` you care about to the ports of the new design. Delete the board folders you do not need, the dispatcher derives its board list from the folders that are there. See [fpga/README.md](counter/fpga/README.md).
@@ -118,7 +119,7 @@ There is no central macro list. A new macro is added in these places, all relati
 
 1. `Makefile`: a `build-<NAME>` target, its line in `build-macros`, and a `clean` line in `clean-all`. For `sim-gl-power-cocotb`, a macro hardened as a netlist adds its final netlist to `POWER_NETLISTS` and its cell name with its nominal SPEF to `POWER_MACRO_SPEFS`, and a hard macro with power data adds its Liberty file of the default corner to `POWER_LIBS`. A macro left out counts as 0 W in the report, without an error.
 2. `rtl/chip_core.sv`: instantiate the macro.
-3. `flow/librelane/config.yaml`: a `MACROS` entry with the view paths (`dir::../../macros/<NAME>/final/...`) and the instance placement. The placement of an analog macro snaps to the Metal3 routing grid, see [doc/floorplan.md](../doc/floorplan.md).
+3. `flow/librelane/config.yaml`: a `MACROS` entry with the view paths (`dir::../../macros/<NAME>/final/...`) and the instance placement. The placement coordinates of an analog or a LibreLane macro must be multiples of the routing track pitches, see [doc/floorplan.md](../doc/floorplan.md).
 4. `flow/librelane/pdn_cfg.tcl`: a `define_pdn_grid -macro` block when the power pins of the macro are not on the layers of the default grid, see the `inverter_top` blocks at the end of the file.
 5. `schematic/xschem/xschemrc`: a `source` line for the `xschemrc` of the new macro, without it the symbols of the macro do not resolve at the chip top-level.
 6. `schematic/xschem/chip_top.sch`: place the symbol of the macro.

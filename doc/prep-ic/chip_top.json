@@ -40,7 +40,7 @@
         "macro": "counter_top",
         "path": "../../macros/counter",
         "x": 334.84,
-        "y": 138.0,
+        "y": 137.92,
         "rot": 0,
         "io": [
           "counter_value_o[0]",
@@ -161,7 +161,7 @@
         "macro": "counter_top",
         "path": "../../macros/counter",
         "x": 570.04,
-        "y": 637.0,
+        "y": 636.92,
         "rot": 0,
         "io": [],
         "class": "noisy",

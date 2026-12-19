@@ -196,7 +196,7 @@ The repository is organised into the following top-level folders. The full listi
 | ---------------------- | ------------------------------------------------------------------------------ |
 | [`doc/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/doc/) | Designer documentation, including [specifications](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/specifications.md), [pinout](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/pinout.md), [floorplan](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md), and the [PDK and tool cheatsheets](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/librelane/librelane_cheatsheet.md). |
 | [`flow/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/flow/) | LibreLane top-level configuration with [config.yaml](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml), [pdn_cfg.tcl](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/pdn_cfg.tcl), [chip_top.sdc](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/chip_top.sdc), plus the [ArtistIC](https://github.com/pulp-platform/artistic) logo flow. |
-| [`ip/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/) | External IP cells including bondpads, an RF pad, custom IO cells, and logos. |
+| [`ip/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/) | External IP cells including bondpads, an RF pad, and logos. |
 | [`layout/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/layout/) | Compressed GDS streams of the top-level chip, including chip_top.gds.gz and chip_top_logo_fill.gds.gz. |
 | [`LICENSES/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/LICENSES/) | License texts referenced by the SPDX headers and [REUSE.toml](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/REUSE.toml) annotations. |
 | [`macros/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/) | Recursive-style macros such as [counter/](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/), [inverter/](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/) and [vco/](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/vco/), each with its own Makefile and README. |
@@ -206,7 +206,7 @@ The repository is organised into the following top-level folders. The full listi
 | [`render/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/render/) | Chip and macro renders used in the documentation. |
 | [`rtl/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/rtl/) | Top-level RTL sources, including [chip_top.sv](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_top.sv) and [chip_core.sv](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_core.sv). |
 | [`schematic/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/schematic/) | Xschem schematics and symbols for the top-level chip. |
-| [`scripts/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/scripts/) | Helper Python and shell scripts for the logo and fill step, the PEX symbol, the port checks, and `make project` (see @sec-new-chip). |
+| [`scripts/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/scripts/) | Helper Python scripts for the PEX symbol, the port checks, and `make project` (see @sec-new-chip). |
 | [`testbenches/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/testbenches/) | Xschem and cocotb testbenches for the top-level chip. |
 | [`tutorial/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/tutorial/) | This Quarto tutorial and its supporting materials. |
 | [`verification/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/verification/) | DRC, LVS, and signoff reports. |
@@ -233,7 +233,7 @@ Each macro under [`macros/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-temp
 
 The colour scheme groups targets by the final deliverable they produce, so beginners can follow one colour from `make all` to the generated outputs:
 
-- **Orange (top chip / main)**: This branch includes `make all` and all targets that contribute to the top-level chip GDS. In the `build-top` chain of the [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/Makefile), these are `librelane-nodrc`, `copy-*`, `add-logo-fill`, and `render-gds`.
+- **Orange (top chip / main)**: This branch includes `make all` and all targets that contribute to the top-level chip GDS. In the `build-top` chain of the [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/Makefile), these are `librelane-nodrc` (with the logo and fill steps), `copy-*`, and `render-gds`.
 - **Yellow (bondpad IP)**: This branch includes `build-bondpad` and all targets inside [`ip/sg13g2_ip__bondpad_70x70/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__bondpad_70x70/).
 - **Teal (RF pad IP)**: This branch includes `build-rfpad` and all targets inside [`ip/sg13g2_ip__rfpad_70x70/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__rfpad_70x70/).
 - **Purple (logos IP)**: This branch includes `build-logos` and the three sub-Makefiles under [`ip/sg13g2_ip__jku/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__jku/), [`ip/sg13g2_ip__jku_names/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__jku_names/) and [`ip/sg13g2_ip__template_name/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__template_name/).
@@ -263,7 +263,7 @@ The [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template
 | `make copy-reports` / `copy-gds` / `copy-netlist` / `copy-render` | Copy the latest LibreLane artifacts back into the source tree. |
 | `make build-bondpad` / `build-rfpad` / `build-logos` | Build the bondpad, the RF pad and the logos under `ip/`.         |
 | `make build-counter` / `build-inverter` / `build-macros` | Build the digital and analog macros individually or together. |
-| `make build-top`    | Run LibreLane on the top-level, copy back all artifacts, add logos and fill structures, and render the final GDS. |
+| `make build-top`    | Run LibreLane on the top-level with logos and fill structures, copy back all artifacts, and render the final GDS. |
 | `make build-all`    | Init submodules, build bondpad, build RF pad, build logos, build macros, and build top-level.             |
 | `make klayout-verify` / `magic-verify` | Run DRC, LVS, and PEX with KLayout, or LVS and PEX with Magic, for a given cell.   |
 | `make gdscheck-drc` (`DRC_LEVEL=<precheck|macro|regular>`, `GDSCHECK_SUITE=<suite>` or `GDSCHECK_DECKS=<decks>`) | Run the standalone gdscheck DRC for a given cell. |
@@ -289,10 +289,12 @@ The [counter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/b
 | `make sim-rtl-cocotb` / `sim-gl-cocotb`           | Run the cocotb RTL / gate-level simulation.                                 |
 | `make sim-gl-sdf-cocotb`                          | Run the cocotb gate-level simulation with the SDF delays of the layout.     |
 | `make sim-gl-power-cocotb`                        | Estimate the power of the final netlist with OpenSTA from the switching activity of the gate-level simulation. |
+| `make build-rtl-xschem` / `sim-rtl-xschem`        | Compile the RTL with Icarus Verilog or Verilator (`SIM`), and run the Xschem testbench with the RTL inside ngspice (batch mode, no LibreLane run needed). `TB_RTL` defaults to `<CELL>_tb_tran_rtl`. |
 | `make sim-view-verilog` / `sim-view-cocotb`       | Open the latest waveform in GTKWave or Surfer.                              |
 | `make librelane` (and `-nodrc`, `-magicdrc`, …)   | Run the LibreLane flow for the counter macro.                               |
 | `make symbol-gl` (`FORCE=1`)                      | Scaffold the Xschem symbol `<CELL>.sym` from the ports of `netlist/pnl/<CELL>.pnl.v`. For a new macro, refuses to overwrite an existing symbol. |
-| `make symbol-check`                               | Check that `<CELL>.sym` still describes those ports. Runs automatically before every XSPICE conversion. |
+| `make symbol-check-gl`                            | Check that `<CELL>.sym` still describes those ports. Runs automatically before every XSPICE conversion. |
+| `make symbol-rtl` (`FORCE=1`) / `symbol-check-rtl` | The same for `<CELL>_rtl.sym`, from the ports of the RTL. The check runs automatically in `make build-rtl-xschem`. |
 | `make generate-xspice`                            | Convert the LibreLane-extracted SPICE netlist into an XSPICE model for Xschem. |
 | `make sim-gl-xschem` / `sim-view-xschem`          | Run the mixed-signal XSPICE simulation in Xschem (batch mode) and plot the results. `TB` defaults to `<CELL>_tb_tran` and `SCRIPT` to `plot_<CELL>`. |
 | `make build-fpga`                                 | Run the full FPGA flow: lint, synthesis, P&R, and bitstream generation. The board is selected with `BOARD=` and defaults to the pico-ice. |
@@ -515,9 +517,9 @@ The report [`verification/sim_gl_power_cocotb.rpt`](https://github.com/iic-jku/i
 | Group | LibreLane `power.rpt` | `sim_gl_power_cocotb.rpt` |
 | --- | ---: | ---: |
 | `Clock`, the clock tree | 48.0 µW | 48.0 µW |
-| `Sequential`, the flip-flops | 34.4 µW | 42.3 µW |
-| `Combinational`, the logic | 4.6 µW | 16.3 µW |
-| Total | 86.9 µW | 106.7 µW |
+| `Sequential`, the flip-flops | 34.4 µW | 42.4 µW |
+| `Combinational`, the logic | 4.6 µW | 16.4 µW |
+| Total | 86.9 µW | 106.8 µW |
 
 : Power of `counter_top` at `nom_typ_1p50V_25C` and 50 MHz, without and with the activity of the gate-level simulation. {#tbl-counter-power}
 
@@ -774,9 +776,112 @@ ke final/gds/counter_top.gds
 
 The LibreLane render is copied to [`render/img/counter_top_librelane.png`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/render/img/), and the high-resolution renders from `sak-render.py` are saved as `counter_top_white.png` and `counter_top_black.png` in the same folder. The verification reports are written to [`verification/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/verification/).
 
-## RTL Mixed-Signal Simulation with Xschem
+## RTL Mixed-Signal Simulation with Xschem {#sec-rtl-xschem}
 
-For an introduction to Ngspice and Verilog RTL co-simulation with Xschem, see Stefan Schippers' video: [Ngspice + Verilog Co-Simulation in Xschem](https://www.youtube.com/watch?v=PPd7jkcHOgA). This RTL mixed-signal simulation is currently not included in this repository, but it will be added in a future update.
+The gate-level simulation in the next section simulates the netlist of the hardened macro, so it needs a LibreLane run. The RTL can run in an Xschem testbench before that: Ngspice simulates the analog part of the circuit, and [Icarus Verilog](https://github.com/steveicarus/iverilog) or [Verilator](https://www.veripool.org/verilator/) runs the RTL as one element of it, the XSPICE code model `d_cosim`. A digital block can thus be checked against the analog circuit around it before it is hardened, for example the logic of a SAR ADC against its comparator and capacitor array. Stefan Schippers explains the method in his video [Ngspice + Verilog Co-Simulation in Xschem](https://www.youtube.com/watch?v=PPd7jkcHOgA) with the SAR ADC of the Xschem example library [`ngspice_verilog_cosim`](https://github.com/StefanSchippers/xschem/tree/master/xschem_library/ngspice_verilog_cosim). The counter applies it to the testbench of the gate-level simulation.
+
+```sh
+make sim-rtl-xschem                  # the RTL in Icarus Verilog
+make sim-rtl-xschem SIM=verilator    # the RTL in Verilator
+```
+
+The target first runs `make build-rtl-xschem`, which compiles the RTL with the simulator that `SIM` selects (default: `icarus`) into `testbenches/xschem/simulations/` and writes the matching `d_cosim` model next to it. Then it netlists the testbench [`counter_top_tb_tran_rtl.sch`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/xschem/) and runs it with `ngspice -b`, like `sim-gl-xschem` below. The testbench is selected with `TB_RTL=<testbench_name>` (default: `<CELL>_tb_tran_rtl`). It writes its results to `testbenches/xschem/plot_simulations/data/`, and `make sim-view-xschem` plots them next to those of the gate-level run.
+
+![Xschem RTL testbench `counter_top_tb_tran_rtl`, with the d_cosim instance `A1` of `counter_top_rtl.sym` in place of the XSPICE model.](fig/counter_top/counter_top_tb_tran_rtl_schematic.svg){#fig-counter-top-tb-tran-rtl-schematic}
+
+The testbench is a copy of the gate-level testbench `counter_top_tb_tran.sch`. It drops what only the gate-level and transistor-level models need (the supply, the model libraries, the netlist includes, the operating point), changes the DUT, the bus order and the bridges, and adds two launchers that build the RTL and a check of the result. With the compiled RTL, these are the parts the method needs.
+
+### The RTL symbol
+
+The DUT is [`schematic/xschem/counter_top_rtl.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/schematic/xschem/), a primitive whose instance Ngspice simulates as `d_cosim`. Its attributes carry the binding to the RTL:
+
+```text
+type=primitive
+format="@name [ @@clock_i @@reset_n_i @@enable_i ] [ @@counter_value_o[7..0] ] @symname"
+template="name=A1"
+device_model=".include counter_top_rtl.model"
+```
+
+Xschem emits the `device_model` once at the end of the netlist. Its `.include` reads the model that `make build-rtl-xschem` writes into `simulations/`, where Ngspice runs, so the symbol works with either simulator. For Icarus Verilog and for Verilator the model is
+
+```text
+.model counter_top_rtl d_cosim simulation="ivlng" sim_args=["counter_top.vvp"]
+.model counter_top_rtl d_cosim simulation="./counter_top.so"
+```
+
+`ivlng` is the library of Ngspice that runs a design compiled by Icarus Verilog, and `sim_args` names the compiled file. For Verilator, `simulation` loads the library that was built from the RTL. Stefan's example keeps both lines in the instance instead and comments one of them out. The `format` writes the netlist line of the instance:
+
+```text
+A1 [ clock reset_n enable ] [ b7 b6 b5 b4 b3 b2 b1 b0 ] counter_top_rtl
+```
+
+The first bracket lists the inputs and the second the outputs, in the order of the module header of `rtl/counter_top.sv`, and a vector goes in MSB first. That is why the pin is called `counter_value_o[7..0]` and the testbench names the bus `b[7..0]`: Xschem connects a bus to a pin bit by bit in the written order, so a bus named `b[0..7]` would put `b0` on bit 7. The gate-level symbol counts the other way round (`do_b[0..7]`), because the pins of the XSPICE model are matched by name. The symbol has no supply pins, since the RTL has none.
+
+Ngspice only warns about a pin count that does not match the RTL, and it cannot see swapped pins at all. `make build-rtl-xschem` therefore starts with `make symbol-check-rtl`, which compares the pins and the `format` with the ports of the RTL and stops on a mismatch. For a new macro, `make symbol-rtl` scaffolds the symbol from the same ports, before any LibreLane run.
+
+### Bridges between the analog and the digital nets
+
+The ports of `d_cosim` are digital, while the sources and loads of the testbench are analog. Ngspice inserts an `adc_bridge` wherever a digital input is driven by an analog net and a `dac_bridge` wherever a digital output drives one. Two `pre_set` lines at the top of the `.control` block set their models before the netlist is read:
+
+```text
+pre_set auto_bridge_d_in = ( ".model auto_adc adc_bridge(in_low=0.75 in_high=0.75
++ rise_delay=500p fall_delay=500p)" "auto_bridge%d [ %s ] [ %s ] auto_adc" )
+pre_set auto_bridge_d_out = ( ".model auto_dac dac_bridge(out_low=0 out_high=1.5)"
++ "auto_bridge%d [ %s ] [ %s ] auto_dac" )
+```
+
+A line that starts with `+` continues the line above it, also inside a quoted string.
+
+The outputs swing from 0 to 1.5 V, and the inputs see the same 500 ps delay as in the XSPICE model of the gate-level run. The input threshold, however, is a single one at half the supply, while the XSPICE model switches at 0.5 V and 1.0 V. Between `in_low` and `in_high` the bridge sends the unknown state `X`, and Verilog counts both 0 to `X` and `X` to 1 as a rising edge. With the levels of the XSPICE model, every clock edge reaches Icarus Verilog as 0 to `X` to 1 and the counter steps twice, so it reads 6 instead of 3 after the first ten clock cycles. The Verilator model ignores `X` on its inputs and counts right either way. The values of these models cannot refer to a `.param` (Ngspice stops with `Undefined parameter`), so they are numbers. A testbench for another supply needs other numbers.
+
+### Compiling the RTL
+
+The RTL has no `` `timescale `` directive, and without one Icarus Verilog counts the time in seconds. The counter then never sees a clock edge in a 10 µs run, its outputs stay at 0, and nothing reports an error. Adding the directive to the RTL would change the source files of every other flow, so for Icarus Verilog `make build-rtl-xschem` passes the timescale of the Verilog testbench in a command file instead:
+
+```sh
+echo '+timescale+1ns/1ps' > testbenches/xschem/simulations/timescale.f
+iverilog -g2012 -DSIM -s counter_top -c testbenches/xschem/simulations/timescale.f \
+  -o testbenches/xschem/simulations/counter_top.vvp \
+  rtl/constants.sv rtl/counter.sv rtl/counter_top.sv
+```
+
+`+timescale+` applies to every module that has no `` `timescale `` of its own. For Verilator the target runs the `vlnggen` script of Ngspice in `simulations/`, which translates the RTL to C++ and compiles it into a library:
+
+```sh
+cd testbenches/xschem/simulations
+ngspice -- vlnggen -sv -DSIM --top-module counter_top \
+  ../../../rtl/constants.sv ../../../rtl/counter.sv ../../../rtl/counter_top.sv
+mv .so counter_top.so
+```
+
+The `--` keeps Ngspice from reading the Verilator options as its own, and the library comes out as `.so` because `vlnggen` names it after the first source ending in `.v`, and the counter has none. Verilator needs no timescale here, since the RTL has no delays.
+
+### Input timing and the check
+
+Both testbenches switch `reset_n` and `enable` half a clock cycle after a rising edge, at a falling edge, as the cocotb testbench does (`1.5/fclk` and `4.5/fclk` in `vrst` and `ven`). An input that changed in the same instant as the clock would be a race, which the gate-level model resolves by its cell delays and the RTL model by the order of its events.
+
+The check reads the counter three quarters of a clock cycle after the rising edges of cycles 10, 50, 150 and 200, away from every input change and every falling edge. The counter must reach 3 before `enable` falls after cycle 4, hold it while `enable` is low, and count once per cycle after cycle 54, which gives 3, 3, 99 and 149. The gate-level run of @fig-counter-top-tb-tran-sim reads the same four values. Any other value, or a `meas` that finds none, prints `ERROR: counter_top_rtl does not count as expected`, and in a batch run the `.control` block then ends with `quit 1`, so `make` fails. A missing timescale, a missing `counter_top.vvp`, an input threshold band, swapped `reset_n` and `enable` pins, and an RTL that ignores `enable` or counts on the falling edge each make it fail. The check counts clock cycles, so it also holds for another `fclk` from 20.1 MHz, where the last read at cycle 200.75 still lies within the 10 µs of the run, up to 200 MHz. Above that, the delays of the bridges take too large a part of the clock period.
+
+::: {.callout-tip}
+## See it fail
+
+Set `in_low=0.5 in_high=1.0`, the levels of the XSPICE model, in the first `pre_set` line of `counter_top_tb_tran_rtl.sch` and run `make sim-rtl-xschem`. The counter reads 6 instead of 3 after cycle 10, and the target stops with `ERROR: counter_top_rtl does not count as expected`. Change the line back afterwards.
+:::
+
+![Plotted Xschem simulation results of `counter_top_tb_tran_rtl` from `testbenches/xschem/plot_simulations/plot_counter_top.py`. Icarus Verilog and Verilator write the same data.](fig/counter_top/counter_top_tb_tran_rtl_sim.svg){#fig-counter-top-tb-tran-rtl-sim}
+
+### Running the RTL testbench interactively
+
+```sh
+cd testbenches/xschem
+xschem counter_top_tb_tran_rtl.sch
+```
+
+In the Xschem GUI, hold **`Ctrl`** and click **Build Icarus Verilog object** or **Build Verilator object** first. The launchers run `make build-rtl-xschem` with `SIM=icarus` or `SIM=verilator`, and the last build decides which simulator runs. **Simulate** and **Load waves** then work as described in the next section. Build again after every change of the RTL, otherwise Ngspice simulates the last compiled object, and without any build it stops with `Could not find include file counter_top_rtl.model`. In the GUI a failed check only prints the error, since the `quit 1` runs in batch mode only.
+
+::: {.callout-note}
+Icarus Verilog is the default, because in a reduced test deck Ngspice 47 dropped one output change of a Verilator counter, the first carry into bit 4, while Icarus Verilog counted right. On this testbench both simulators give the same values, and `make regression` runs it with both.
+:::
 
 ## Gate-Level Mixed-Signal Simulation with Xschem
 
@@ -800,13 +905,13 @@ The macro is hardened, so it has no schematic, and Xschem's "make symbol from a 
 Two targets support that arrangement without taking ownership of the file away from you.
 
 ```sh
-make symbol-gl      # scaffold schematic/xschem/<CELL>.sym, for a new macro
-make symbol-check   # verify the committed symbol, runs inside generate-xspice
+make symbol-gl         # scaffold schematic/xschem/<CELL>.sym, for a new macro
+make symbol-check-gl   # verify the committed symbol, runs inside generate-xspice
 ```
 
 `symbol-gl` reads the ports of the powered netlist `netlist/pnl/<CELL>.pnl.v` and writes a first-cut symbol in which every port is a pin with its direction, its bus range and its `sim_pinname`. The geometry follows Xschem's own symbol generator, so loading the result and saving it again returns it unchanged. It is a scaffold: rename the pins to house style (`clock_i` becomes `di_clock`, `counter_value_o[0..7]` becomes `do_b[0..7]`), arrange them, draw the body, then commit it. Renaming is safe because `sim_pinname` holds the binding to the netlist. The target refuses to overwrite an existing symbol, because that is where the hand work lives.
 
-`symbol-check` is the half that runs in the build. It compares the committed symbol against the same netlist and fails if a port was added, removed, renamed, given a different width, or drawn with the wrong direction. Its most useful check is that **every pin declares `sim_pinname`**: a single pin missing the property drops `sak-pin-reorder.py` out of name matching and into matching by position, which is wrong for an alphabetically sorted netlist and can mis-wire the macro without any error at all.
+`symbol-check-gl` is the half that runs in the build. It compares the committed symbol against the same netlist and fails if a port was added, removed, renamed, given a different width, or drawn with the wrong direction. Its most useful check is that **every pin declares `sim_pinname`**: a single pin missing the property drops `sak-pin-reorder.py` out of name matching and into matching by position, which is wrong for an alphabetically sorted netlist and can mis-wire the macro without any error at all.
 
 ::: {.callout-tip}
 For a new digital macro the order is: harden it once, `make copy-netlist`, `make symbol-gl`, arrange the symbol in Xschem, and only then wire the testbench to it and run `make all`.
@@ -1596,7 +1701,7 @@ PEX writes a SPICE netlist into [`netlist/pex/`](https://github.com/iic-jku/ihp-
 
 That PEX symbol is generated, not maintained by hand. Both PEX targets start by running `make symbol-pex`, which copies `schematic/xschem/<CELL>.sym` to `schematic/xschem/<CELL>_pex.sym` and changes `type=subcircuit` into `type=primitive`. Everything else is inherited, above all the pin order that `sak-pin-reorder.py` sorts the extracted netlist to. The `primitive` type keeps Xschem from descending into a schematic of the same name, so the instance is netlisted as it stands and its subcircuit comes from the included PEX netlist instead. Because the symbol is rebuilt before every extraction, it cannot go stale when a pin is added, removed or renamed, and it can be built on its own with `make symbol-pex [CELL=<cellname>]`. Edit `<CELL>.sym`, never the generated `<CELL>_pex.sym`.
 
-After the reorder, both PEX targets run [`scripts/check_pex_ports.py`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/scripts/check_pex_ports.py) on the extracted netlist and fail if a port of the subcircuit is not connected to any element inside it. A floating port usually means a missing or misspelled pin label in the layout, and it is better caught here than as a silently open input in the post-layout simulation.
+After the reorder, both PEX targets run [`scripts/check_pex_ports.py`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/scripts/check_pex_ports.py) on the extracted netlist and fail if a port of the subcircuit is not connected to any element inside it, or if the extraction lost the connection between a port and its device. A floating port usually means a missing or misspelled pin label in the layout, and it is better caught here than as a silently open input in the post-layout simulation.
 
 ::: {.callout-note}
 Every symbol in this template carries `spectre_format="@name ( @pinlist ) @symname"` next to its `format` line. Xschem writes that line itself whenever a symbol is generated from a schematic's pin list (key `a`), and only the Spectre netlister reads it, which is also the one that drives VACASK. The SPICE netlister used for Ngspice ignores it. Do not delete it: without it, instances of that symbol are silently dropped from a Spectre/VACASK netlist and its `subckt` line comes out with an empty port list, with no warning at all.
@@ -2639,17 +2744,17 @@ The die size follows from two limits, and the larger one wins:
 - **The pads.** Each side offers the die width minus 2 × (140 µm + 180 µm) between its corner cells, 960 µm on this chip, and each IO cell is 80 µm wide. The eight pads of a side take 640 µm, and `OpenROAD.PadRing` spreads the remaining 320 µm as gaps. The comment above `PAD_SPACING_MULTIPLE` in `config.yaml` shows the arithmetic that keeps them on the IO site grid. Pads closer together give a smaller die, but the package and the bond wires limit the pitch: plan it with PREP-IC (@sec-prep-ic) and check the bond wires with `make bondplan` (@sec-packaging).
 - **The core.** The core is the die minus 2 × 365 µm, 870 µm × 870 µm here. It has to hold every macro with its 10 µm halo (`FP_MACRO_HORIZONTAL_HALO` and `FP_MACRO_VERTICAL_HALO`), the standard cells of `chip_core.sv` and the routing channels between the macros and towards the pads. `PL_TARGET_DENSITY_PCT` is only 10, because this core holds little logic outside the macros. Raise it for a core with more logic, with the same method as for a macro (@sec-hardening-sizing).
 
-A new `DIE_AREA` or `CORE_AREA` has to be carried into four more files: the `DIE_*` and `CORE_*` variables of [`scripts/add_logo_fill.sh`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/scripts/add_logo_fill.sh), which place the chip logo, [`doc/floorplan.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md), [`doc/specifications.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/specifications.md) and the PREP-IC project [`doc/prep-ic/chip_top.json`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/prep-ic/chip_top.json). The logo macros are placed with `expr::` relative to `DIE_AREA` and follow on their own. The other macros sit at absolute positions or relative to the core origin of 365 µm (`expr::365 + 70`), so move them by hand. The standard cell rows start at the lower core edge, so a new `CORE_AREA` also shifts the rows under the macros. Check every macro against the rule "Rows cut at `VSS` rails" of "Constraints when editing the floorplan" in `doc/floorplan.md`, which keeps the macro halos from cutting a row at a `VDD` rail.
+A new `DIE_AREA` or `CORE_AREA` has to be carried into three more files: [`doc/floorplan.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md), [`doc/specifications.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/specifications.md) and the PREP-IC project [`doc/prep-ic/chip_top.json`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/prep-ic/chip_top.json). The logo macros are placed with `expr::` relative to `DIE_AREA`, and the chip logo with `CHIP_FINISH_LOGO_POSITION` relative to `CORE_AREA`, so they follow on their own. The chip logo keeps its size of 800 µm × 540 µm, so a smaller core needs a smaller image or another `CHIP_FINISH_LOGO_POSITION`. The other macros sit at absolute positions or relative to the core origin of 365 µm (`expr::365 + 70`), so move them by hand. The standard cell rows start at the lower core edge, so a new `CORE_AREA` also shifts the rows under the macros. Check every macro against the rule "Rows cut at `VSS` rails" of "Constraints when editing the floorplan" in `doc/floorplan.md`, which keeps the macro halos from cutting a row at a `VDD` rail.
 
-A floorplan change can be checked within a minute, without the full flow. The following command stops LibreLane after the PDN, and `make librelane-openroad` shows that run in the OpenROAD GUI.
+A floorplan change can be checked within a minute, without the full flow. The following command stops LibreLane after the PDN, and `make librelane-openroad` shows that run in the OpenROAD GUI. `PYTHONPATH` lets LibreLane find the chip finishing steps of `flow/librelane/plugins/`, which `config.yaml` names, and LibreLane checks the ArtistIC path of the logo step when it loads the configuration, so run `make init-submodules` once after cloning.
 
 ```sh
-librelane flow/librelane/config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk \
+PYTHONPATH=flow/librelane/plugins librelane flow/librelane/config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk \
     --to OpenROAD.GeneratePDN
 make librelane-openroad
 ```
 
-The partial run is now the newest one in `flow/librelane/runs/`, which the copy targets read, so run a full `make build-top` before copying anything from it.
+The partial run is now the newest one in `flow/librelane/runs/`, which the copy targets and `make add-logo-fill` read, so run a full `make build-top` before copying anything from it.
 
 ### The `MACROS` Block {#sec-top-macros}
 
@@ -2679,13 +2784,15 @@ MACROS:
       nom_typ_1p20V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p20V_25C/counter_top__nom_typ_1p20V_25C.lib
       nom_typ_1p50V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p50V_25C/counter_top__nom_typ_1p50V_25C.lib
     instances:
-      # counter1: upper position, x-centered on the die within 0.16 um (drives output_PAD[3:0] / bidir_PAD[3:0])
+      # X a multiple of 0.48 um and Y of 0.42 um put the counter pins, which lie on the counter's own routing grid, on the chip's tracks.
+      # The counter LEF hides the counter's wiring next to a pin, so a wire landing off the pin center can form a Metal2 notch with it.
+      # counter1: upper position, about x-centered on the die (drives output_PAD[3:0] / bidir_PAD[3:0])
       i_chip_core.counter1:
-        location: [699.84, 997]
+        location: [expr::(0.48 * 1458), expr::(0.42 * 2374)]   # x = 699.84, y = 997.08
         orientation: N
-      # counter2: lower position in the mid-right core (drives output_PAD[11:4] = south pads)
+      # counter2: lower position in the mid-right core (drives output_PAD[11:4] = south pads). FS mirrors the pins, so the top edge Y + 100 is the multiple of 0.42 um.
       i_chip_core.counter2:
-        location: [935.04, 498]
+        location: [expr::(0.48 * 1948), expr::(0.42 * 1424) - 100]   # x = 935.04, y = 498.08
         orientation: FS
 ```
 
@@ -2710,7 +2817,7 @@ Synthesis needs only the ports of a macro and reads it as a black box from the f
 - The SRAM `RM_IHPSG13_1P_1024x32_c2_bm_bist` comes from the PDK (`pdk_dir::`) with `gds`, `lef`, `vh` and `lib`. IHP characterises it at fewer corners than the chip uses, so several corners share one Liberty file, as the comment in its entry explains. The logos carry the same views, with an empty cell in their Liberty files.
 - `inverter_top` is drawn by hand (@sec-analog) and has `gds`, `lef` and `vh`, with its `lib` lines commented out. STA sees a black box, so the paths through the digital inverter `inverter1` to `output_PAD[15:12]` are not timed.
 
-Each key under `instances` is an instance name in the synthesised netlist, with the hierarchy joined by dots: `i_chip_core.counter1` is `counter1` inside `i_chip_core`, the instance of `chip_core` in `chip_top`. A name that matches no instance stops the flow in `OpenROAD.CheckMacroInstances`. `location` is the lower-left corner of the placed macro in µm. It may be an `expr::` expression, which can read other configuration values, as `$DIE_AREA` does for the logo macros. `orientation` is one of the eight LEF/DEF orientations listed in the [LibreLane cheatsheet](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/librelane/librelane_cheatsheet.md#the-eight-lefdef-orientations). `counter2` uses `FS`, mirrored about the x-axis, which turns the output pins on the north edge of the counter (see its [`pin_order.cfg`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/flow/librelane/pin_order.cfg)) towards the south pads that it drives. "Constraints when editing the floorplan" in [`doc/floorplan.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md) collects the rules for a legal position: inside the core, no overlap, the routing grid of the inverter and the counters, and rows cut at `VSS` rails only.
+Each key under `instances` is an instance name in the synthesised netlist, with the hierarchy joined by dots: `i_chip_core.counter1` is `counter1` inside `i_chip_core`, the instance of `chip_core` in `chip_top`. A name that matches no instance stops the flow in `OpenROAD.CheckMacroInstances`. `location` is the lower-left corner of the placed macro in µm. It may be an `expr::` expression, which can compute it or read other configuration values. The counters sit on multiples of the track pitches (0.48 µm in X, 0.42 µm in Y), so that their pins, which lie on the counter's own routing grid, land on the chip's tracks. `orientation` is one of the eight LEF/DEF orientations listed in the [LibreLane cheatsheet](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/librelane/librelane_cheatsheet.md#the-eight-lefdef-orientations). `counter2` uses `FS`, mirrored about the x-axis, which turns the output pins on the north edge of the counter (see its [`pin_order.cfg`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/flow/librelane/pin_order.cfg)) towards the south pads that it drives. "Constraints when editing the floorplan" in [`doc/floorplan.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md) collects the rules for a legal position: inside the core, no overlap, the routing grid of the counters and the inverter, and rows cut at `VSS` rails only.
 
 A new macro needs an entry here, an instance in `chip_core.sv` and, unless the default macro grid fits it, a PDN grid in `pdn_cfg.tcl` (next section). The [macros README](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/README.md#register-the-macro-at-the-chip-top-level) lists every other place where it is registered.
 
@@ -2858,15 +2965,15 @@ The chip netlist, SPEF and SDC come from [`netlist/`](https://github.com/iic-jku
 
 | Part | Power | Share |
 | --- | ---: | ---: |
-| IO cells (`Pad`) | 6.15 mW | 63.6 % |
-| SRAM `sram_0` (`Macro`) | 3.10 mW | 32.0 % |
+| IO cells (`Pad`) | 6.23 mW | 63.9 % |
+| SRAM `sram_0` (`Macro`) | 3.10 mW | 31.8 % |
 | `counter1` and `counter2` | 112 and 113 µW | 2.3 % |
-| Rest of the core | 0.20 mW | 2.1 % |
-| Total | 9.67 mW | 100 % |
+| Rest of the core | 0.20 mW | 2.0 % |
+| Total | 9.76 mW | 100 % |
 
 : Power of `chip_top` at `nom_typ_1p50V_25C` and 50 MHz from the gate-level simulation. {#tbl-chip-power}
 
-Each counter takes close to the 107 µW of the macro alone under its own testbench. The rest of the core is mostly the leakage of the decap cells that fill the empty core, which the report counts under `Clock`. The IO cells take most of the power, above all the output pads of the counter bits. Each toggle of a pad costs far more energy than a toggle in the core, so the pads of bit 0 of the two counters take 1.45 mW each, since bit 0 toggles in almost every cycle, and each higher bit takes half as much as the bit below. The IO cells cost 27 times as much as the two counters.
+Each counter takes close to the 107 µW of the macro alone under its own testbench. The rest of the core is mostly the leakage of the decap cells that fill the empty core, which the report counts under `Clock`. The IO cells take most of the power, above all the output pads of the counter bits. Each toggle of a pad costs far more energy than a toggle in the core, so the pads of bit 0 of the two counters take 1.47 mW each, since bit 0 toggles in almost every cycle, and each higher bit takes half as much as the bit below. The IO cells cost 28 times as much as the two counters.
 
 The limits of @sec-gl-power hold here too. In addition, the inverters count with 0 W, each pad drives the 6 fF of `OUTPUT_CAP_LOAD` instead of a board, and the SRAM model belongs to another corner than the standard cells.
 
@@ -2886,19 +2993,18 @@ To re-run only the top-level flow (for example after a change in [`config.yaml`]
 make build-top
 ```
 
-Internally, `build-top` runs `librelane-nodrc`, `copy-reports`, `copy-gds`, `copy-netlist`, `copy-render`, `add-logo-fill`, and
+Internally, `build-top` runs `librelane-nodrc` (which also adds the chip logo and the fill structures), `copy-reports`, `copy-gds`, `copy-netlist`, `copy-render`, and
 `render-gds`. The final GDS is written to [`layout/chip_top_logo_fill.gds.gz`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/layout/chip_top_logo_fill.gds.gz).
 
 The renders generated by `sak-render.py`, which runs during the `render-gds` step, are located in [`render/img/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/render/img/). The verification reports (Yosys, antenna, STA, IR-drop, LVS, manufacturability) from the top-level LibreLane flow can be found in [`verification/reports/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/verification/reports/). The netlists are located in [`netlist/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/netlist/).
 
 ::: {.callout-note}
-Note that currently the LibreLane flow streams out the top-level GDS `layout/chip_top.gds.gz` without the logos and the fill structures. To add the chip logo (PNG → GDS) and the fill structures on top of the LibreLane output, run:
+The LibreLane flow adds the chip logo (PNG → GDS) and the fill structures with two steps of its own, `ChipFinish.Logo` and `ChipFinish.Fill` from the plugin [`librelane_plugin_chip_finish.py`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/plugins/librelane_plugin_chip_finish.py), which replace LibreLane's `KLayout.Filler` step. They write `chip_top_logo_fill.gds` next to the unfilled `chip_top.gds`, and `copy-gds` copies both into `layout/`. `FILLER` selects the fill tool: `klayout` (the default), `magic` or `gdsfill`. To redo only the logo and the fill on the last LibreLane run, for example with another fill tool, run:
 
 ```sh
 make add-logo-fill
+make add-logo-fill FILLER=gdsfill
 ```
-
-This calls `scripts/add_logo_fill.sh` with `TOP` and writes `layout/chip_top_logo_fill.gds.gz`. This step is already called by `make build-top`. In the future, it is planned to replace this script and Makefile target with a custom LibreLane step.
 :::
 
 ::: {.callout-tip}
@@ -2911,10 +3017,10 @@ A finished `make build-top` is not yet a correct chip. Go through the following 
 
 1. **The flow ran to the end.** A failed check, for example setup violations or routing DRC errors, makes LibreLane end with an error that names the check, and `build-top` stops there.
 2. **Warnings.** Read `warning.log` in the run folder and compare it with the one of the previous run. A warning that a change brings in is the one to understand. An `STA-0101` warning such as `object 'analog_PADBARE\[2]' not found` means that a name in `RSZ_DONT_TOUCH_LIST` matches no net, so the resizer is free to buffer that analog net.
-3. **Timing.** [`stapostpnr_summary.rpt`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/verification/reports/stapostpnr_summary.rpt) lists the worst setup and hold slack and the violation counts of all six corners, and both slacks have to be positive in every corner. The committed report of this chip has 2.32 ns of setup slack at `nom_slow_1p08V_125C` and 0.224 ns of hold slack at `nom_fast_1p65V_m40C`.
-4. **Slew and capacitance.** The last two columns of the same report count the `max cap` and `max slew` violations, and `checks.rpt` in each corner folder of `*-openroad-stapostpnr/` lists their pins. Neither check stops the flow, since `MAX_SLEW_VIOLATION_CORNERS` and `MAX_CAP_VIOLATION_CORNERS` name no corner. A violation on a net that a standard cell drives is what the repair steps of the flow are for, so look at each one. A violation at the `pad` pin of an IO cell is the output slew of the IO cell itself, from its Liberty file, which no repair step changes. All `max slew` violations of this chip are of this kind, on the 4 bidirectional pads and, in the two slow corners, also on the 17 output pads.
+3. **Timing.** [`stapostpnr_summary.rpt`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/verification/reports/stapostpnr_summary.rpt) lists the worst setup and hold slack and the violation counts of all six corners, and both slacks have to be positive in every corner. The committed report of this chip has 2.30 ns of setup slack at `nom_slow_1p08V_125C` and 0.144 ns of hold slack at `nom_fast_1p65V_m40C`.
+4. **Slew and capacitance.** The last two columns of the same report count the `max cap` and `max slew` violations, and `checks.rpt` in each corner folder of `*-openroad-stapostpnr/` lists their pins. Neither check stops the flow, since `MAX_SLEW_VIOLATION_CORNERS` and `MAX_CAP_VIOLATION_CORNERS` name no corner. A violation on a net that a standard cell drives is what the repair steps of the flow are for, so look at each one. A violation at the `pad` pin of an IO cell is the output slew of the IO cell itself, from its Liberty file, which no repair step changes. All `max slew` violations of this chip are of this kind: on the 4 analog pads in every corner, since `sg13g2_IOPadAnalog` has only a placeholder timing arc from `pad` to `pad` with a 200 ns transition, and in `nom_slow_1p08V_125C` also on the 4 bidirectional pads.
 5. **Untimed pads.** The `check_setup` section of the same `checks.rpt` lists the input ports without an input delay and the unconstrained endpoints. Every pad port of `chip_top` is an `inout`, so the output pads show up in the first list and the input pads in the second. A pad that shows up in both has no timing at all. Apart from `clk_PAD`, the analog pads and the pads driven only by an untimed macro, such as `output_PAD[15:12]` from `inverter1`, such a pad is not matched by `chip_top.sdc` (@sec-top-sdc).
-6. **Power grid.** [`irdrop.rpt`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/verification/reports/irdrop.rpt) has to say `All shapes on net VDD are connected` and the same for `VSS`. Its `Percentage drop` (0.05 % here) is not the IR drop of the chip: the power behind it is what STA computes, so a macro without a Liberty file, such as the inverters, draws nothing, and each IO cell, which OpenROAD reads as an abstract, counts as ideal together with its bond pad. The IR drop to judge is the one of the current density check, which holds it against the limit of the budget (@sec-top-reliability).
+6. **Power grid.** [`irdrop.rpt`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/verification/reports/irdrop.rpt) has to say `All shapes on net VDD are connected` and the same for `VSS`. Its `Percentage drop` (0.01 % here) is not the IR drop of the chip: the power behind it is what STA computes, so a macro without a Liberty file, such as the inverters, draws nothing, and each IO cell, which OpenROAD reads as an abstract, counts as ideal together with its bond pad. The IR drop to judge is the one of the current density check, which holds it against the limit of the budget (@sec-top-reliability).
 7. **Antenna and LVS.** [`antenna_summary.rpt`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/verification/reports/antenna_summary.rpt) has to be an empty table, and [`lvs.netgen.rpt`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/verification/reports/lvs.netgen.rpt) has to end with `Circuits match uniquely`. [`manufacturability.rpt`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/verification/reports/manufacturability.rpt) sums both up. Its DRC line reads `N/A`, because `librelane-nodrc` skips the DRC steps.
 8. **The layout.** Look at the renders in [`render/img/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/render/img/) or open the run with `make librelane-openroad`. Every macro and logo has to sit where [`doc/floorplan.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md) puts it.
 9. **DRC.** `build-top` leaves out the DRC, so run it on `layout/chip_top_logo_fill.gds.gz` with the targets of @sec-top-verification.
@@ -3147,7 +3253,7 @@ Review the result, commit it, and build the new chip:
 git status             # undo: git reset --hard && git clean -fd
 git add -A
 git commit -m "started <name> from ihp-sg13g2-ams-chip-template"
-make init-submodules   # the logo and fill step needs flow/artistic
+make init-submodules   # the logo step of the flow needs flow/artistic
 make build-top         # or make all, which also fetches it
 ```
 
@@ -3162,7 +3268,7 @@ The first build writes the layout, the netlists, the renders and the reports und
 
   The [macros README](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/README.md#register-the-macro-at-the-chip-top-level) lists every place where a new macro is registered at the chip top-level. Remove the example macros once your own ones replace them.
 - **Floorplan, pinout and package.** Adapt the die area, the pad ring and the macro placements in `flow/librelane/config.yaml` (see @sec-top), the `PINOUT` map in `packaging/config.yaml` (see @sec-packaging), and the chip documentation in `doc/`. @sec-exercise4 and @sec-exercise5 walk through exactly these changes.
-- **Regression.** The `regression` target, which CI runs on every push to `main`, tests the counter and inverter macros and runs the layout scripts of the vco. It also DRC-checks the committed chip GDS, which passes only once the layout of your first build is committed, since `make project` deletes the template's layout. Point it at your own macros once the examples are gone.
+- **Regression.** The `regression` target, which CI runs on every push to `main`, tests the counter and inverter macros and runs the layout scripts of the vco. It also DRC-checks the chip GDS it builds. Point it at your own macros once the examples are gone.
 
 ::: {.callout-important}
 The logos stay, and they put the template's identity on the die. Replace them before a tapeout, @sec-ip shows how the logo IPs are generated from PNG images:
@@ -3187,10 +3293,10 @@ The following exercises repeat the corresponding sections of this tutorial with 
 Repeat @sec-digital for a 16-bit synchronous down-counter that wraps from 0 back to $2^{16} - 1 = 65535$. The recommended steps are:
 
 1. Update the RTL ([`counter.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/counter.sv), [`counter_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/counter_top.sv), [`constants.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/constants.sv)). Change the bitwidth and turn the increment block into a decrement, with wrap-around from 0 to `CTR_MAX`.
-2. Update the testbenches in [`testbenches/verilog/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/verilog/), [`testbenches/cocotb/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/cocotb/), and [`testbenches/xschem/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/xschem/) to cover the new behaviour. Adjust the bus width in the waveform view files (`*.gtkw`, `*.surf.ron`) as well.
+2. Update the testbenches in [`testbenches/verilog/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/verilog/), [`testbenches/cocotb/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/cocotb/), and [`testbenches/xschem/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/testbenches/xschem/) to cover the new behaviour. Adjust the bus width in the waveform view files (`*.gtkw`, `*.surf.ron`) as well, and the bus range in the RTL symbol `counter_top_rtl.sym`, in the pin and in the `format` (`make symbol-check-rtl` prints the `format` it expects).
 3. Run `make sim-all` to validate the new RTL.
 4. Re-run the LibreLane flow with `make build-top`. Check the timing reports. A 16-bit counter at 50 MHz must still pass timing constraints. Then run `make lec`, which proves the new netlist equivalent to the new RTL, now in 16 partitions (see @sec-lec).
-5. Update the bus range of the output pin in the Xschem symbol ([`counter_top.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/schematic/xschem/)), and re-run the gate-level Xschem simulation. The XSPICE model itself is regenerated automatically by `make build-top` (or manually with `make generate-xspice`), and the PEX symbol `counter_top_pex.sym` together with the extracted netlist by `make magic-pex`. Forgetting this step no longer costs you a debugging session: `make symbol-check` runs inside `generate-xspice` and names the eight ports the symbol is now missing. Run `make symbol-gl FORCE=1` in a scratch copy of the macro if you would rather read the widened pin off a fresh scaffold than edit the range by hand.
+5. Update the bus range of the output pin in the Xschem symbol ([`counter_top.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/schematic/xschem/)), and re-run the gate-level Xschem simulation. The XSPICE model itself is regenerated automatically by `make build-top` (or manually with `make generate-xspice`), and the PEX symbol `counter_top_pex.sym` together with the extracted netlist by `make magic-pex`. Forgetting this step no longer costs you a debugging session: `make symbol-check-gl` runs inside `generate-xspice` and names the eight ports the symbol is now missing. Run `make symbol-gl FORCE=1` in a scratch copy of the macro if you would rather read the widened pin off a fresh scaffold than edit the range by hand.
 
 ::: {.callout-tip}
 ## Bonus for advanced designers

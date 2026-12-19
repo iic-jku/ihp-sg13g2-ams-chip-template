@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-# Description: Scaffold an Xschem symbol from the ports of a Verilog netlist,
-# or check an existing symbol against them.
+# Description: Scaffold an Xschem symbol from the ports of a Verilog netlist
+# or of the RTL, or check an existing symbol against them.
 
-"""Build or check the Xschem symbol of a hardened digital macro.
+"""Build or check the Xschem symbols of a digital macro.
 
 A digital macro has no schematic, so its symbol cannot be generated with
 Xschem's own "make symbol from schematic" (key `a`). It is written by hand
@@ -34,6 +34,14 @@ The reference netlist is the powered gate-level netlist
 are plain numbers) and it carries the supply ports, which the unpowered
 `netlist/nl/<top>.nl.v` does not.
 
+With --rtl, both modes work on the symbol `<cell>_rtl.sym` that runs the RTL
+in ngspice through `d_cosim`. Its reference is the `.vvp` file that Icarus
+Verilog compiles from the RTL: it lists the ports with their widths in the
+order of the module header, where Yosys moves ports of a typedef type.
+`d_cosim` knows no port names, it takes the inputs and then the outputs by
+position. The `format` of this symbol therefore has to list them in the same
+order, and its pins keep the port names.
+
 Geometry follows Xschem's own symbol generator (`make_sym.awk`): inputs on
 the left edge, outputs and remaining bidirectional ports on the right,
 5x5 pin boxes, 20-unit stubs, pin labels inside the body at text size 0.2.
@@ -45,6 +53,7 @@ a testbench wire has to end exactly on a pin, with no tolerance.
 Usage:
     verilog2sym.py <netlist.v> <symbol.sym> [--force]
     verilog2sym.py <netlist.v> <symbol.sym> --check
+    verilog2sym.py <rtl.vvp> <symbol.sym> --rtl [--force | --check]
 """
 
 import argparse
@@ -82,6 +91,10 @@ PIN_RE = re.compile(r"^B\s+5\s+.*\{name=(\S+)\s+dir=(\w+)([^}]*)\}")
 SIM_PINNAME_RE = re.compile(r"sim_pinname=([^\s}]+)")
 BUS_RANGE_RE = re.compile(r"^(.+)\[(\d+)\.\.(\d+)\]$")
 
+# Port of a module in a .vvp file. A range follows only if it is not [N:0].
+VVP_PORT_RE = re.compile(
+    r'\.port_info \d+ /(INPUT|OUTPUT|INOUT) (\d+) "([^"]+)"(, [-\d ]+)?;')
+
 
 class Port:
     """One port of the Verilog module."""
@@ -111,6 +124,13 @@ class Port:
             return self.name
         idx = self.indices
         return f"{self.name}[{idx[0]}..{idx[-1]}]"
+
+    @property
+    def rtl_display(self):
+        """The same for a d_cosim symbol, which takes a bus MSB first."""
+        if not self.is_bus:
+            return self.name
+        return f"{self.name}[{self.msb}..{self.lsb}]"
 
     @property
     def nets(self):
@@ -241,6 +261,33 @@ def parse_verilog_ports(path):
     return name, ports
 
 
+def parse_vvp_ports(path):
+    """Return (module_name, [Port, ...]) of the top module of a .vvp file."""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        scopes = f.read().split(".scope ")
+    top = next((s for s in scopes if s.startswith("module,")), None)
+    if top is None:
+        raise ValueError(f"{path} has no module")
+    name = top.split('"')[3]    # .scope module, "<instance>" "<module>" ...
+
+    ports = []
+    for line in top.split("\n"):
+        if ".port_info" not in line:
+            continue
+        m = VVP_PORT_RE.search(line)
+        if not m:
+            raise ValueError(f"cannot read the port line '{line.strip()}'")
+        keyword, width, port, span = m.groups()
+        if span:
+            raise ValueError(
+                f"port '{port}' has the range [{':'.join(span[2:].split())}]. "
+                f"The RTL symbol needs [N:0], because the Verilator model of "
+                f"ngspice wires another range to the wrong bits.")
+        msb, lsb = (int(width) - 1, 0) if int(width) > 1 else (None, None)
+        ports.append(Port(port, DIR_OF_KEYWORD[keyword.lower()], msb, lsb))
+    return name, ports
+
+
 # --------------------------------------------------------------------------
 # Symbol side
 # --------------------------------------------------------------------------
@@ -325,9 +372,30 @@ def body_width(left, right, top, bottom):
     return int(-(-width // 20) * 20)
 
 
-def emit_symbol(cell, ports, power, ground, sym_type):
+def rtl_properties(cell, ports):
+    """Return the symbol properties that bind a d_cosim symbol to the RTL."""
+    inputs = [p for p in ports if p.direction == "in"]
+    outputs = [p for p in ports if p.direction == "out"]
+    if len(inputs) + len(outputs) < len(ports):
+        raise ValueError(f"module '{cell}' has inout ports, which the RTL "
+                         f"symbol does not support")
+    if not inputs or not outputs:
+        raise ValueError(f"module '{cell}' needs an input and an output for "
+                         f"the RTL symbol")
+    nodes = [" ".join(f"@@{p.rtl_display}" for p in side)
+             for side in (inputs, outputs)]
+    return {
+        "format": f"@name [ {nodes[0]} ] [ {nodes[1]} ] @symname",
+        "device_model": f".include {cell}_rtl.model",
+    }
+
+
+def emit_symbol(cell, ports, power, ground, sym_type, rtl=False):
     """Return the .sym file content for one module as a list of lines."""
     top, bottom, left, right = place(ports, power, ground)
+
+    def label(p):
+        return p.rtl_display if rtl else p.display
 
     rows = max(len(left), len(right), 1)
     y0 = -(rows - 1) / 2 * PITCH
@@ -364,10 +432,17 @@ def emit_symbol(cell, ports, power, ground, sym_type):
                        box_right - TEXTDIST, 1))
 
     out = [SYM_HEADER, "G {}"]
-    out.append(f"K {{type={sym_type}")
-    out.append('format="@name @pinlist @symname"')
-    out.append('spectre_format="@name ( @pinlist ) @symname"')
-    out.append('template="name=x1"}')
+    if rtl:
+        props = rtl_properties(cell, ports)
+        out.append("K {type=primitive")
+        out.append(f'format="{props["format"]}"')
+        out.append('template="name=A1"')
+        out.append(f'device_model="{props["device_model"]}"}}')
+    else:
+        out.append(f"K {{type={sym_type}")
+        out.append('format="@name @pinlist @symname"')
+        out.append('spectre_format="@name ( @pinlist ) @symname"')
+        out.append('template="name=x1"}')
     out += ["V {}", "S {}", "F {}", "E {}"]
 
     # L: the pin stubs. Xschem draws bidirectional stubs on layer 7.
@@ -377,10 +452,11 @@ def emit_symbol(cell, ports, power, ground, sym_type):
 
     # B 5: the pins. This order is the @pinlist order.
     for p, px, py, _, _, _ in placed:
+        binding = "" if rtl else f" sim_pinname={p.name}"
         out.append(
             f"B {LAYER_PIN} {num(px - PIN_HALF)} {num(py - PIN_HALF)} "
             f"{num(px + PIN_HALF)} {num(py + PIN_HALF)} "
-            f"{{name={p.display} dir={p.direction} sim_pinname={p.name}}}"
+            f"{{name={label(p)} dir={p.direction}{binding}}}"
         )
 
     # P: the body outline.
@@ -395,8 +471,11 @@ def emit_symbol(cell, ports, power, ground, sym_type):
                f"{LABSIZE} {LABSIZE} {{}}")
     out.append(f"T {{@name}} 20 {num(box_top - 37)} 0 0 "
                f"{LABSIZE} {LABSIZE} {{}}")
+    if rtl:
+        out.append(f"T {{RTL (d_cosim)}} {num(box_left)} {num(box_top - 21)} "
+                   f"0 0 {LABSIZE} {LABSIZE} {{}}")
     for p, _, py, _, lx, flip in placed:
-        out.append(f"T {{{p.display}}} {num(lx)} {num(py - LAB_VOFFSET)} "
+        out.append(f"T {{{label(p)}}} {num(lx)} {num(py - LAB_VOFFSET)} "
                    f"0 {flip} {LABSIZE} {LABSIZE} {{}}")
 
     return out
@@ -472,18 +551,57 @@ def check_symbol(sym_path, module, ports, pins):
     return problems
 
 
+def check_rtl_symbol(sym_path, module, ports, pins):
+    """Return the list of problems found in one d_cosim symbol."""
+    problems = []
+    with open(sym_path, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+
+    # 1. The properties decide which node reaches which port of the RTL.
+    for key, expected in rtl_properties(module, ports).items():
+        m = re.search(rf'(?<!\w){key}="([^"]*)"', text)
+        found = " ".join(m.group(1).split()) if m else "nothing"
+        if found != expected:
+            problems.append(f"{sym_path}: {key} does not match the RTL.\n"
+                            f"        found:    {found}\n"
+                            f"        expected: {expected}")
+
+    # 2. Every name in the format needs its pin, and no other pin reaches
+    #    the RTL.
+    expected = {p.rtl_display: p.direction for p in ports}
+    drawn = [p.display for p in pins]
+    for name in expected:
+        if drawn.count(name) != 1:
+            problems.append(f"{sym_path}: the port '{name}' of module "
+                            f"'{module}' has {drawn.count(name)} pins "
+                            f"instead of one.")
+    for pin in pins:
+        if pin.display not in expected:
+            problems.append(f"{sym_path}:{pin.lineno}: pin '{pin.display}' is "
+                            f"not a port of module '{module}'.")
+        elif pin.direction != expected[pin.display]:
+            problems.append(f"{sym_path}:{pin.lineno}: pin '{pin.display}' is "
+                            f"dir={pin.direction}, but the port is an "
+                            f"{KEYWORD_OF_DIR[expected[pin.display]]}.")
+
+    return problems
+
+
 # --------------------------------------------------------------------------
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Build or check an Xschem symbol from Verilog netlist ports."
+        description="Build or check an Xschem symbol from Verilog ports."
     )
-    parser.add_argument("netlist", help="Verilog netlist, e.g. netlist/pnl/<top>.pnl.v")
+    parser.add_argument("netlist", help="Verilog netlist, e.g. netlist/pnl/<top>.pnl.v, "
+                                        "with --rtl the .vvp file of the RTL")
     parser.add_argument("symbol", help="Xschem symbol to write or to check")
     parser.add_argument("--check", action="store_true",
                         help="check the existing symbol instead of writing one")
     parser.add_argument("--force", action="store_true",
                         help="overwrite an existing symbol (discards hand edits)")
+    parser.add_argument("--rtl", action="store_true",
+                        help="work on the d_cosim symbol that runs the RTL")
     parser.add_argument("--power", default="VDD",
                         help="comma-separated supply ports, drawn on top "
                              "(default: VDD)")
@@ -495,25 +613,31 @@ def main():
                         help="symbol type (default: primitive, because the "
                              "subcircuit comes from an included netlist)")
     args = parser.parse_args()
+    target = "symbol-rtl" if args.rtl else "symbol-gl"
 
     if not os.path.isfile(args.netlist):
-        print(f"[ERROR] {args.netlist} not found. Harden the macro and run "
-              f"'make copy-netlist' to bring its netlists into the tree.",
-              file=sys.stderr)
+        hint = ("Run 'make symbol-rtl', which compiles it." if args.rtl else
+                "Harden the macro and run 'make copy-netlist' to bring its "
+                "netlists into the tree.")
+        print(f"[ERROR] {args.netlist} not found. {hint}", file=sys.stderr)
         return 1
     if args.check and not os.path.isfile(args.symbol):
-        print(f"[ERROR] {args.symbol} not found. Run 'make symbol-gl' to "
+        cell = os.path.basename(args.symbol).removesuffix(".sym")
+        cell = cell.removesuffix("_rtl") if args.rtl else cell
+        print(f"[ERROR] {args.symbol} not found. Run 'make {target} CELL={cell}' to "
               f"scaffold it from the ports of {args.netlist}, then arrange "
               f"it in Xschem and commit it.", file=sys.stderr)
         return 1
 
-    module, ports = parse_verilog_ports(args.netlist)
+    parse = parse_vvp_ports if args.rtl else parse_verilog_ports
+    module, ports = parse(args.netlist)
 
     if args.check:
         print(f"[INFO] Checking {args.symbol} against the ports of "
               f"'{module}' in {args.netlist} ...")
         pins = parse_sym_pins(args.symbol)
-        problems = check_symbol(args.symbol, module, ports, pins)
+        check = check_rtl_symbol if args.rtl else check_symbol
+        problems = check(args.symbol, module, ports, pins)
         for problem in problems:
             print(f"[ERROR] {problem}", file=sys.stderr)
         if problems:
@@ -526,14 +650,14 @@ def main():
 
     if os.path.exists(args.symbol) and not args.force:
         print(f"[ERROR] {args.symbol} already exists. The symbol is a source "
-              f"file: beautified pin positions, house pin names and the body "
-              f"drawing live in it and would be lost. Use --check to verify "
+              f"file: beautified pin positions and the body drawing live in "
+              f"it and would be lost. Use --check to verify "
               f"it, or --force to overwrite it anyway.", file=sys.stderr)
         return 1
 
     power = {s for s in args.power.split(",") if s}
     ground = {s for s in args.ground.split(",") if s}
-    lines = emit_symbol(module, ports, power, ground, args.type)
+    lines = emit_symbol(module, ports, power, ground, args.type, args.rtl)
 
     directory = os.path.dirname(args.symbol)
     if directory:
@@ -543,8 +667,9 @@ def main():
 
     print(f"[INFO] Wrote {args.symbol}: {len(ports)} ports of '{module}' as "
           f"{sum(1 for line in lines if line.startswith('B 5'))} pins.")
-    print("[INFO] It is a scaffold. Open it in Xschem, rename the pins to "
-          "house style, arrange them and draw the body, then commit it.")
+    names = "keep the pin names" if args.rtl else "rename the pins to house style"
+    print(f"[INFO] It is a scaffold. Open it in Xschem, {names}, arrange them "
+          f"and draw the body, then commit it.")
     return 0
 
 
