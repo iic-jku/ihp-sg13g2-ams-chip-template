@@ -619,9 +619,6 @@ release: ## Copy the gds, netlist files and chip renders to the release folder (
 
 # Regression Target
 regression: ## Regression test target for IIC-OSIC-TOOLS
-# 	Top-level KLayout LVS of the committed chip, before the macros below rebuild their views.
-	$(MAKE) klayout-lvs
-
 # 	Analog macro: inverter (Xschem + CACE + layout scripts + DRC/LVS/PEX + build-top)
 	$(MAKE) -C $(MACROS_DIR)/inverter sim-xschem TB=inverter_tb_dc_vout
 # 	ONE CACE run: the lightweight AC VDD sweep (no Monte-Carlo) to keep runtime short.
@@ -668,6 +665,11 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) copy-gds
 	$(MAKE) gdscheck-drc-regular
 	$(MAKE) klayout-drc-minimum
+# 	Top-level LVS of the chip this run built, against the netlists of the same run, as in make all.
+	$(MAKE) copy-netlist
+	$(MAKE) klayout-lvs
+	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
+	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
 .PHONY: regression
 # ================================================================================================
 
