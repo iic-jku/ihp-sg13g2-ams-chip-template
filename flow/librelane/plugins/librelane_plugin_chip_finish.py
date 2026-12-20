@@ -3,7 +3,7 @@
 
 """Chip finishing steps of the LibreLane chip flow: logo and fill.
 
-ChipFinish.Logo and ChipFinish.Fill write the view logo_fill_gds, the file <DESIGN_NAME>_logo_fill.gds with the top cell <DESIGN_NAME>_logo_fill around the chip, the logo and the fill. The GDS view keeps the unfilled chip, so --save-views-to writes both files into its gds/ folder.
+ChipFinish.Logo and ChipFinish.Fill write the view logo_fill_gds, the file <DESIGN_NAME>_logo_fill.gds with the top cell <DESIGN_NAME>_logo_fill, which holds the contents of the chip's top cell, the logo and the fill. The GDS view keeps the unfilled chip, so --save-views-to writes both files into its gds/ folder.
 ChipFinish.FillInPlace fills the GDS view itself instead, for a chip whose flow GDS is the tapeout GDS.
 LibreLane loads this module because its folder is on PYTHONPATH, see LIBRELANE in the Makefile.
 """
@@ -44,7 +44,7 @@ def _pdk_variable(step: type, name: str) -> Variable:
 @Step.factory.register()
 class Logo(Step):
     """
-    Places a logo image on the chip with the ArtistIC scripts and puts the chip and the logo into the new top cell <DESIGN_NAME>_logo_fill.
+    Places a logo image on the chip with the ArtistIC scripts and puts the logo and the contents of the chip's top cell into the new top cell <DESIGN_NAME>_logo_fill.
     """
 
     id = "ChipFinish.Logo"
@@ -155,8 +155,25 @@ class Logo(Step):
             env=env,
             cwd=self.step_dir,
         )
+        self.merge_chip(out_gds, design)
 
         return {LOGO_FILL_GDS: Path(out_gds)}, {}
+
+    def merge_chip(self, gds: str, chip: str):
+        # LVS compares pin names only on the top cell, so the chip's top cell, its pins and labels with it, becomes part of the new top cell
+        import klayout.db as kdb
+
+        layout = kdb.Layout()
+        layout.read(gds)
+        top = layout.top_cell()
+        insts = [inst for inst in top.each_inst() if inst.cell.name == chip]
+        if len(insts) != 1:
+            raise StepError(f"{top.name} holds {len(insts)} instances of {chip}, expected one.")
+        index = insts[0].cell_index
+        insts[0].flatten(1)
+        layout.delete_cell(index)
+        info(f"Merged the top cell {chip} into {top.name}.")
+        layout.write(gds)
 
 
 @Step.factory.register()
