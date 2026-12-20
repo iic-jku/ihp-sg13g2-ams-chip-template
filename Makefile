@@ -96,10 +96,6 @@ KPEX_REDUCE ?= ticer
 # Override with: make <target> FILLER=<klayout|magic|gdsfill>
 FILLER ?= klayout
 
-# Floating-point precision (significant digits) for Xschem's ev function
-# Override with: make <target> EV_PRECISION=<digits>
-EV_PRECISION ?= 5
-
 # Set the waveform viewer GTKWave or Surfer (default: gtkwave)
 # Override with: make <target> WAVEFORM_VIEWER=<gtkwave|surfer>
 WAVEFORM_VIEWER ?= gtkwave
@@ -159,12 +155,12 @@ LIBRELANE = PYTHONPATH="$(MAKEFILE_DIR)/$(LIBRELANE_DIR)/plugins$${PYTHONPATH:+:
 
 # Help Target
 help: ## Show this help message
-	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [PEX_MERGED_PINS="<pin> ..."] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [EV_PRECISION=<digits>] [WAVEFORM_VIEWER=<gtkwave|surfer>] [FILLER=<klayout|magic|gdsfill>] [TB=<testbenchname>] [SCRIPT=<scriptname>] [VERSION=<version>] [OPEN_ARGS=<options>]'
+	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [PEX_MERGED_PINS="<pin> ..."] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [WAVEFORM_VIEWER=<gtkwave|surfer>] [FILLER=<klayout|magic|gdsfill>] [TB=<testbenchname>] [SCRIPT=<scriptname>] [VERSION=<version>] [OPEN_ARGS=<options>]'
 	@echo ''
 	@echo 'Available targets:'
 	@grep -E '^[a-zA-Z0-9_.-]+:.*## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-20s %s\n", $$1, $$2}'
 	@echo ''
-	@echo 'CELL defaults to $(TOP). Override to verify subcells.'
+	@echo 'CELL defaults to $(TOP). The LVS targets, and with them klayout-verify and magic-verify, take $(TOP) or $(TOP)_logo_fill.'
 	@echo 'EXT_MODE defaults to 1 (C-decoupled). 2=C-coupled, 3=full-RC.'
 	@echo 'CTHRESH is the capacitance threshold of magic-pex in fF in every EXT_MODE, smaller capacitors are left out of the netlist (default 0.01 = 10 aF).'
 	@echo 'THRESHOLD/MINRES/MINDELAY are full-RC (EXT_MODE=3) extresist settings for magic-pex (defaults 10000 mOhm / 1000 mOhm / 1 ps).'
@@ -175,7 +171,6 @@ help: ## Show this help message
 	@echo 'PEX_MERGED_PINS defaults to IOVSS. Lists the supply pins that the flat extraction merges, they are dropped from the generated PEX symbol.'
 	@echo 'PEX_SUB_NET defaults to VSS. The port net that klayout-pex ties the substrate port sub! of the kpex 2.5D netlist to (empty keeps sub! as a port).'
 	@echo 'KPEX_REDUCE defaults to ticer. Sets the RC network reduction of klayout-pex in EXT_MODE=3 (none|floating|ticer).'
-	@echo 'EV_PRECISION defaults to 5 significant digits for Xschem ev function.'
 	@echo 'WAVEFORM_VIEWER defaults to gtkwave. Use surfer to launch Surfer instead.'
 	@echo 'FILLER defaults to klayout. Sets the fill tool of the LibreLane flow and add-logo-fill (klayout|magic|gdsfill).'
 	@echo 'TB selects the Xschem testbench for sim-gl-xschem (default: <CELL>_tb_tran).'
@@ -479,48 +474,32 @@ gdscheck-drc: ## Run gdscheck DRC of the CELL cell (usage: make gdscheck-drc [CE
 
 
 # LVS Targets
-klayout-lvs-netlist: ## Export CDL schematic netlist from Xschem for KLayout LVS (usage: make klayout-lvs-netlist [CELL=<cellname>] [EV_PRECISION=<digits>])
+# The top-level LVS compares layout/<CELL>.gds.gz, $(TOP) or $(TOP)_logo_fill, with a reference netlist that scripts/lvs_top.py builds from the netlists listed in flow/lvs/config.yaml.
+klayout-lvs-netlist: ## Build the CDL reference netlist of the top-level KLayout LVS (usage: make klayout-lvs-netlist [CELL=<cellname>])
 	mkdir -p $(NET_SCH_DIR)
-	xschem -s -r -x -q --rcfile $(XSCHEM_SCH_DIR)/xschemrc --command ' \
-		set spiceprefix 1; \
-		set lvs_netlist 1; \
-		set top_is_subckt 1; \
-		set lvs_ignore 1; \
-		set ev_precision $(EV_PRECISION); \
-		set netlist_dir $(NET_SCH_DIR); \
-		xschem set netlist_name [file tail [file rootname [xschem get current_name]]]_klayout.cdl; \
-		xschem netlist \
-	' $(XSCHEM_SCH_DIR)/$(CELL).sch
+	python3 $(SCRIPTS_DIR)/lvs_top.py netlist --engine klayout --top $(TOP) --cell $(CELL)
 .PHONY: klayout-lvs-netlist
 
-klayout-lvs: ## Run KLayout LVS of the CELL cell (usage: make klayout-lvs [CELL=<cellname>])
+klayout-lvs: ## Run the top-level KLayout LVS of the CELL cell (usage: make klayout-lvs [CELL=<cellname>])
 	$(MAKE) klayout-lvs-netlist CELL=$(CELL)
+	rm -rf $(LVS_RPT_DIR)/$(CELL).klayout.lvs
 	mkdir -p $(LVS_RPT_DIR)
-	mkdir -p $(NET_LAY_DIR)
-	sak-lvs.sh -d -k -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL)
-	mv $(LVS_RPT_DIR)/$(CELL).klayout.lvs/$(CELL)_extracted.cir $(NET_LAY_DIR)/$(CELL)_klayout.cir
+#	sak-lvs.sh judges the .lvsdb, with -J for the nets config.yaml joins (lvs_top.py sak-args), and lvs_top.py check records its exit code.
+	sak-lvs.sh -d -k $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --engine klayout) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
+	python3 $(SCRIPTS_DIR)/lvs_top.py check --engine klayout --cell $(CELL) --rc $$?
 .PHONY: klayout-lvs
 
-magic-lvs-netlist: ## Export SPICE schematic netlist from Xschem for Magic + Netgen LVS (usage: make magic-lvs-netlist [CELL=<cellname>] [EV_PRECISION=<digits>])
+magic-lvs-netlist: ## Build the SPICE reference netlist of the top-level Magic + Netgen LVS (usage: make magic-lvs-netlist [CELL=<cellname>])
 	mkdir -p $(NET_SCH_DIR)
-	xschem -s -r -x -q --rcfile $(XSCHEM_SCH_DIR)/xschemrc --command ' \
-		set spiceprefix 1; \
-		set lvs_netlist 0; \
-		set top_is_subckt 1; \
-		set lvs_ignore 1; \
-		set ev_precision $(EV_PRECISION); \
-		set netlist_dir $(NET_SCH_DIR); \
-		xschem set netlist_name [file tail [file rootname [xschem get current_name]]]_magic.spice; \
-		xschem netlist \
-	' $(XSCHEM_SCH_DIR)/$(CELL).sch
+	python3 $(SCRIPTS_DIR)/lvs_top.py netlist --engine magic --top $(TOP) --cell $(CELL)
 .PHONY: magic-lvs-netlist
 
-magic-lvs: ## Run Magic + Netgen LVS of the CELL cell (usage: make magic-lvs [CELL=<cellname>])
-	mkdir -p $(LVS_RPT_DIR)
-	mkdir -p $(NET_LAY_DIR)
+magic-lvs: ## Run the top-level Magic + Netgen LVS of the CELL cell (usage: make magic-lvs [CELL=<cellname>])
 	$(MAKE) magic-lvs-netlist CELL=$(CELL)
-	sak-lvs.sh -d -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_magic.spice -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL)
-	mv $(LVS_RPT_DIR)/$(CELL).magic.lvs/$(CELL).ext.spc $(NET_LAY_DIR)/$(CELL)_magic.ext.spc
+	mkdir -p $(LVS_RPT_DIR)
+#	sak-lvs.sh -H compares cell by cell, with the flattened cells, black boxes, diode models and Netgen setup of flow/lvs/ (lvs_top.py sak-args), and lvs_top.py check records its exit code.
+	sak-lvs.sh -d -m $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --engine magic) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_magic.spice -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
+	python3 $(SCRIPTS_DIR)/lvs_top.py check --engine magic --cell $(CELL) --rc $$?
 .PHONY: magic-lvs
 # ================================================================================================
 
@@ -627,8 +606,8 @@ all: ## Build, verify, simulate and package the whole chip
 	$(MAKE) gdscheck-drc-regular
 	$(MAKE) check-via-redundancy
 	$(MAKE) check-current-density
-#	$(MAKE) klayout-verify
-#	$(MAKE) magic-verify
+	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
+	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) sim-all
 	$(MAKE) bondplan
 .PHONY: all
@@ -715,6 +694,10 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 # 	The current density check refuses the chip when its copy of the counter or the inverter differs from the macro built above.
 	$(MAKE) check-via-redundancy
 	$(MAKE) check-current-density
+# 	Top-level LVS of the chip this run built, against the netlists of the same run, as in make all.
+	$(MAKE) copy-netlist
+	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
+	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
 .PHONY: regression
 # ================================================================================================
 

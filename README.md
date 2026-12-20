@@ -124,8 +124,10 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │  │  ├─ chip_top.sdc
 │  │  ├─ config.yaml
 │  │  └─ pdn_cfg.tcl
-│  └─ 📁 logo/
-│     └─ chip_logo_mono.png
+│  ├─ 📁 logo/
+│  │  └─ chip_logo_mono.png
+│  └─ 📁 lvs/
+│     └─ config.yaml
 ├─ 📁 ip/
 │  ├─ 📁 sg13g2_ip__bondpad_70x70/
 │  │  ├─ 📁 final/
@@ -245,6 +247,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     └─ xschemrc
 ├─ 📁 scripts/
 │  ├─ check_pex_ports.py
+│  ├─ lvs_top.py
 │  └─ sim_gl_power.tcl
 ├─ 📁 testbenches/
 │  ├─ 📁 cocotb/
@@ -382,13 +385,14 @@ Every coloured branch corresponds to one deliverable (top chip, bondpad, RF pad,
 
 Solid arrows are direct `$(MAKE) <target>` calls within a single Makefile. Dashed arrows descend into a subdirectory, either as a recursive `$(MAKE) -C <dir> all` call into a sub-Makefile or as the Python bondplan flow in `packaging/`. The numbers on the second level give the execution order of `make all`, and the vertical order inside the coloured boxes gives the execution order of each sub-Makefile.
 
-At the top level, `make all` runs five steps in this order:
+At the top level, `make all` runs six steps in this order:
 
 1. `build-all` initialises the submodules and builds every component by calling its own `all` target: bondpad, RF pad, logos, digital macro, analog macro, and finally the chip assembly with `build-top` (LibreLane, copy-back of all artifacts, logo and fill insertion, final GDS render).
 2. `klayout-drc-regular` (the sign-off deck) and `gdscheck-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS. A violation stops `make all`, and gdscheck flags IHP's own cells until the fix is in the container (see [Design Rule Check (DRC)](#design-rule-check-drc)). `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
 3. `check-via-redundancy` reports the single cuts whose failure opens a net, and `check-current-density` checks the DC current of the wires and vias against the PDK limits, which stops `make all` above a limit (see [Via Redundancy and Current Density](#via-redundancy-and-current-density)).
-4. `sim-all` runs the top-level RTL and gate-level simulations on the netlists produced by this build.
-5. `bondplan` generates the bonding diagram, the bondwires, and the pin table.
+4. `klayout-lvs` and `magic-lvs` run the top-level LVS on the final `chip_top_logo_fill` GDS at transistor level, pad names included (see [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs)). A mismatch stops `make all`.
+5. `sim-all` runs the top-level RTL and gate-level simulations on the netlists produced by this build.
+6. `bondplan` generates the bonding diagram, the bondwires, and the pin table.
 
 Every component follows the same principle. The simulations always run last, so they use the artifacts that the same invocation has just produced.
 
@@ -773,10 +777,10 @@ This is useful if you want to rebuild the chip from scratch. Clone the repositor
 
 The LibreLane flow adds the chip logo and the fill structures itself, with two steps from the plugin [`flow/librelane/plugins/librelane_plugin_chip_finish.py`](flow/librelane/plugins/librelane_plugin_chip_finish.py) in place of `KLayout.Filler`, after the seal ring:
 
-- `ChipFinish.Logo` draws `flow/logo/chip_logo_mono.png` with [ArtistIC](https://github.com/pulp-platform/artistic) on TopMetal2 and adds nofill rectangles (`134/23`, `126/23`) 20 µm around it.
+- `ChipFinish.Logo` draws `flow/logo/chip_logo_mono.png` with [ArtistIC](https://github.com/pulp-platform/artistic) on TopMetal2 and adds nofill rectangles (`134/23`, `126/23`) 20 µm around it. It puts the logo and the contents of the `chip_top` top cell, its pins and labels with them, into the new top cell `chip_top_logo_fill`, since the top-level LVS compares pin names only on the top cell.
 - `ChipFinish.Fill` adds the fill with the tool in `FILLER`, checks it and adds the die outline on `189/0` for the density checks. The step fails when fill lies on a layer's drawing or its nofill datatype, metal fill on `NoMetFiller`, or fill outside the seal ring, and when `klayout` or `magic` leave a fill layer empty. `gdsfill` skips a layer that already meets its density target, so for it an empty layer is a warning.
 
-Both steps write `chip_top_logo_fill.gds`, whose top cell `chip_top_logo_fill` holds `chip_top`, the logo and the fill. The GDS of the flow stays `chip_top.gds` without logo and fill, and `make copy-gds` copies both into `layout/`. The `CHIP_FINISH_*` variables in `flow/librelane/config.yaml` set the logo image, its position relative to `CORE_AREA`, the fill layers with their keep-outs and the KLayout fill distances.
+Both steps write `chip_top_logo_fill.gds`, whose top cell `chip_top_logo_fill` holds the contents of the `chip_top` top cell, the logo and the fill. The GDS of the flow stays `chip_top.gds` without logo and fill, and `make copy-gds` copies both into `layout/`. The `CHIP_FINISH_*` variables in `flow/librelane/config.yaml` set the logo image, its position relative to `CORE_AREA`, the fill layers with their keep-outs and the KLayout fill distances.
 
 The `FILLER` parameter selects the fill tool:
 
@@ -887,48 +891,67 @@ make gdscheck-drc CELL=chip_top_logo_fill GDSCHECK_DECKS=metal1,via1
 > A flow stops on a violation of any engine it calls, so the flows leave the Magic DRC out until the fixes are in the container: its lines are commented out in `magic-verify`, in the IP `all` and in `make all`, and `magic-drc` still runs it on its own. gdscheck stays in, so until a release with the fix is in the container it stops `make build-all` and `make all` at the inverter. To continue meanwhile, run the later steps directly (`magic-verify`, `build-top`). Upstream calls gdscheck experimental, so a clean gdscheck run is no sign-off on its own.
 
 
-### Export Schematic Netlist for LVS
+### Top-Level Layout Versus Schematic (LVS)
 
-Exports the schematic netlist for LVS from Xschem and places it in `netlist/schematic/`.
-
-The `EV_PRECISION` parameter sets the number of significant digits used by Xschem's `ev` function when calculating device properties (default: 5). Increase this to avoid LVS mismatches caused by floating-point rounding differences between Xschem and KLayout (see [xschem#465](https://github.com/StefanSchippers/xschem/issues/465)).
-
-The `ntap` and `ptap` substrate contacts are ignored during LVS in both flows. `sak-lvs.sh` runs KLayout LVS with the `--disable_tap_extraction` option so it does not extract `ntap` and `ptap` devices from the layout (matching Magic + Netgen LVS).
-
-KLayout uses CDL netlists, while Magic uses SPICE netlists. Accordingly, `klayout-lvs-netlist` uses the Xschem commands `set spiceprefix 1`, `set lvs_netlist 1`, `set top_is_subckt 1`, and `set lvs_ignore 1`, while `magic-lvs-netlist` uses `set spiceprefix 1`, `set lvs_netlist 0`, `set top_is_subckt 1`, and `set lvs_ignore 1`. Hence, switching between CDL and SPICE netlists can be done with `lvs_netlist`.
-
-To extract a CDL schematic netlist for KLayout LVS, use:
-```sh
-make klayout-lvs-netlist
-make klayout-lvs-netlist CELL=chip_top
-make klayout-lvs-netlist EV_PRECISION=5
-```
-
-To extract a SPICE schematic netlist for Magic + Netgen LVS, use:
-```sh
-make magic-lvs-netlist
-make magic-lvs-netlist CELL=chip_top
-make magic-lvs-netlist EV_PRECISION=5
-```
-
-
-### Layout Versus Schematic (LVS)
-
-Exports the schematic netlist from Xschem, then runs LVS. Compares the GDS layout in `layout/` against the schematic netlist in `netlist/schematic/`. Both flows use `sak-lvs.sh` and write their reports into per-cell run folders: `verification/lvs/<CELL>.magic.lvs/` (Magic + Netgen) and `verification/lvs/<CELL>.klayout.lvs/` (KLayout, `.lvsdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only. The extracted layout netlist is moved to `netlist/layout/`.
-
-**KLayout LVS** uses `sak-lvs.sh` (KLayout mode `-k`), which wraps `run_lvs.py` from the IHP Open-PDK:
+LibreLane's own LVS ([`verification/reports/lvs.netgen.rpt`](verification/reports/lvs.netgen.rpt)) extracts the DEF with every standard cell, pad and macro as its LEF abstract and compares it with the powered Verilog. It never reads the GDS, and it compares no transistor of any macro. The top-level LVS compares the GDS itself with a transistor-level reference netlist of the whole chip, once with KLayout and once with Magic + Netgen:
 
 ```sh
-make klayout-lvs
-make klayout-lvs CELL=chip_top
+make klayout-lvs                          # KLayout LVS of layout/chip_top.gds.gz
+make magic-lvs                            # Magic + Netgen LVS of layout/chip_top.gds.gz
+make klayout-lvs CELL=chip_top_logo_fill  # the same on the delivery GDS with logos and fill
+make magic-lvs CELL=chip_top_logo_fill
 ```
 
-**Magic + Netgen LVS** uses `sak-lvs.sh` (Magic + Netgen mode `-m`, the default), which extracts the layout netlist with Magic and compares it against the schematic netlist with Netgen, using the Netgen setup from the IHP Open-PDK:
+`make all` runs both engines on `chip_top_logo_fill`, the GDS that goes to the foundry, after the DRC, and only their results are committed. On a compute server with eight runs sharing it, KLayout took 12 min and Magic + Netgen 11 min on `chip_top_logo_fill`.
+
+**Reference netlist.** `klayout-lvs-netlist` and `magic-lvs-netlist` build it with [`scripts/lvs_top.py`](scripts/lvs_top.py) from the netlists the GDS was made from, listed in [`flow/lvs/config.yaml`](flow/lvs/config.yaml), and write it to `netlist/schematic/<CELL>_klayout.cdl` and `netlist/schematic/<CELL>_magic.spice`:
+
+| Part of the chip | Netlist (KLayout / Netgen) |
+| --- | --- |
+| Pad ring, glue logic, macro instances | [`netlist/pnl/chip_top.pnl.v`](netlist/pnl/chip_top.pnl.v), the powered netlist LibreLane wrote |
+| Digital macro `counter_top` | [`macros/counter/final/pnl/counter_top.pnl.v`](macros/counter/final/pnl/counter_top.pnl.v) |
+| Analog macro `inverter_top` | [`inverter_top_klayout.cdl`](macros/inverter/netlist/schematic/inverter_top_klayout.cdl) / [`inverter_top_magic.spice`](macros/inverter/netlist/schematic/inverter_top_magic.spice), the netlists its own LVS matched |
+| Standard cells | PDK `sg13g2_stdcell.cdl` / `sg13g2_stdcell.spice` |
+| IO cells | PDK `sg13g2_io.cdl` / `sg13g2_io.spice` |
+| SRAM | PDK `RM_IHPSG13_1P_1024x32_c2_bm_bist.cdl` / the pin list of the same file, a black box for Netgen |
+
+The script turns the Verilog into subcircuit calls with the pins mapped by name and applies the changes `config.yaml` lists. Each one is a fact of the input files, not of the layout:
+
+- `no_devices`: the bondpads and logos hold metal, passivation openings and labels only, so they are left out by their exact name.
+- Taps: the IO cells tie their wells with `ptap1` cards to a global `sub!`. KLayout runs with `--disable_tap_extraction` and Magic extracts no tap devices, so the script removes each tap card and merges its two nets.
+- `pin_alias`: `padbare` of `sg13g2_IOPadAnalog` is the bond pad metal of `pad`. The PDK CDL has no such pin, and the PDK SPICE joins it to `pad` with a 1 mΩ resistor that the layout does not draw, so the script leaves the resistor out.
+- `join`: `VSS` and `IOVSS` are one net in the layout, joined through the substrate.
+- `flatten`: the IO clamps, diodes and three pad types split a net into pieces that only their parent joins, and the SRAM GDS draws small cells flat or puts their devices into the parent. These cells are expanded into their callers, so that the comparer flattens their layout twins too.
+- `rename`: the SRAM CDL comes from another version of IHP's generator than its GDS, so its cells are renamed to the GDS names. Without them the comparer flattens all 32768 bit cells into one circuit and does not finish.
+- `card_edit`: the SRAM bit cell draws its LVS-only metal separators 0.20 µm wide, its CDL writes them 0.26 µm wide.
+- `black_box`: Magic cannot extract the SRAM, so Netgen compares it by its pin names only (`sak-lvs.sh -B`). KLayout compares it at device level.
+- `magic_flatten`, Netgen only: five small cells inside the IO cells get the implant of a shared diffusion from a neighboring cell. Magic extracts each cell on its own and would short the output enable of the bidir pads to `vdd`, so it reads these cells flat (`sak-lvs.sh -F`).
+- `diode_wl`, Netgen only: Magic writes W and L of a diode in the order of its orientation, so both netlists get the longer side as W (`sak-lvs.sh -D`).
+- The counter macro's GDS carries its own copy of each standard cell, renamed to `sg13g2_inv_1$1` and so on when LibreLane merged the GDS. Inside `counter_top` the reference calls these names.
+- KLayout gives a layout cell a pin only for a net that leaves the cell. A port that no instance connects, such as the output of the clock tree's load inverter, is therefore left out of that cell for KLayout.
+
+The header of each reference netlist lists every change and the MD5 of every input, so the netlist can be read and checked on its own.
+
+**Reference and schematic.** The reference is digital on top: it starts from the netlist LibreLane placed and routed, so it holds every cell of the layout. The Xschem schematic [`schematic/xschem/chip_top.sch`](schematic/xschem/chip_top.sch) is drawn by hand for the simulations (`sim-gl-xschem`) and the documentation and is no LVS reference. It holds the pads and the four macro instances, but not the corner and filler cells of the pad ring, the SRAM, the glue logic of `chip_core` (the XOR of the SRAM output on `output_PAD[16]`) or the cells LibreLane adds: tie cells, buffers, the load inverter of the clock tree, delay cells of the hold repair, antenna diodes, decaps and fillers. Only `make check-ports` compares it with the chip, and only the pins of its symbol, so a change of the top-level connections starts in `rtl/chip_top.sv` and `rtl/chip_core.sv`, and the schematic follows by hand.
+
+**KLayout** runs `sak-lvs.sh -k`, the PDK's `run_lvs.py` in deep mode with `--disable_tap_extraction`, with `-J VSS,IOVSS` for the joined grounds. **Magic + Netgen** runs `sak-lvs.sh -m -H`: Magic extracts the GDS hierarchically, because a flat comparison of the chip does not finish, and Netgen compares it with the PDK setup, `mm_ok` deleted and the lines of [`flow/lvs/netgen_setup.tcl`](flow/lvs/netgen_setup.tcl) (`-N`), where the IO SPICE writes `R` next to W and L of a poly resistor and Magic does not. `lvs_top.py sak-args` takes the options of both engines from `flow/lvs/`. KLayout compares every cell at device level, the SRAM included. Netgen does the same except for the SRAM, which it compares by its pins (`black_box`).
+
+**Delivery GDS.** Both engines compare pin names only on the top cell. `ChipFinish.Logo` therefore merges the top cell of `chip_top`, with its routing, pin shapes and labels, into the new top cell `chip_top_logo_fill`, which also holds the logo and the fill cells (see [Add Logo and Fill](#add-logo-and-fill)). The run on the delivery GDS checks every pad name as the run on `chip_top` does, and both references write the chip under the name `chip_top_logo_fill`. `lvs_top.py` stops on a delivery GDS that still holds `chip_top` as a cell of its own: there the pad labels sit below the top cell, Netgen pairs the pins of `chip_top` by their connections, and two swapped pad labels would pass.
+
+**Verdict.** For KLayout, `sak-lvs.sh` decides. With `-J` it judges the `.lvsdb` instead of taking the deck's verdict: every circuit pair has to match (a child that fails turns all its parents `Skipped` without naming a mismatch there), the pair of the checked cell has to be among them, and a report cut off while KLayout writes it fails. Every error KLayout records inside a matched pair fails the run as well, except the port mismatch that follows from `join`: the net of the joined `VSS` and `IOVSS` keeps both labels where the reference has one port (`-J`). The deck counts it as a failed comparison, which is why its own verdict is not used. Without `-J`, as on a chip without `join`, `sak-lvs.sh` takes the deck's verdict, which fails on any port mismatch. `lvs_top.py check` records the exit code of `sak-lvs.sh` with the circuit pairs of the report and each pair that did not match, and fails if the report contradicts an exit code of 0. For Netgen, `sak-lvs.sh` decides too: the report has to end with `Circuits match uniquely.` without property errors, and a cell that is empty in one netlist only, which Netgen then compares by its pins, fails. `lvs_top.py check` records that exit code in the same way, with the final result of the report. The result goes to `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary` and `verification/lvs/<CELL>.magic.lvs/<CELL>.lvs.summary`. The KLayout database (`<CELL>.lvsdb`, 130 to 270 MB), both extracted netlists, the copy of the reference that Netgen reads and the Netgen setup that `sak-lvs.sh` writes stay in the run folders and are not committed. To see a mismatch, open the `.lvsdb` in KLayout (`Tools > Netlist Browser`, `File > Open`) together with the GDS.
+
+**Negative control.** A pass only counts if a wrong reference fails. `--plant <cell>/<instance>:<pin>,<pin>` swaps two nets in the reference, `--plant <cell>/<instance>:<param>=<value>` changes a device parameter, for example `D` and `RESET_B` of a flip-flop inside the counter macro:
 
 ```sh
-make magic-lvs
-make magic-lvs CELL=chip_top
+python3 scripts/lvs_top.py netlist --engine klayout --top chip_top --cell chip_top --plant counter_top/_66_:D,RESET_B -o /tmp/planted.cdl
+sak-lvs.sh -k -J VSS,IOVSS -w /tmp/planted -s /tmp/planted.cdl -l layout/chip_top.gds.gz -c chip_top   # must exit 1
 ```
+
+A wrong label is planted in the GDS instead, by editing a label in the top cell of `chip_top_logo_fill` in KLayout: swapping two pad labels, swapping `VSS` and `IOVDD` or deleting a pad label fails both engines.
+
+**Adding a macro.** Add its powered netlist (digital) or its LVS netlists (analog) to `config.yaml`. A cell the chip instantiates that no listed netlist defines stops the script with its name.
+
+**Limits.** Since `VSS` and `IOVSS` are one net here, a metal short between them is invisible to the top-level LVS, and so is a missing label on one of the two. LibreLane's DEF-based LVS keeps them apart and sees it. The SRAM is compared at device level by KLayout only.
 
 
 ### Build Xschem PEX Symbol
@@ -1025,7 +1048,7 @@ make klayout-pex CELL=chip_top EXT_MODE=3
 
 On top of the extraction the target does four things:
 
-- It passes the CDL netlist of `klayout-lvs-netlist` as schematic (`sak-pex.sh -S`), so that kpex checks its own LVS netlist against the device classes and totals of the schematic. A mismatch fails the target in full-RC (`EXT_MODE=3`) and is only a warning in `EXT_MODE=1` and `2`. A cell without a schematic gets a dummy one.
+- It passes the CDL netlist of `klayout-lvs-netlist`, the reference netlist of the top-level LVS, as schematic (`sak-pex.sh -S`), so that kpex checks its own LVS netlist against the device classes and totals of the schematic. A mismatch fails the target in full-RC (`EXT_MODE=3`) and is only a warning in `EXT_MODE=1` and `2`. A cell without a schematic gets a dummy one.
 - It keeps MIM and MOM capacitors as devices with their models (`--blackbox y`), which kpex would otherwise replace by the extracted capacitance of their plates.
 - It reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`), which leaves far fewer elements and a faster simulation, and ngspice with `klu` can lose the operating point of an unreduced netlist (resistors below 1 mOhm).
 - It ties the substrate port `sub!` of the 2.5D netlist to `PEX_SUB_NET` (default `VSS`, `sak-pex.sh -g`), as Magic ties the substrate to `VSS`, so the netlist keeps the pins of `<CELL>_pex.sym`.
@@ -1136,7 +1159,7 @@ See [packaging/README.md](packaging/README.md) for the full flow documentation a
 
 ### Build, Verify and Simulate All
 
-Runs `build-all` first, followed by the regular KLayout and gdscheck DRC of the final `chip_top_logo_fill`, the via redundancy and current density checks, then the chip simulations (`sim-all`) and finally generates the bondplan (`bondplan`). A violation in the DRC or a current above its limit stops the flow, see [Design Rule Check (DRC)](#design-rule-check-drc) and [Via Redundancy and Current Density](#via-redundancy-and-current-density):
+Runs `build-all` first, followed by the regular KLayout and gdscheck DRC of the final `chip_top_logo_fill`, then the via redundancy and current density checks, then the top-level LVS of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then the chip simulations (`sim-all`) and finally generates the bondplan (`bondplan`). A violation in the DRC, a mismatch in the LVS or a current above its limit stops the flow, see [Design Rule Check (DRC)](#design-rule-check-drc), [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs) and [Via Redundancy and Current Density](#via-redundancy-and-current-density):
 
 ```sh
 make all
@@ -1158,7 +1181,7 @@ The following netlist folders are exported:
 > `netlist/pex` is **not** copied by the `release` target. It holds the Magic-extracted top-level netlist (`chip_top_magic_pex_1.spice`, ~73 MB and ~566k lines even in the C-decoupled `EXT_MODE=1`). Since `release/` is committed to the repository, copying it would add those ~73 MB to every released version. The netlist stays available in `netlist/pex/`.
 
 > [!NOTE]
-> `netlist/schematic` and `netlist/layout` are still empty. The schematic netlist is written by `klayout-lvs-netlist` / `magic-lvs-netlist` and the extracted layout netlist by `klayout-lvs` / `magic-lvs`, and the top-level LVS is not finished yet. Both folders fill up once it runs through.
+> `netlist/schematic` holds the reference netlists of the top-level LVS, written by `klayout-lvs-netlist` and `magic-lvs-netlist`. `netlist/layout` stays empty: the top-level LVS keeps its extracted layout netlists next to its reports in `verification/lvs/`, rebuilds them on every run and does not commit them.
 
 The following chip renders are exported:
 
@@ -1205,8 +1228,9 @@ To keep the runtime low while still covering the full toolchain, the regression 
 - Exactly **one** CACE parameter set is run (the AC VDD sweep `ac_params`, no Monte Carlo). Swap `ac_params` for `ac_mc_params` / `ac_mm_params` in the target to also exercise the Monte Carlo flow.
 - The vco runs only its layout scripts (`klayout-script-all`), which catch a PDK update that breaks one of them. The chip does not build the vco yet.
 - The via redundancy, current view and current density run on the inverter and the counter, and the via redundancy and current density on the chip GDS the run built, from the current views written by the same run. The chip current density check refuses a GDS whose copy of the counter or the inverter differs from the macro the same run built, which the chip of the regression always matches, since it integrates those macros.
+- The top-level LVS runs last, on the chip the run built, as in `make all`: `copy-netlist` copies the netlists of the chip run into `netlist/`, and KLayout and Magic + Netgen check `chip_top_logo_fill`. Run locally, `copy-netlist` overwrites the committed chip netlists. The run times are in [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs).
 
-The regression runs bottom-up: first the inverter macro, the layout scripts of the vco and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo) and finally the chip top-level LibreLane run that integrates the freshly built macros and IP, followed by `copy-gds`, the DRC of the chip GDS it built and the via redundancy and current density check of that GDS. After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
+The regression runs bottom-up: first the inverter macro, the layout scripts of the vco and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo) and finally the chip top-level LibreLane run that integrates the freshly built macros and IP, followed by `copy-gds`, the DRC of the chip GDS it built and the via redundancy and current density check of that GDS, then `copy-netlist` and the top-level LVS of that chip. After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
 
 The following tools and flows are checked:
 
@@ -1222,6 +1246,7 @@ The following tools and flows are checked:
 | KLayout layout scripts with the PDK PCells (`klayout -b`) | inverter and vco `klayout-script-all` |
 | KLayout DRC (`sak-drc.sh`) + KLayout LVS (`sak-lvs.sh`) + KLayout PEX (`kpex`) | inverter `klayout-verify CELL=inverter_top` |
 | Magic extract + Netgen LVS (`sak-lvs.sh`) + Magic PEX (`sak-pex.sh`) | inverter `magic-verify CELL=inverter_top` |
+| Top-level LVS with KLayout and Magic + Netgen (`scripts/lvs_top.py` + `sak-lvs.sh -k` and `-m -H`) | `klayout-lvs` and `magic-lvs` of `chip_top_logo_fill`, on the GDS of the run, after `copy-netlist` |
 | Magic LEF export + LIB + Verilog stub + `sak-render.py` render | inverter `build-top` |
 | `sak-via-redundancy.py` | inverter, counter and chip `check-via-redundancy` |
 | `sak-current-density.py` (current views, check of a macro and of the chip) | inverter and counter `current-view`, inverter, counter and chip `check-current-density` |
