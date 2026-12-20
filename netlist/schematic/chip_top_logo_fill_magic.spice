@@ -6,7 +6,7 @@
 *   6fedcfcd4fe7c20d05e3d1911233a858 macros/inverter/netlist/schematic/inverter_top_magic.spice
 *   bb95df89a2179e1245b737a02b8c57c8 netlist/pnl/chip_top.pnl.v
 *   f1f47c616e8a483a6f8e124b14340c81 macros/counter/final/pnl/counter_top.pnl.v
-*   d2da2d289a46cb24f7054299d8222650 layout/chip_top_logo_fill.gds.gz
+*   7006fcad043a065e3afe5781e2866a6e layout/chip_top_logo_fill.gds.gz
 * Changes against the inputs:
 *   rename: 54 cells take the names of their GDS
 *   chip_top: cells without devices left out: {'sg13g2_ip__bondpad_70x70': 32, 'sg13g2_ip__jku': 1, 'sg13g2_ip__jku_names': 1, 'sg13g2_ip__template_name': 1}
@@ -72,7 +72,7 @@
 *   copy under the GDS name: in counter_top, 8 x sg13g2_tiehi called as sg13g2_tiehi$1
 *   copy under the GDS name: in counter_top, 1 x sg13g2_xnor2_1 called as sg13g2_xnor2_1$1
 *   copy under the GDS name: in counter_top, 3 x sg13g2_xor2_1 called as sg13g2_xor2_1$1
-*   wrapper: chip_top_logo_fill holds chip_top and has no pins
+*   wrapper: chip_top_logo_fill holds the contents of chip_top, the reference writes the chip under the wrapper's name
 
 .SUBCKT sg13g2_decap_8 VDD VSS
 XN0 VSS VDD VSS VSS sg13_lv_nmos w=840.00n l=1.000u ng=2 ad=1.596e-13 as=2.856e-13 pd=1.6e-06 ps=3.04e-06 m=1
@@ -1844,7 +1844,7 @@ XP1 X net1 VDD VDD sg13_lv_pmos w=8.96u l=130.00n ng=8 ad=1.702e-12 as=2.038e-12
 XP0 net1 A VDD VDD sg13_lv_pmos w=3.36u l=130.00n ng=3 ad=8.064e-13 as=8.064e-13 pd=5.92e-06 ps=5.92e-06 m=1
 .ENDS
 
-.SUBCKT chip_top clk_PAD input_PAD rst_n_PAD VSS VDD IOVDD analog_PAD[3] analog_PAD[2] analog_PAD[1] analog_PAD[0] bidir_PAD[3] bidir_PAD[2] bidir_PAD[1] bidir_PAD[0] output_PAD[16] output_PAD[15] output_PAD[14] output_PAD[13] output_PAD[12] output_PAD[11] output_PAD[10] output_PAD[9] output_PAD[8] output_PAD[7] output_PAD[6] output_PAD[5] output_PAD[4] output_PAD[3] output_PAD[2] output_PAD[1] output_PAD[0]
+.SUBCKT chip_top_logo_fill clk_PAD input_PAD rst_n_PAD VSS VDD IOVDD analog_PAD[3] analog_PAD[2] analog_PAD[1] analog_PAD[0] bidir_PAD[3] bidir_PAD[2] bidir_PAD[1] bidir_PAD[0] output_PAD[16] output_PAD[15] output_PAD[14] output_PAD[13] output_PAD[12] output_PAD[11] output_PAD[10] output_PAD[9] output_PAD[8] output_PAD[7] output_PAD[6] output_PAD[5] output_PAD[4] output_PAD[3] output_PAD[2] output_PAD[1] output_PAD[0]
 Xg_analogs[0].analog_pad.I0.P1 analog_PAD[0] g_analogs[0].analog_pad.I0.net2 IOVDD IOVDD sg13_hv_pmos w=133.2u l=600.0n ng=20 ad=2.531e-11 as=2.731e-11 pd=0.0001408 ps=0.0001547 m=1
 Xg_analogs[0].analog_pad.I0.P0 analog_PAD[0] g_analogs[0].analog_pad.I0.net2 IOVDD IOVDD sg13_hv_pmos w=133.2u l=600.0n ng=20 ad=2.531e-11 as=2.731e-11 pd=0.0001408 ps=0.0001547 m=1
 Xg_analogs[0].analog_pad.I0.R0 g_analogs[0].analog_pad.I0.net2 IOVDD IOVDD rppd R=6.768K l=12.9u w=500n
@@ -43599,9 +43599,5 @@ Xi_chip_core.sram_0_98 net97 VDD VSS sg13g2_tielo
 Xi_chip_core.sram_0_99 net98 VDD VSS sg13g2_tielo
 Xrst_n_pad rst_n_PAD i_chip_core.rst_n VDD VSS IOVDD sg13g2_IOPadIn
 Xwire1 net1 i_chip_core.input_in[0] VDD VSS sg13g2_buf_8
-.ENDS
-
-.SUBCKT chip_top_logo_fill
-Xchip_top clk_PAD input_PAD rst_n_PAD VSS VDD IOVDD analog_PAD[3] analog_PAD[2] analog_PAD[1] analog_PAD[0] bidir_PAD[3] bidir_PAD[2] bidir_PAD[1] bidir_PAD[0] output_PAD[16] output_PAD[15] output_PAD[14] output_PAD[13] output_PAD[12] output_PAD[11] output_PAD[10] output_PAD[9] output_PAD[8] output_PAD[7] output_PAD[6] output_PAD[5] output_PAD[4] output_PAD[3] output_PAD[2] output_PAD[1] output_PAD[0] chip_top
 .ENDS
 

@@ -1648,35 +1648,12 @@
    <references>
    </references>
   </cell>
-  <cell>
-   <name>chip_top</name>
-   <variant/>
-   <layout-name>chip_top</layout-name>
-   <references>
-    <ref>
-     <parent>chip_top_logo_fill</parent>
-     <trans>r0 *1 0,0</trans>
-    </ref>
-   </references>
-  </cell>
  </cells>
  <items>
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>edge-pair: (547.9,1462.1;482.1,1462.1)/(474.365,1454;555.635,1454)</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1688,7 +1665,19 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>edge-pair: (547.9,1462.1;482.1,1462.1)/(474.365,1454;555.635,1454)</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Pad.d1R'</category>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1700,7 +1689,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1712,7 +1701,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1724,7 +1713,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1736,7 +1725,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1748,7 +1737,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1760,7 +1749,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1772,7 +1761,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1784,7 +1773,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1796,7 +1785,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1808,7 +1797,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1820,7 +1809,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1832,7 +1821,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1844,7 +1833,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1856,7 +1845,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1868,7 +1857,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1880,7 +1869,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1892,7 +1881,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1904,7 +1893,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1916,7 +1905,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1928,7 +1917,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -1940,55 +1929,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>edge-pair: (1462.1,482.1;1462.1,547.9)/(1454,555.635;1454,474.365)</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>edge-pair: (1462.1,824.1;1462.1,889.9)/(1454,897.635;1454,816.365)</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>edge-pair: (137.9,661.9;137.9,596.1)/(146,588.365;146,669.635)</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>edge-pair: (137.9,368.1;137.523,368.1)/(146,360.78;146.377,360.78)</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2000,7 +1941,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2012,7 +1953,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2024,7 +1965,55 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>edge-pair: (1462.1,482.1;1462.1,547.9)/(1454,555.635;1454,474.365)</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Pad.d1R'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>edge-pair: (1462.1,824.1;1462.1,889.9)/(1454,897.635;1454,816.365)</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Pad.d1R'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>edge-pair: (137.9,661.9;137.9,596.1)/(146,588.365;146,669.635)</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Pad.d1R'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>edge-pair: (137.9,368.1;137.523,368.1)/(146,360.78;146.377,360.78)</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Pad.d1R'</category>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2036,7 +2025,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2048,7 +2037,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2060,7 +2049,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2072,7 +2061,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2084,7 +2073,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2096,7 +2085,19 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>edge-pair: (596.1,137.9;661.9,137.9)/(669.635,146;588.365,146)</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Pad.d1R'</category>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2108,7 +2109,7 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
@@ -2120,25 +2121,13 @@
   <item>
    <tags/>
    <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
+   <cell>chip_top_logo_fill</cell>
    <visited>false</visited>
    <multiplicity>1</multiplicity>
    <comment/>
    <image/>
    <values>
     <value>edge-pair: (482.1,137.9;547.9,137.9)/(555.635,146;474.365,146)</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Pad.d1R'</category>
-   <cell>chip_top</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>edge-pair: (596.1,137.9;661.9,137.9)/(669.635,146;588.365,146)</value>
    </values>
   </item>
  </items>

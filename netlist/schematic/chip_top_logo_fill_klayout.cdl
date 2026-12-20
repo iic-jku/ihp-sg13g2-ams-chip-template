@@ -6,7 +6,7 @@
 *   d10900facc49110abea1bdc6ed070488 macros/inverter/netlist/schematic/inverter_top_klayout.cdl
 *   bb95df89a2179e1245b737a02b8c57c8 netlist/pnl/chip_top.pnl.v
 *   f1f47c616e8a483a6f8e124b14340c81 macros/counter/final/pnl/counter_top.pnl.v
-*   d2da2d289a46cb24f7054299d8222650 layout/chip_top_logo_fill.gds.gz
+*   7006fcad043a065e3afe5781e2866a6e layout/chip_top_logo_fill.gds.gz
 * Changes against the inputs:
 *   card edit: R0 in RM_IHPSG13_1024x32_c2_1P_BITKIT_CELL: w=2.6e-07 -> w=2e-07
 *   card edit: R1 in RM_IHPSG13_1024x32_c2_1P_BITKIT_CELL: w=2.6e-07 -> w=2e-07
@@ -93,7 +93,7 @@
 *   copy under the GDS name: in counter_top, 8 x sg13g2_tiehi called as sg13g2_tiehi$1
 *   copy under the GDS name: in counter_top, 1 x sg13g2_xnor2_1 called as sg13g2_xnor2_1$1
 *   copy under the GDS name: in counter_top, 3 x sg13g2_xor2_1 called as sg13g2_xor2_1$1
-*   wrapper: chip_top_logo_fill holds chip_top, the reference writes the chip under the wrapper's name, without pins
+*   wrapper: chip_top_logo_fill holds the contents of chip_top, the reference writes the chip under the wrapper's name
 
 .SUBCKT sg13g2_decap_8 VDD VSS
 MN0 VSS VDD VSS VSS sg13_lv_nmos m=1 w=840.00n l=1.000u ng=2
@@ -4386,7 +4386,7 @@ MP1 X net1 VDD VDD sg13_lv_pmos m=1 w=8.96u l=130.00n ng=8
 MP0 net1 A VDD VDD sg13_lv_pmos m=1 w=3.36u l=130.00n ng=3
 .ENDS
 
-.SUBCKT chip_top_logo_fill
+.SUBCKT chip_top_logo_fill clk_PAD input_PAD rst_n_PAD VSS VDD IOVDD analog_PAD[3] analog_PAD[2] analog_PAD[1] analog_PAD[0] bidir_PAD[3] bidir_PAD[2] bidir_PAD[1] bidir_PAD[0] output_PAD[16] output_PAD[15] output_PAD[14] output_PAD[13] output_PAD[12] output_PAD[11] output_PAD[10] output_PAD[9] output_PAD[8] output_PAD[7] output_PAD[6] output_PAD[5] output_PAD[4] output_PAD[3] output_PAD[2] output_PAD[1] output_PAD[0]
 Mg_analogs[0].analog_pad.I0.P1 analog_PAD[0] g_analogs[0].analog_pad.I0.net2 IOVDD IOVDD sg13_hv_pmos m=1 w=133.2u l=600.0n ng=20
 Mg_analogs[0].analog_pad.I0.P0 analog_PAD[0] g_analogs[0].analog_pad.I0.net2 IOVDD IOVDD sg13_hv_pmos m=1 w=133.2u l=600.0n ng=20
 Rg_analogs[0].analog_pad.I0.R0 g_analogs[0].analog_pad.I0.net2 IOVDD 6.768K $SUB=IOVDD $[rppd] l=12.9u w=500n b=0 m=1
