@@ -31,6 +31,11 @@ sim_build/
 /verification/lvs/*.magic.lvs/*.ext.spc
 /verification/lvs/*.magic.lvs/*_netgen.spice
 /verification/lvs/*.magic.lvs/netgen_setup_*.tcl
+# The LVS of the chip cell itself is an optional run, make all checks the delivery GDS
+/netlist/schematic/chip_top_klayout.cdl
+/netlist/schematic/chip_top_magic.spice
+/verification/lvs/chip_top.klayout.lvs/
+/verification/lvs/chip_top.magic.lvs/
 /schematic/xschem/simulations
 /testbenches/xschem/simulations
 /macros/*/verification/cace/_runs

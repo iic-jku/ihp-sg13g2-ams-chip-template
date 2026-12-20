@@ -897,7 +897,7 @@ make klayout-lvs CELL=chip_top_logo_fill  # the same on the delivery GDS with lo
 make magic-lvs CELL=chip_top_logo_fill
 ```
 
-`make all` runs both engines on `chip_top_logo_fill`, the GDS that goes to the foundry, after the DRC. On a laptop, KLayout took 4 min at 0.9 GB on `chip_top` and 22 min at 2.0 GB on `chip_top_logo_fill`, Magic + Netgen 12 min at 1.4 GB and 16 min at 2.4 GB.
+`make all` runs both engines on `chip_top_logo_fill`, the GDS that goes to the foundry, after the DRC, and only their results are committed. On a compute server with eight runs sharing it, KLayout took 12 min and Magic + Netgen 11 min on `chip_top_logo_fill`.
 
 **Reference netlist.** `klayout-lvs-netlist` and `magic-lvs-netlist` build it with [`scripts/lvs_top.py`](scripts/lvs_top.py) from the netlists the GDS was made from, listed in [`flow/lvs/config.yaml`](flow/lvs/config.yaml), and write it to `netlist/schematic/<CELL>_klayout.cdl` and `netlist/schematic/<CELL>_magic.spice`:
 
@@ -942,11 +942,11 @@ python3 scripts/lvs_top.py netlist --engine klayout --top chip_top --cell chip_t
 sak-lvs.sh -k -J VSS,IOVSS -w /tmp/planted -s /tmp/planted.cdl -l layout/chip_top.gds.gz -c chip_top   # must exit 1
 ```
 
-A label defect is planted in the GDS instead. In the top cell of `chip_top_logo_fill`, two swapped pad labels, the labels `VSS` and `IOVDD` swapped, or a deleted pad label each fail both engines.
+A wrong label is planted in the GDS instead, by editing a label in the top cell of `chip_top_logo_fill` in KLayout: swapping two pad labels, swapping `VSS` and `IOVDD` or deleting a pad label fails both engines.
 
 **Adding a macro.** Add its powered netlist (digital) or its LVS netlists (analog) to `config.yaml`. A cell the chip instantiates that no listed netlist defines stops the script with its name.
 
-**Limits.** Since `VSS` and `IOVSS` are one net here, a metal short between them is invisible to the top-level LVS. LibreLane's DEF-based LVS keeps them apart and sees it. The SRAM is compared at device level by KLayout only.
+**Limits.** Since `VSS` and `IOVSS` are one net here, a metal short between them is invisible to the top-level LVS, and so is a missing label on one of the two. LibreLane's DEF-based LVS keeps them apart and sees it. The SRAM is compared at device level by KLayout only.
 
 
 ### Build Xschem PEX Symbol
