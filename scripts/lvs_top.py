@@ -9,9 +9,9 @@
 # Each change made to the input netlists is printed and written into the header of the reference netlist.
 #
 # usage: lvs_top.py netlist --engine klayout|magic --top <top> --cell <cell> [-o <file>] [--plant <spec>]
-#        lvs_top.py sak-args --engine klayout|magic --top <top> --cell <cell>
-#        lvs_top.py check --engine klayout|magic [--top <top>] --cell <cell> [--work <dir>] --rc <exit code of sak-lvs.sh>
-# <cell> is the top cell of layout/<cell>.gds.gz: <top> itself, or a wrapper cell that holds <top>.
+#        lvs_top.py sak-args --engine klayout|magic
+#        lvs_top.py check --engine klayout|magic --cell <cell> [--work <dir>] --rc <exit code of sak-lvs.sh>
+# <cell> is the top cell of layout/<cell>.gds.gz: <top> itself, or the wrapper cell into which ChipFinish.Logo merged <top>.
 import argparse
 import collections
 import hashlib
@@ -582,7 +582,7 @@ def base(name):
 
 def emit(top, lib, table, no_devices, black, engine, top_label=None):
     """The subcircuits reachable from top, each library cell under the name of its copy in the GDS parent.
-    With top_label the top is written under that name and without pins."""
+    With top_label the top is written under that name, and its children are looked up in that GDS cell."""
     out, done, renames = [], set(), collections.Counter()
 
     def calls(name, gname):
@@ -642,13 +642,13 @@ def emit(top, lib, table, no_devices, black, engine, top_label=None):
         dropped = [p for p in b.ports if p not in ports_of(b, label)]
         if dropped:
             say("unconnected ports: %s, no call connects %s" % (label, " ".join(dropped)))
-        out.append(".SUBCKT %s" % label if label == top_label else ".SUBCKT %s %s" % (label, " ".join(ports_of(b, label))))
+        out.append(".SUBCKT %s %s" % (label, " ".join(ports_of(b, label))))
         out.extend(body)
         out.append(".ENDS")
         out.append("")
 
-    scan(top, top, top_label or top)
-    write(top, top, top_label or top)
+    scan(top, top_label or top, top_label or top)
+    write(top, top_label or top, top_label or top)
     for (g, c, gc), n in sorted(renames.items()):
         say("copy under the GDS name: in %s, %d x %s called as %s" % (g, n, c, gc))
     return out
@@ -762,18 +762,12 @@ def build(args):
     table = gds_table(gds)
     if args.cell == args.top:
         lines = emit(args.top, lib, table, no_devices, black, engine)
-    elif args.top not in table.get(args.cell, set()):
-        die("the GDS cell %s does not hold %s" % (args.cell, args.top))
-    elif engine == "klayout":
-        # KLayout gives a cell pins only where its nets reach the parent, and the wrapper reaches none.
-        # So the reference holds the chip as the wrapper itself, and the comparer flattens the layout cell of the chip into it.
-        lines = emit(args.top, lib, table, no_devices, black, engine, top_label=args.cell)
-        say("wrapper: %s holds %s, the reference writes the chip under the wrapper's name, without pins" % (args.cell, args.top))
+    elif args.top in table:
+        # both engines compare pin names only on the top cell, so the chip's labels have to be in the wrapper itself
+        die("layout/%s.gds.gz holds %s as a cell of its own, built before ChipFinish.Logo merged the chip into the wrapper: rebuild it" % (args.cell, args.top))
     else:
-        # Magic gives the chip its pins from its labels
-        lines = emit(args.top, lib, table, no_devices, black, engine)
-        lines += [".SUBCKT %s" % args.cell, " ".join(["X" + args.top] + top.ports + [args.top]), ".ENDS", ""]
-        say("wrapper: %s holds %s and has no pins" % (args.cell, args.top))
+        lines = emit(args.top, lib, table, no_devices, black, engine, top_label=args.cell)
+        say("wrapper: %s holds the contents of %s, the reference writes the chip under the wrapper's name" % (args.cell, args.top))
     out = args.o or os.path.join(ROOT, "netlist", "schematic", args.cell + SUFFIX[engine])
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
@@ -831,16 +825,14 @@ def flat_devices(blocks, top):
 
 
 # --- verdict -------------------------------------------------------------------------------------------------------
-def sak_args(engine, top, cell):
+def sak_args(engine):
     """The sak-lvs.sh options of config.yaml.
-    KLayout: -J per joined group (the net the reference keeps first), -W on a wrapper.
+    KLayout: -J per joined group (the net the reference keeps first).
     Magic + Netgen: -H, -F magic_flatten, -B the black boxes, -D diode_wl, and -N flow/lvs/netgen_setup.tcl."""
     cfg, args = load_config(), []
     if engine == "klayout":
         for group in cfg.get("join", []) or []:
             args += ["-J", ",".join(group)]
-        if cell != top:
-            args.append("-W")
         return args
     args.append("-H")
     for opt, names in (("-F", cfg.get("magic_flatten", [])), ("-B", (cfg.get("black_box", {}) or {}).get("magic", [])),
@@ -854,7 +846,6 @@ def sak_args(engine, top, cell):
 
 def check(args):
     engine = args.engine
-    top = args.top or args.cell
     work = args.work or os.path.join(ROOT, "verification", "lvs", "%s.%s.lvs" % (args.cell, engine))
     rows, ok = [], True
     if engine == "klayout":
@@ -881,7 +872,7 @@ def check(args):
                             ports += 1
         # exit code 0 next to a pair that did not match, or no pairs at all, contradicts the report
         ok = args.rc == 0 and bool(status) and not bad
-        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-k"] + sak_args(engine, top, args.cell)), args.rc))
+        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-k"] + sak_args(engine)), args.rc))
         if not os.path.isfile(lvsdb):
             rows.append("no %s, the run stopped before KLayout wrote it" % rel(lvsdb))
         elif args.rc == 0 and not ok:
@@ -911,7 +902,7 @@ def check(args):
         stubs = re.search(r"^The following subcircuits were treated as black boxes", text, flags=re.M)
         # exit code 0 next to a report that does not match, or no report, contradicts it
         ok = args.rc == 0 and bool(final) and final[-1] == "Circuits match uniquely." and not prop and not pins and not stubs
-        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-m"] + sak_args(engine, top, args.cell)), args.rc))
+        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-m"] + sak_args(engine)), args.rc))
         if not text:
             rows.append("no %s, the run stopped before Netgen wrote it" % rel(report))
         else:
@@ -953,11 +944,8 @@ def main():
     p.add_argument("--plant", help="a planted defect for a negative control")
     p = sub.add_parser("sak-args", help="print the sak-lvs.sh options of the run")
     p.add_argument("--engine", choices=SUFFIX, required=True)
-    p.add_argument("--top", required=True)
-    p.add_argument("--cell", required=True)
     p = sub.add_parser("check", help="record the verdict of sak-lvs.sh with the counts of its report, and write the summary")
     p.add_argument("--engine", choices=SUFFIX, required=True)
-    p.add_argument("--top", help="the chip, when <cell> is a wrapper that holds it (default <cell>)")
     p.add_argument("--cell", required=True)
     p.add_argument("--work", help="run folder (default verification/lvs/<cell>.<engine>.lvs)")
     p.add_argument("--rc", type=int, required=True, help="the exit code of sak-lvs.sh, which is the verdict")
@@ -965,7 +953,7 @@ def main():
     if args.cmd == "netlist":
         build(args)
     elif args.cmd == "sak-args":
-        print(" ".join(sak_args(args.engine, args.top, args.cell)))
+        print(" ".join(sak_args(args.engine)))
     else:
         sys.exit(check(args))
 

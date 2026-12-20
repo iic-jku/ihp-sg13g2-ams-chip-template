@@ -481,9 +481,9 @@ klayout-lvs: ## Run the top-level KLayout LVS of the CELL cell (usage: make klay
 	$(MAKE) klayout-lvs-netlist CELL=$(CELL)
 	rm -rf $(LVS_RPT_DIR)/$(CELL).klayout.lvs
 	mkdir -p $(LVS_RPT_DIR)
-#	sak-lvs.sh judges the .lvsdb, with -J for the nets config.yaml joins and -W on the wrapper (lvs_top.py sak-args), and lvs_top.py check records its exit code.
-	sak-lvs.sh -d -k $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --engine klayout --top $(TOP) --cell $(CELL)) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
-	python3 $(SCRIPTS_DIR)/lvs_top.py check --engine klayout --top $(TOP) --cell $(CELL) --rc $$?
+#	sak-lvs.sh judges the .lvsdb, with -J for the nets config.yaml joins (lvs_top.py sak-args), and lvs_top.py check records its exit code.
+	sak-lvs.sh -d -k $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --engine klayout) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
+	python3 $(SCRIPTS_DIR)/lvs_top.py check --engine klayout --cell $(CELL) --rc $$?
 .PHONY: klayout-lvs
 
 magic-lvs-netlist: ## Build the SPICE reference netlist of the top-level Magic + Netgen LVS (usage: make magic-lvs-netlist [CELL=<cellname>])
@@ -495,8 +495,8 @@ magic-lvs: ## Run the top-level Magic + Netgen LVS of the CELL cell (usage: make
 	$(MAKE) magic-lvs-netlist CELL=$(CELL)
 	mkdir -p $(LVS_RPT_DIR)
 #	sak-lvs.sh -H compares cell by cell, with the flattened cells, black boxes, diode models and Netgen setup of flow/lvs/ (lvs_top.py sak-args), and lvs_top.py check records its exit code.
-	sak-lvs.sh -d -m $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --engine magic --top $(TOP) --cell $(CELL)) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_magic.spice -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
-	python3 $(SCRIPTS_DIR)/lvs_top.py check --engine magic --top $(TOP) --cell $(CELL) --rc $$?
+	sak-lvs.sh -d -m $$(python3 $(SCRIPTS_DIR)/lvs_top.py sak-args --engine magic) -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_magic.spice -l $(LAY_DIR)/$(CELL).gds.gz -c $(CELL); \
+	python3 $(SCRIPTS_DIR)/lvs_top.py check --engine magic --cell $(CELL) --rc $$?
 .PHONY: magic-lvs
 # ================================================================================================
 
@@ -587,8 +587,6 @@ all: ## Build, verify, simulate and package the whole chip
 #	$(MAKE) magic-drc CELL=$(TOP)_logo_fill
 	$(MAKE) klayout-drc-regular
 	$(MAKE) gdscheck-drc-regular
-# The run on $(TOP) compares every pad label, the run on the wrapper leaves the labels of its unnamed nets unchecked.
-	$(MAKE) klayout-lvs
 	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) sim-all
@@ -667,7 +665,6 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) klayout-drc-minimum
 # 	Top-level LVS of the chip this run built, against the netlists of the same run, as in make all.
 	$(MAKE) copy-netlist
-	$(MAKE) klayout-lvs
 	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
 .PHONY: regression
