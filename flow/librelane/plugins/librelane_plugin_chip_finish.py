@@ -162,7 +162,7 @@ class Logo(Step):
 @Step.factory.register()
 class Fill(Step):
     """
-    Fills the unfilled output of ChipFinish.Logo with the tool in CHIP_FINISH_FILLER, checks the fill against CHIP_FINISH_FILL_LAYERS and CHIP_FINISH_FILL_BOUNDARY_LAYER, and adds the die outline.
+    Fills the unfilled output of ChipFinish.Logo with the tool in CHIP_FINISH_FILLER, thins the fill of the layers in CHIP_FINISH_FILL_THIN, checks the fill against CHIP_FINISH_FILL_LAYERS and CHIP_FINISH_FILL_BOUNDARY_LAYER, and adds the die outline.
     """
 
     id = "ChipFinish.Fill"
@@ -186,6 +186,11 @@ class Fill(Step):
             "CHIP_FINISH_FILL_LAYERS",
             Dict[str, List[str]],
             "Each fill layer with the layers its fill has to stay out of. The step fails when fill lies in a keep-out, when klayout or magic leave a fill layer empty, or when gdsfill writes no fill at all. gdsfill rightly skips a layer that already meets its density target, so for it an empty layer is a warning.",
+        ),
+        Variable(
+            "CHIP_FINISH_FILL_THIN",
+            Optional[Dict[str, int]],
+            "Fill layers whose fill the step thins, each with N: it keeps 1/N of the layer's fill area in the top cell and in the cells the filler added, as whole fill shapes spread over the die, and fails when the area kept on the die is more than 1 % off. For a fixed fill pattern that puts a layer above its maximum density.",
         ),
         Variable(
             "CHIP_FINISH_FILL_BOUNDARY_LAYER",
@@ -232,7 +237,7 @@ class Fill(Step):
         else:
             self.fill_gdsfill(in_gds, out_gds, env)
 
-        self.check_and_outline(out_gds, filler)
+        self.thin_check_and_outline(in_gds, out_gds, filler)
 
         return {self.view: Path(out_gds)}, {}
 
@@ -324,13 +329,49 @@ class Fill(Step):
             env=env,
         )
 
-    def check_and_outline(self, gds: str, filler: str):
+    def thin_check_and_outline(self, in_gds: str, gds: str, filler: str):
         import klayout.db as kdb
 
         layout = kdb.Layout()
         layout.read(gds)
         top = layout.top_cell()
         dbu2 = layout.dbu**2
+
+        thin = self.config["CHIP_FINISH_FILL_THIN"] or {}
+        if thin:
+            # The fill sits in the top cell and in the cells the filler added, macro and pad cells keep their own
+            options = kdb.LoadLayoutOptions()
+            options.create_other_layers = False
+            source = kdb.Layout()
+            source.read(in_gds, options)
+            fill_cells = [top] + [cell for cell in layout.each_cell() if not source.has_cell(cell.name)]
+            fill_ids = {cell.cell_index() for cell in fill_cells}
+        for spec, n in thin.items():
+            if spec not in self.config["CHIP_FINISH_FILL_LAYERS"] or n < 1:
+                raise StepError(f"CHIP_FINISH_FILL_THIN: {spec} needs to be a key of CHIP_FINISH_FILL_LAYERS and N at least 1.")
+            fill_layer = layout.layer(*_layer(spec))
+
+            def placed_area():
+                return sum(it.shape().area() for it in top.begin_shapes_rec(fill_layer).each() if it.cell_index() in fill_ids)
+
+            before = placed_area()
+            # Merged per cell, since Magic writes some fill squares as two rectangles
+            # Row by row, a polygon is kept while the kept area trails 1/N of the area walked, for any mix of shape sizes
+            seen = kept = 0
+            for cell in fill_cells:
+                shapes = cell.shapes(fill_layer)
+                polygons = sorted(kdb.Region(shapes).merged().each(), key=lambda p: (p.bbox().bottom, p.bbox().left))
+                shapes.clear(kdb.Shapes.SRegions)
+                for polygon in polygons:
+                    seen += polygon.area()
+                    if (kept + polygon.area() / 2) * n <= seen:
+                        shapes.insert(polygon)
+                        kept += polygon.area()
+            # The walk counts each cell once, so the check counts every placement on the die
+            after = placed_area()
+            info(f"{spec}: kept {after * dbu2:.1f} of {before * dbu2:.1f} µm² fill.")
+            if not before or abs(after * n - before) > before / 100:
+                raise StepError(f"CHIP_FINISH_FILL_THIN: the {filler} fill on {spec} cannot be thinned to 1/{n}. The step needs it in the top cell or in cells the filler added, as shapes much smaller than its area, each cell placed once.")
 
         inner = None
         if boundary := self.config["CHIP_FINISH_FILL_BOUNDARY_LAYER"]:
@@ -369,9 +410,10 @@ class Fill(Step):
         if errors:
             raise StepError(f"{filler} fill failed the check:\n" + "\n".join(errors))
 
-        # Rewritten only for the outline, so a GDS that gets none stays as the filler wrote it
+        # Rewritten only for the thinning and the outline, so a GDS that gets neither stays as the filler wrote it
         if outline := self.config["CHIP_FINISH_DIE_OUTLINE_LAYER"]:
             top.shapes(layout.layer(*_layer(outline))).insert(top.bbox())
+        if thin or outline:
             layout.write(gds)
 
 
