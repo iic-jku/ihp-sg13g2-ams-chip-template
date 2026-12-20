@@ -313,6 +313,8 @@ MACROS:
   # The y of each core macro puts the macro and its FP_MACRO_VERTICAL_HALO of 10 um on a row with VSS at the bottom
   # (N, y = 366.66 + k * 7.56) and over an even number of 3.78 um rows, so that the rows are cut at VSS rails only.
   # A cut at a VDD rail leaves a concave NWell corner beside the halo, see doc/floorplan.md.
+  # The x of each counter is a multiple of 0.48 um, the Metal2 track pitch, so that a wire meets each pin of its
+  # north or south face at the pin's center. Off the grid the wire overhung the pin and left a 0.19 um M2.b notch.
   # ----------------------------------------------------------------
   # 2 x counter_top
   # ----------------------------------------------------------------
