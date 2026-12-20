@@ -942,6 +942,8 @@ python3 scripts/lvs_top.py netlist --engine klayout --top chip_top --cell chip_t
 sak-lvs.sh -k -J VSS,IOVSS -w /tmp/planted -s /tmp/planted.cdl -l layout/chip_top.gds.gz -c chip_top   # must exit 1
 ```
 
+A label defect is planted in the GDS instead. In the top cell of `chip_top_logo_fill`, two swapped pad labels, the labels `VSS` and `IOVDD` swapped, or a deleted pad label each fail both engines.
+
 **Adding a macro.** Add its powered netlist (digital) or its LVS netlists (analog) to `config.yaml`. A cell the chip instantiates that no listed netlist defines stops the script with its name.
 
 **Limits.** Since `VSS` and `IOVSS` are one net here, a metal short between them is invisible to the top-level LVS. LibreLane's DEF-based LVS keeps them apart and sees it. The SRAM is compared at device level by KLayout only.
