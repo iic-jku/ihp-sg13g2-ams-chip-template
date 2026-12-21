@@ -331,12 +331,14 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-misc-reportmanufacturability/manufacturability.rpt $(REPORT_DIR)/manufacturability.rpt
 .PHONY: copy-reports
 
-copy-gds: ## Copy and compress both GDS from the last LibreLane run to layout/ (without and with logo & filler)
-	rm -f $(LAY_DIR)/$(TOP).gds.gz $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
+# gzip -n leaves the file name and the date out of the header, so the same GDS gives the same .gds.gz. The .md5 names the bytes the DRC and LVS results belong to
+copy-gds: ## Copy and compress both GDS from the last LibreLane run to layout/ (without and with logo & filler), each with its MD5 checksum
+	rm -f $(LAY_DIR)/$(TOP).gds.gz $(LAY_DIR)/$(TOP)_logo_fill.gds.gz $(LAY_DIR)/$(TOP).gds.gz.md5 $(LAY_DIR)/$(TOP)_logo_fill.gds.gz.md5
 	mkdir -p $(LAY_DIR)/
 	cp -r $(FLOW_FINAL_DIR)/gds/$(TOP).gds $(LAY_DIR)/$(TOP).gds
 	cp -r $(FLOW_FINAL_DIR)/gds/$(TOP)_logo_fill.gds $(LAY_DIR)/$(TOP)_logo_fill.gds
-	gzip $(LAY_DIR)/$(TOP).gds $(LAY_DIR)/$(TOP)_logo_fill.gds
+	gzip -n $(LAY_DIR)/$(TOP).gds $(LAY_DIR)/$(TOP)_logo_fill.gds
+	cd $(LAY_DIR) && md5sum $(TOP).gds.gz > $(TOP).gds.gz.md5 && md5sum $(TOP)_logo_fill.gds.gz > $(TOP)_logo_fill.gds.gz.md5
 .PHONY: copy-gds
 
 copy-netlist: ## Copy final spice, pnl and nl netlists, the nominal SPEF and the SDC from the last LibreLane run to netlist/
@@ -406,11 +408,12 @@ build-macros: ## Build all enabled macros (counter and inverter)
 .PHONY: build-macros
 
 # Reruns only ChipFinish.Logo and ChipFinish.Fill on the last LibreLane run, which has to be a complete one, for example to try another FILLER without the rest of the flow
-add-logo-fill: ## Redo the chip logo and fill structures on the last LibreLane run and copy the GDS with logo & filler to layout/ (usage: make add-logo-fill [FILLER=<klayout|magic|gdsfill>])
+add-logo-fill: ## Redo the chip logo and fill structures on the last LibreLane run and copy the GDS with logo & filler and its MD5 checksum to layout/ (usage: make add-logo-fill [FILLER=<klayout|magic|gdsfill>])
 	$(LIBRELANE) -c CHIP_FINISH_FILLER=$(FILLER) --save-views-to $(FLOW_FINAL_DIR)/ --last-run --from ChipFinish.Logo --to ChipFinish.Fill
-	rm -f $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
+	rm -f $(LAY_DIR)/$(TOP)_logo_fill.gds.gz $(LAY_DIR)/$(TOP)_logo_fill.gds.gz.md5
 	cp -r $(FLOW_FINAL_DIR)/gds/$(TOP)_logo_fill.gds $(LAY_DIR)/$(TOP)_logo_fill.gds
-	gzip $(LAY_DIR)/$(TOP)_logo_fill.gds
+	gzip -n $(LAY_DIR)/$(TOP)_logo_fill.gds
+	cd $(LAY_DIR) && md5sum $(TOP)_logo_fill.gds.gz > $(TOP)_logo_fill.gds.gz.md5
 .PHONY: add-logo-fill
 
 # The flow leaves out its DRC steps, whose KLayout DRC trips on the pad ring (IHP-Open-PDK#683). The DRC targets check the GDS afterwards (klayout-drc*, gdscheck-drc* and magic-drc)
@@ -620,6 +623,7 @@ release: ## Copy the gds, netlist files and chip renders to the release folder (
 	mkdir -p $(RELEASE_DIR)/v.$(VERSION)/netlist
 	mkdir -p $(RELEASE_DIR)/v.$(VERSION)/img
 	cp -f $(LAY_DIR)/$(TOP)_logo_fill.gds.gz $(RELEASE_DIR)/v.$(VERSION)/gds/$(TOP)_logo_fill.gds.gz
+	cp -f $(LAY_DIR)/$(TOP)_logo_fill.gds.gz.md5 $(RELEASE_DIR)/v.$(VERSION)/gds/$(TOP)_logo_fill.gds.gz.md5
 	cp -r $(NET_SCH_DIR)/. $(RELEASE_DIR)/v.$(VERSION)/netlist/schematic
 	cp -r $(NET_LAY_DIR)/. $(RELEASE_DIR)/v.$(VERSION)/netlist/layout
 	cp -r $(NET_PNL_DIR)/. $(RELEASE_DIR)/v.$(VERSION)/netlist/pnl
