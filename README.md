@@ -642,7 +642,7 @@ To summarize the latest LibreLane run with `sak-run-summary.py` in `verification
 make run-summary
 ```
 
-It fails on an unfinished run, on a non-zero count and on a setup or hold violation. A `-` instead of a count means that the run skipped that check (`librelane-nodrc` skips both DRC steps). `make build-top` runs it last, so the outputs of a failing run are copied before it stops.
+It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-nodrc` skips both DRC steps), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` deletes `verification/reports/` first, so run `run-summary` after it.
 
 
 ### Copy the Final GDS

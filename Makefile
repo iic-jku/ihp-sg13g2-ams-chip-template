@@ -19,7 +19,7 @@ TOP = chip_top
 REQUIRED_PDK ?= ihp-sg13g2
 
 # Goals that do not read the PDK
-PDK_FREE_GOALS = help clean clean-all
+PDK_FREE_GOALS = help clean clean-all run-summary
 # template-only
 PDK_FREE_GOALS += project
 # /template-only
@@ -331,10 +331,11 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-misc-reportmanufacturability/manufacturability.rpt $(REPORT_DIR)/manufacturability.rpt
 .PHONY: copy-reports
 
-# Fails on an unfinished run, a DRC, LVS, antenna or routing count and a setup or hold violation. build-top runs it last, after the outputs of the run are copied
+# Fails on an unfinished run, a DRC, LVS, antenna or routing count and a setup or hold violation. build-top runs it last, after the outputs of the run are copied.
+# --max 0 lists every step, so that the slowest steps are those of the whole run and not of its first 20
 run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times) in verification/reports/run_summary.txt with sak-run-summary.py, fails on a finding
 	mkdir -p $(REPORT_DIR)/
-	sak-run-summary.py $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; cat $(REPORT_DIR)/run_summary.txt; exit $$status
+	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; cat $(REPORT_DIR)/run_summary.txt; exit $$status
 .PHONY: run-summary
 
 copy-gds: ## Copy and compress both GDS from the last LibreLane run to layout/ (without and with logo & filler)
