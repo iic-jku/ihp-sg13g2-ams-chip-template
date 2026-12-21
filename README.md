@@ -279,6 +279,8 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     ├─ irdrop.rpt
 │     ├─ lvs.netgen.rpt
 │     ├─ manufacturability.rpt
+│     ├─ metrics.csv
+│     ├─ metrics.json
 │     ├─ run_summary.txt
 │     ├─ sim_gl_power_cocotb.rpt
 │     ├─ stapostpnr_*.rpt
@@ -599,8 +601,9 @@ Additional targets are available for different DRC configurations:
 - `make librelane-nodrc` – run LibreLane without DRC checks
 - `make librelane-magicdrc` – run LibreLane with only Magic DRC checks
 - `make librelane-klayoutdrc` – run LibreLane with only KLayout DRC checks
+- `make librelane-synth` – run LibreLane up to synthesis and its checks (Verilator lint, Yosys, unmapped cells), which takes seconds and finds RTL that does not synthesize before a full run
 
-These targets are also available for the digital macros. After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`.
+These targets are also available for the digital macros. After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `librelane-synth` saves none, so run the full flow again before the copy targets: `copy-reports` and `add-logo-fill` read the last run and fail on a synthesis-only one, and `copy-gds`, `copy-netlist` and `copy-render` would copy the views of an older run from `flow/final/`.
 
 
 ### View the Design
@@ -622,7 +625,7 @@ These commands are also available for the digital macros.
 
 ### Copy Important Reports
 
-To copy the Yosys synthesis checks, antenna reports, post-PnR timing summary, per-corner power reports, IR-drop report, LVS report, and manufacturability report from the latest LibreLane run into `verification/reports/`, run:
+To copy the Yosys synthesis checks, antenna reports, post-PnR timing summary, per-corner power reports, IR-drop report, LVS report, manufacturability report, and the metrics of the run (`metrics.json` and `metrics.csv`, every count, slack and area the flow measured) from the latest LibreLane run into `verification/reports/`, run:
 
 ```sh
 make copy-reports
