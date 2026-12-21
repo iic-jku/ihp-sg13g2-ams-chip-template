@@ -111,6 +111,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │  ├─ 📁 sizing/
 │  ├─ 📁 verilog/
 │  ├─ floorplan.md
+│  ├─ info.json
 │  ├─ pinout.md
 │  ├─ README.md
 │  └─ specifications.md
@@ -168,8 +169,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     └─ README.md
 ├─ 📁 layout/
 │  ├─ chip_top.gds.gz
-│  ├─ chip_top_logo_fill.gds.gz
-│  └─ info.json
+│  └─ chip_top_logo_fill.gds.gz
 ├─ 📁 LICENSES/
 │  ├─ Apache-2.0.txt
 │  ├─ LicenseRef-EUROPRACTICE.txt
@@ -1237,14 +1237,14 @@ make all
 
 ### IHP Submission Metadata
 
-IHP asks for an `info.json` beside the GDS of an Open-Silicon MPW chip. To write it to `layout/info.json` from `layout/chip_top_logo_fill.gds.gz`, run:
+A design repository of the IHP Open-Silicon MPW keeps its metadata in `doc/info.json`. To write it from `layout/chip_top_logo_fill.gds.gz`, run:
 
 ```sh
-make info-json
-make info-json INFO_NAME=<name> INFO_REPOSITORY=<url> VERSION=<version>
+make info-json INFO_ID=<id>
+make info-json INFO_ID=<id> INFO_NAME=<name> INFO_REPOSITORY=<url> VERSION=<version>
 ```
 
-`sak-ihp-info-json.py` takes the die size (`sealring_x`, `sealring_y`) from the `prBoundary` of the top cell and refuses a seal ring that is missing or not centered in it, takes the top cell from the GDS, the PDK commit from `$PDK_ROOT/$PDK/COMMIT`, the process from `$PDK` and the image tag from the container, so run it in the container the chip was signed off in. `INFO_NAME` defaults to the top cell and `INFO_REPOSITORY` to the URL of the git remote `origin`. The release block names `release/v.<VERSION>/gds/chip_top_logo_fill.gds.gz`.
+IHP assigns the ID, and its catalog workflow rejects a file without one, so `INFO_ID` has no default. `sak-ihp-info-json.py` takes the die size (`sealring_x`, `sealring_y`) from the `prBoundary` of the chip and refuses a layout whose seal ring is not a closed ring 32.2 um inside it, takes the top cell from the GDS, the PDK commit from `$PDK_ROOT/$PDK/COMMIT`, the process from `$PDK` and the image tag from the container, so run it in the container the chip was signed off in. `INFO_NAME` defaults to the top cell, `chip_top_logo_fill`, and `INFO_REPOSITORY` to the URL of the git remote `origin` without credentials. The release block names `release/v.<VERSION>/gds/chip_top_logo_fill.gds.gz`, which `make release` writes.
 
 
 ### Release

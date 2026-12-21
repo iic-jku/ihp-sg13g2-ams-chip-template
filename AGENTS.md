@@ -54,7 +54,7 @@ make gdscheck-drc CELL=<cell>      # gdscheck DRC of layout/<cell>.gds.gz
 make check-macro-xor               # XOR of each macro and IP block in the chip GDS against its own GDS
 make check-via-redundancy          # single cuts that open a net in the chip's wiring, a report that never fails
 make check-current-density         # DC current of every wire and cut against the PDK limits, from the current budget
-make info-json                     # layout/info.json for the IHP upload, from the GDS and the PDK of the container
+make info-json INFO_ID=<id>        # doc/info.json for the IHP Open-Silicon MPW, from the GDS and the PDK of the container
 make regression                    # the CI smoke test
 make -C macros/counter lint-verilog-all     # Verilator lint (template macro)
 make -C macros/counter sim-rtl-verilog      # Icarus Verilog testbench
