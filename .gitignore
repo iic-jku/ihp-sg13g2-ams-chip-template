@@ -36,6 +36,7 @@ sim_build/
 /netlist/schematic/chip_top_magic.spice
 /verification/lvs/chip_top.klayout.lvs/
 /verification/lvs/chip_top.magic.lvs/
+/verification/xor/
 /schematic/xschem/simulations
 /testbenches/xschem/simulations
 /macros/*/verification/cace/_runs

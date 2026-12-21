@@ -270,6 +270,7 @@ The [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template
 | `make build-top`    | Run LibreLane on the top-level with logos and fill structures, copy back all artifacts, and render the final GDS. |
 | `make build-all`    | Init submodules, build bondpad, build RF pad, build logos, build macros, and build top-level.             |
 | `make klayout-verify` / `magic-verify` | Run DRC, LVS, and PEX with KLayout, or LVS and PEX with Magic, for a given cell.   |
+| `make check-macro-xor` | XOR each macro and IP block in the chip GDS against the GDS it comes from. |
 | `make klayout-lvs` / `magic-lvs` (`CELL=chip_top_logo_fill`) | Run the top-level LVS of the chip GDS against the transistor-level reference netlist that `scripts/lvs_top.py` builds (see @sec-top-lvs). |
 | `make gdscheck-drc` (`DRC_LEVEL=<precheck|macro|regular>`, `GDSCHECK_SUITE=<suite>` or `GDSCHECK_DECKS=<decks>`) | Run the standalone gdscheck DRC for a given cell. |
 | `make check-via-redundancy` | Report the single cuts whose failure opens a net in the chip's wiring (see @sec-top-reliability).  |

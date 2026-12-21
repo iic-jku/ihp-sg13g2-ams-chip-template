@@ -144,6 +144,7 @@ LVS_RPT_DIR     		:= verification/lvs
 DRC_RPT_DIR     		:= verification/drc
 VIA_RPT_DIR     		:= verification/via_redundancy
 CURRENT_RPT_DIR 		:= verification/current_density
+XOR_RPT_DIR     		:= verification/xor
 REPORT_DIR      		:= verification/reports
 LIBRELANE_DIR   		:= flow/librelane
 CURRENT_DIR     		:= flow/current_density
@@ -624,6 +625,27 @@ magic-verify: ## Verify CELL cell with Magic, LVS and PEX (usage: make magic-ver
 # ================================================================================================
 
 
+# Macro XOR Target
+# The macros and IP blocks that flow/librelane/config.yaml merges into the chip GDS (MACROS and EXTRA_GDS), each as <cell>:<GDS it comes from>
+MACRO_GDS := \
+	counter_top:$(MACROS_DIR)/counter/final/gds/counter_top.gds \
+	inverter_top:$(MACROS_DIR)/inverter/final/gds/inverter_top.gds \
+	RM_IHPSG13_1P_1024x32_c2_bm_bist:$(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_sram/gds/RM_IHPSG13_1P_1024x32_c2_bm_bist.gds \
+	sg13g2_ip__jku:$(IP_DIR)/sg13g2_ip__jku/final/gds/sg13g2_ip__jku.gds \
+	sg13g2_ip__jku_names:$(IP_DIR)/sg13g2_ip__jku_names/final/gds/sg13g2_ip__jku_names.gds \
+	sg13g2_ip__template_name:$(IP_DIR)/sg13g2_ip__template_name/final/gds/sg13g2_ip__template_name.gds \
+	sg13g2_ip__bondpad_70x70:$(IP_DIR)/sg13g2_ip__bondpad_70x70/final/gds/sg13g2_ip__bondpad_70x70.gds
+
+check-macro-xor: ## XOR each macro and IP block in the TOP cell with logo and filler against the GDS it comes from, fails on a geometry difference
+	mkdir -p $(XOR_RPT_DIR)
+	@status=0; for m in $(MACRO_GDS); do \
+		echo "check-macro-xor: $${m%%:*}"; \
+		sak-gds-xor.py -c $${m%%:*} -o $(XOR_RPT_DIR)/$${m%%:*}.xor.gds $(LAY_DIR)/$(TOP)_logo_fill.gds.gz $${m#*:} || status=1; \
+	done; exit $$status
+.PHONY: check-macro-xor
+# ================================================================================================
+
+
 # Via Redundancy and Current Density Targets
 # Every cell but the chip's own wiring (TOP and its VIA_* cells) is a black box, the macros, IPs and library cells have checks of their own
 check-via-redundancy: ## Report the single cuts whose failure opens a net in the wiring of the TOP cell with logo and filler, a report that never fails
@@ -649,6 +671,7 @@ bondplan: ## Generate the bondplan (die in package + bondwires + pin table) in p
 all: ## Lint, build, verify, simulate and package the whole chip
 	$(MAKE) lint-verilog
 	$(MAKE) build-all
+	$(MAKE) check-macro-xor
 # Magic stops on the foundry cells of the chip, so its DRC stays out until they are clean
 #	$(MAKE) magic-drc CELL=$(TOP)
 #	$(MAKE) magic-drc CELL=$(TOP)_logo_fill
@@ -741,6 +764,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) librelane-nodrc
 # 	gdscheck and KLayout DRC of the chip GDS this run built, so that a PDK or tool update that breaks the routing, the fill or a rule deck fails the regression.
 	$(MAKE) copy-gds
+	$(MAKE) check-macro-xor
 	$(MAKE) gdscheck-drc-regular
 	$(MAKE) klayout-drc-minimum
 # 	Via redundancy and current density of the same chip GDS, the latter from the current views the macros wrote above.
@@ -761,7 +785,7 @@ clean: ## Delete all generated chip top-level files and folders (LibreLane runs,
 	rm -rf $(LAY_DIR)
 	rm -rf $(NET_SCH_DIR) $(NET_LAY_DIR) $(NET_PEX_DIR) $(NET_PNL_DIR) $(NET_NL_DIR) $(NET_SPICE_DIR) $(NET_SPEF_DIR) $(NET_SDC_DIR)
 	rm -rf $(RENDER_IMG_DIR)
-	rm -rf $(DRC_RPT_DIR) $(LVS_RPT_DIR) $(VIA_RPT_DIR) $(CURRENT_RPT_DIR) $(REPORT_DIR)
+	rm -rf $(DRC_RPT_DIR) $(LVS_RPT_DIR) $(VIA_RPT_DIR) $(CURRENT_RPT_DIR) $(XOR_RPT_DIR) $(REPORT_DIR)
 	rm -rf $(XSCHEM_SCH_DIR)/simulations $(XSCHEM_TB_DIR)/simulations
 	rm -rf $(SIM_PLOT_DIR)/data $(SIM_PLOT_DIR)/figures $(SIM_PLOT_DIR)/__pycache__
 	rm -rf $(COCOTB_DIR)/sim_build
