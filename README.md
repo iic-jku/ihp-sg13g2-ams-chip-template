@@ -168,7 +168,8 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     └─ README.md
 ├─ 📁 layout/
 │  ├─ chip_top.gds.gz
-│  └─ chip_top_logo_fill.gds.gz
+│  ├─ chip_top_logo_fill.gds.gz
+│  └─ info.json
 ├─ 📁 LICENSES/
 │  ├─ Apache-2.0.txt
 │  ├─ LicenseRef-EUROPRACTICE.txt
@@ -1232,6 +1233,18 @@ Runs `build-all` first, followed by the regular KLayout and gdscheck DRC of the 
 ```sh
 make all
 ```
+
+
+### IHP Submission Metadata
+
+IHP asks for an `info.json` beside the GDS of an Open-Silicon MPW chip. To write it to `layout/info.json` from `layout/chip_top_logo_fill.gds.gz`, run:
+
+```sh
+make info-json
+make info-json INFO_NAME=<name> INFO_REPOSITORY=<url> VERSION=<version>
+```
+
+`sak-ihp-info-json.py` takes the die size (`sealring_x`, `sealring_y`) from the `prBoundary` of the top cell and refuses a seal ring that is missing or not centered in it, takes the top cell from the GDS, the PDK commit from `$PDK_ROOT/$PDK/COMMIT`, the process from `$PDK` and the image tag from the container, so run it in the container the chip was signed off in. `INFO_NAME` defaults to the top cell and `INFO_REPOSITORY` to the URL of the git remote `origin`. The release block names `release/v.<VERSION>/gds/chip_top_logo_fill.gds.gz`.
 
 
 ### Release

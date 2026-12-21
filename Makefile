@@ -713,6 +713,22 @@ all: ## Lint, build, verify, simulate and package the whole chip
 # ================================================================================================
 
 
+# IHP Submission Target
+# Name and repository of the chip in layout/info.json, the repository defaults to the URL of the git remote origin
+# Override with: make info-json INFO_NAME=<name> INFO_REPOSITORY=<url>
+INFO_NAME       ?= $(TOP)
+INFO_REPOSITORY ?= $(shell git remote get-url origin 2>/dev/null | sed -e 's|^git@github.com:|https://github.com/|' -e 's|\.git$$||')
+
+# Reads the die size, the top cell, the PDK commit and the image tag, so run it in the container the chip was signed off in
+info-json: ## Write layout/info.json, the metadata IHP asks for beside the GDS, from the TOP cell with logo and filler (usage: make info-json [INFO_NAME=<name>] [INFO_REPOSITORY=<url>] [VERSION=<version>])
+	sak-ihp-info-json.py --name $(INFO_NAME) --design-type M --license "Apache-2.0 WITH SHL-2.1" --repository "$(INFO_REPOSITORY)" \
+		--release-version v.$(VERSION) --release-gds $(RELEASE_DIR)/v.$(VERSION)/gds/$(TOP)_logo_fill.gds.gz \
+		-o $(LAY_DIR)/info.json $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
+	cat $(LAY_DIR)/info.json
+.PHONY: info-json
+# ================================================================================================
+
+
 # Release Target
 release: ## Copy the gds, netlist files and chip renders to the release folder and write the MD5 checksum of the gds (usage: make release VERSION=<version>)
 	mkdir -p $(RELEASE_DIR)/v.$(VERSION)/gds
