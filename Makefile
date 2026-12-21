@@ -672,8 +672,6 @@ lec: ## Prove the chip netlist equivalent to the RTL with EQY, the macros, the S
 
 
 # Analog Net Target
-# A digital flow buffers an analog net or puts a diode on it like any other net, and a net that synthesis renamed is no longer protected by
-# its name in RSZ_DONT_TOUCH_LIST, while the flow's own LVS passes. The standard cells come from the Liberty file of STD_CELL_LIBRARY
 check-analog-nets: ## Check that each analog net of RSZ_DONT_TOUCH_LIST reaches only its pad and macro pins in the chip netlist, no standard cell
 	sak-check-analog-nets.py -v -c $(LIBRELANE_DIR)/config.yaml $(NET_NL_DIR)/$(TOP).nl.v
 .PHONY: check-analog-nets
