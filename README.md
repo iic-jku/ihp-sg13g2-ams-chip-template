@@ -1004,7 +1004,7 @@ To XOR each macro and IP block in `layout/chip_top_logo_fill.gds.gz` against the
 make check-macro-xor
 ```
 
-It compares each cell flat with `sak-gds-xor.py` and fails on any difference, which it writes to `verification/xor/<cell>.xor.gds` to load over the layout in KLayout. A difference means that the chip carries another copy of the cell than the one that was verified on its own: a macro rebuilt after the chip run, or a cell the flow changed when it merged the GDS. `MACRO_GDS` in the `Makefile` lists the cells, so a new macro adds its line there. `make all` runs it right after `build-all`.
+It compares the shapes of each cell flat with `sak-gds-xor.py`, layer by layer, and fails on any geometry difference, which it writes to `verification/xor/<cell>.xor.gds` to load over the layout in KLayout. Labels are not compared, the top-level LVS reads the pin names. The cell is found by its name, so it checks the copy of that name in the chip GDS. A difference means that the chip carries another copy of the cell than the one that was verified on its own: a macro rebuilt after the chip run, or a cell the flow changed when it merged the GDS. `MACRO_GDS` in the `Makefile` lists the cells, so a new macro adds its line there. `make all` runs it right after `build-all`.
 
 
 ### Build Xschem PEX Symbol
@@ -1304,6 +1304,7 @@ The following tools and flows are checked:
 | Top-level LVS with KLayout and Magic + Netgen (`scripts/lvs_top.py` + `sak-lvs.sh -k` and `-m -H`) | `klayout-lvs` and `magic-lvs` of `chip_top_logo_fill`, on the GDS of the run, after `copy-netlist` |
 | Magic LEF export + LIB + Verilog stub + `sak-render.py` render | inverter `build-top` |
 | `sak-via-redundancy.py` | inverter, counter and chip `check-via-redundancy` |
+| `sak-gds-xor.py` (each macro and IP block in the chip GDS against its own GDS) | chip `check-macro-xor` on the `chip_top_logo_fill.gds.gz` of the run, after `copy-gds` |
 | `sak-current-density.py` (current views, check of a macro and of the chip) | inverter and counter `current-view`, inverter, counter and chip `check-current-density` |
 | Verilator lint | counter `lint-verilog-all`, chip `lint-verilog` |
 | Icarus Verilog (`iverilog`/`vvp`) | counter `sim-rtl-verilog` |

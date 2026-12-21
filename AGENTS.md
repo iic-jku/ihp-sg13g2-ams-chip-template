@@ -50,6 +50,7 @@ make magic-lvs CELL=<cell>         # the same with Magic + Netgen
 make klayout-verify CELL=<cell>    # KLayout DRC, LVS and PEX of layout/<cell>.gds.gz
 make magic-verify CELL=<cell>      # Magic/Netgen LVS and Magic PEX, its DRC is commented out
 make gdscheck-drc CELL=<cell>      # gdscheck DRC of layout/<cell>.gds.gz
+make check-macro-xor               # XOR of each macro and IP block in the chip GDS against its own GDS
 make check-via-redundancy          # single cuts that open a net in the chip's wiring, a report that never fails
 make check-current-density         # DC current of every wire and cut against the PDK limits, from the current budget
 make regression                    # the CI smoke test
