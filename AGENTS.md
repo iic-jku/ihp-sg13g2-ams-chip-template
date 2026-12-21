@@ -36,7 +36,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 
 ```sh
 make help                          # targets and variables
-make all                           # lint-verilog, build-all, check-macro-xor, regular KLayout and gdscheck DRC of chip_top_logo_fill, via redundancy, current density, top-level LVS, sim-all, bondplan
+make all                           # lint-verilog, build-all, lec, check-macro-xor, regular KLayout and gdscheck DRC of chip_top_logo_fill, via redundancy, current density, top-level LVS, sim-all, bondplan
 make build-all                     # submodules, bondpad, RF pad, logos, macros, build-top
 make build-top                     # librelane-nodrc with logo and fill, copy reports, manifest, copy both GDS/netlists/render, render-gds, run-summary
 make add-logo-fill FILLER=gdsfill  # redo only logo and fill on the last LibreLane run (FILLER: klayout, magic or gdsfill)
