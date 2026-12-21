@@ -4,8 +4,8 @@
 # make lec links gate.nl.v to LEC_NETLIST, stdcell.lib.gz to the typical Liberty file of the PDK and io.v and
 # sram.lib.gz to the views of the IO cells and the SRAM, then runs in this folder:
 # eqy -f -d work chip_top.eqy
-# The macros, the SRAM and the digital pads are black boxes on both sides. EQY cannot compare inout ports,
-# so the analog macros and pads are left out, the top-level LVS checks their connections.
+# The macros, the SRAM and the IO cells are black boxes on both sides, and each of their pins becomes a port,
+# so the proof covers every connection to them, the analog ones included.
 
 [gold]
 plugin -i slang
@@ -17,13 +17,11 @@ read_verilog -lib ../../ip/sg13g2_ip__jku/final/vh/sg13g2_ip__jku.vh ../../ip/sg
 read_slang --top chip_top ../../rtl/chip_top.sv ../../rtl/chip_core.sv
 hierarchy -check -top chip_top
 proc
-# Cells without logic, which only one side lists: supply pads, pad ring fillers, bondpads and logos
+# Cells without logic, which only one side lists: supply pads, pad ring corners, fillers and power cuts, bondpads and logos
 delete t:sg13g2_IOPad*Vdd t:sg13g2_IOPad*Vss t:sg13g2_Corner t:sg13g2_Filler* t:sg13g2_Powercut* t:sg13g2_ip__*
 flatten -noscopeinfo
-# The analog macros and pads, whose ports are inout
-delete t:inverter_top t:sg13g2_IOPadAnalog
-# Each pin of the other black boxes becomes a port named <instance>.<pin>: its inputs are proved, its outputs are free inputs of both sides
-expose -evert t:counter_top t:RM_IHPSG13_* t:sg13g2_IOPad*
+# Each pin of the black boxes becomes a port named <instance>.<pin>: its inputs are proved, its outputs are free inputs of both sides
+expose -evert t:counter_top t:inverter_top t:RM_IHPSG13_* t:sg13g2_IOPad*
 # Fails if a cell other than the logic of Yosys is left, a black box the lines above do not name
 select -assert-none t:* t:$* %d
 delete =A:blackbox
@@ -42,8 +40,7 @@ read_verilog gate.nl.v
 delete t:sg13g2_IOPad*Vdd t:sg13g2_IOPad*Vss t:sg13g2_Corner t:sg13g2_Filler* t:sg13g2_Powercut* t:sg13g2_ip__*
 hierarchy -check -top chip_top
 flatten -noscopeinfo
-delete t:inverter_top t:sg13g2_IOPadAnalog
-expose -evert t:counter_top t:RM_IHPSG13_* t:sg13g2_IOPad*
+expose -evert t:counter_top t:inverter_top t:RM_IHPSG13_* t:sg13g2_IOPad*
 # Also fails on a standard cell without a model that stayed a black box
 select -assert-none t:* t:$* %d
 delete =A:blackbox

@@ -187,6 +187,7 @@ help: ## Show this help message
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
 	@echo 'VERSION defaults to $(VERSION). Used by the release target.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
+	@echo 'LEC_NETLIST selects the unpowered netlist for lec (default: $(NET_NL_DIR)/$(TOP).nl.v).'
 	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help, clean, clean-all and run-summary aborts if $$PDK differs.'
 # template-only
 	@echo 'NAME names the new chip for the project target, which needs no PDK either: a lowercase letter followed by lowercase letters, digits or underscores.'
@@ -648,7 +649,7 @@ check-macro-xor: ## XOR each macro and IP block in the TOP cell with logo and fi
 
 # Logic Equivalence Check Target
 LEC_DIR := flow/eqy
-# Netlist that lec proves against the RTL (default: the netlist of copy-netlist)
+# Unpowered netlist that lec proves against the RTL (default: the netlist of copy-netlist)
 # Override with: make lec LEC_NETLIST=<netlist>
 LEC_NETLIST ?= $(NET_NL_DIR)/$(TOP).nl.v
 LEC_LIB     := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib.gz
@@ -656,7 +657,7 @@ LEC_IO      := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_io/verilog/sg13g2_io.v
 LEC_SRAM    := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_typ_1p20V_25C.lib.gz
 
 # $(TOP).eqy reads the netlist and the PDK views under fixed names, so lec links them next to it
-lec: ## Prove the chip netlist equivalent to the RTL with EQY, macros, SRAM and digital pads as black boxes, analog macros and pads left out (usage: make lec [LEC_NETLIST=<netlist>])
+lec: ## Prove the chip netlist equivalent to the RTL with EQY, the macros, the SRAM and the IO cells as black boxes (usage: make lec [LEC_NETLIST=<netlist>])
 	@if [ ! -f $(LEC_NETLIST) ]; then \
 		echo "No netlist $(LEC_NETLIST) found. Run 'make build-top' (or 'make copy-netlist') first."; \
 		exit 1; \

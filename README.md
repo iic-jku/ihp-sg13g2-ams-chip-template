@@ -1005,10 +1005,10 @@ To prove the chip netlist `netlist/nl/chip_top.nl.v` equivalent to the RTL (`rtl
 
 ```sh
 make lec
-make lec LEC_NETLIST=<netlist>   # another netlist
+make lec LEC_NETLIST=<netlist>   # another unpowered netlist
 ```
 
-`flow/eqy/chip_top.eqy` reads the RTL with yosys-slang and the netlist with the cell functions of the Liberty file, the same way as the `lec` of the counter (see [macros/counter/README.md](macros/counter/README.md)). On both sides the macros, the SRAM and the digital pads are black boxes, whose pins become ports: the proof covers the glue logic of `chip_core`, the tie-offs and every connection to a pin of these black boxes, the buffers and the clock tree of the flow included. The analog macros and pads are left out, since EQY cannot compare `inout` ports, and the [top-level LVS](#top-level-layout-versus-schematic-lvs) checks their connections. The cells without logic (supply pads, pad ring fillers, bondpads, logos) are removed. All of it is one partition, which the chip proves in about a second. `make all` runs it after `build-all`, so on the netlist of that build. A new macro adds its stub to the `read_verilog -lib` lines of both sides, and its cell to the `expose -evert` lines, or for an analog macro to the `delete` lines.
+`flow/eqy/chip_top.eqy` reads the RTL with yosys-slang and the netlist with the cell functions of the Liberty file, the same way as the `lec` of the counter (see [macros/counter/README.md](macros/counter/README.md)). On both sides the macros, the SRAM and the IO cells are black boxes, whose pins become ports: the proof covers the glue logic of `chip_core`, the tie-offs and every connection to a pin of these black boxes, the analog ones included, and the buffers and the clock tree of the flow. One kind of change passes: an extra connection between two `inout` pins that the RTL leaves open, such as the unused `padbare` pins of two analog pads. The cells without logic (supply pads, pad ring corners, fillers and power cuts, bondpads, logos) are removed. All of it is one partition, which the chip proves in about a second. `make all` runs it after `build-all`, so on the netlist of that build. A new macro adds its stub to the `read_verilog -lib` lines of both sides, and its cell to the `expose -evert` lines.
 
 
 ### Check the Macros in the Chip GDS
