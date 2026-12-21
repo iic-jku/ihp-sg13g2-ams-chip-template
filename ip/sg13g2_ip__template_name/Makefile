@@ -111,8 +111,6 @@ clean: ## Remove generated outputs and reports
 
 
 # Build Target
-# Logo is drawn on $(LAYER). Override with LAYER=<name>.
-# Boundary layers: prBoundary (189/0) and NoMetFiller (160/0).
 logo: ## Generate GDS from image using Python script
 	mkdir -p $(GDS_DIR)
 	python3 script/img2lay.py $(IMG_FILE) $(GDS_DIR)/$(TOP).gds --cellname $(TOP) --invert --merge --pixel-size $(PIXEL_SIZE) --block-size $(BLOCK_SIZE) --foreground $(LAYER) --boundary prBoundary NoMetFiller

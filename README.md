@@ -651,7 +651,7 @@ make copy-reports
 This only works if the latest run completed without errors. This command is also available for the digital macros.
 
 > [!NOTE]
-> The Magic and KLayout DRC reports of the flow are not copied, since `make build-top` runs `librelane-nodrc`: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring ([IHP-Open-PDK#683](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/683#issuecomment-4065791975)). The [DRC targets](#design-rule-check-drc) check the GDS afterwards.
+> The Magic and KLayout DRC reports of the flow are not copied, since `make build-top` runs `librelane-nodrc`: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring ([IHP-Open-PDK#683](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/683#issuecomment-4065791975)). The [DRC targets](#design-rule-check-drc) check the GDS afterwards. The two lines of `copy-reports` that copy `drc.magic.rpt` and `drc.klayout.json` are commented out, and they work after `librelane`, `librelane-magicdrc` or `librelane-klayoutdrc`, which run the DRC steps.
 
 
 ### Record the Build
@@ -1178,7 +1178,7 @@ DRC and LVS miss two failures that wear a chip out: a lone via that opens a net 
 make check-via-redundancy
 ```
 
-At the top level it checks the wiring of `chip_top`. Every other cell is a black box, of which only the pin shapes stay: the macros run the check on themselves, and the IO cells, the IPs and the library cells are not the chip's own wiring. LibreLane routes signal nets with single vias, so most of the reported cuts are on signal nets. In a leaf cell (a cell without subcells, as library cells are) a pin is the whole metal its pin shape sits on, since the GDS pin shapes of IHP's standard cells cover only part of their LEF pins. Both checks name the black boxes that drop a connection the parent makes: a cell without pin shapes under a dangling cut, or parent metal on the metal of a black box placed at most 50 times (a macro) outside its pins. The outputs are `verification/via_redundancy/chip_top_logo_fill_via_redundancy.rpt` and the marker database `chip_top_logo_fill_via_redundancy.lyrdb` for the marker browser of KLayout.
+At the top level it checks the wiring of `chip_top`, with the via cells `VIA_*` that LibreLane writes. Every other cell is a black box, of which only the pin shapes stay: the macros run the check on themselves, and the IO cells, the IPs and the library cells are not the chip's own wiring. LibreLane routes signal nets with single vias, so most of the reported cuts are on signal nets. In a leaf cell (a cell without subcells, as library cells are) a pin is the whole metal its pin shape sits on, since the GDS pin shapes of IHP's standard cells cover only part of their LEF pins. Both checks name the black boxes that drop a connection the parent makes: a cell without pin shapes under a dangling cut, or parent metal on the metal of a black box placed at most 50 times (a macro) outside its pins. The outputs are `verification/via_redundancy/chip_top_logo_fill_via_redundancy.rpt` and the marker database `chip_top_logo_fill_via_redundancy.lyrdb` for the marker browser of KLayout.
 
 **Current density** (`sak-current-density.py`) checks the time-averaged DC current of every wire and cut against the limits of the process for 11 years at 105 C, for example 2 mA per µm of width on Metal2 to Metal5 and 0.4 mA per Via1. No DRC deck checks electromigration. An element above its limit stops the flow:
 

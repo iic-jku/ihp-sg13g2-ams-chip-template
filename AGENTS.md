@@ -78,7 +78,7 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 
 ## Conventions
 
-- Makefile targets carry a `## <description>` comment on the rule line (that is what `make help` prints) and a `.PHONY:` line. Overridable variables use `?=` with a `# Override with: make <target> VAR=<value>` comment above them.
+- Makefile targets carry a `## <description>` comment on the rule line (that is what `make help` prints) and a `.PHONY:` line, and no comment above the rule line: what a target does and why goes into the `README.md` of its folder or into `tutorial/index.qmd`. A recipe line that looks wrong without its reason (a commented-out line, a `-` that ignores an exit status) carries one short comment right above it. Section headers and a one-line description above a variable stay. Overridable variables use `?=` with a `# Override with: make <target> VAR=<value>` comment above them.
 - A new target that does not read the PDK goes into `PDK_FREE_GOALS`, every other target inherits the guard.
 - Verification and simulation targets take `CELL=<cell>` (default `TOP`) to work on a subcell.
 - New macro: run `make macro FROM=<macro> NAME=<name>` in `macros/` (`NAME` is a lowercase identifier), then register it in every place listed under "Register the Macro at the Chip Top-Level" in `macros/README.md`. There is no central macro list. `.gitignore` and `REUSE.toml` already cover `macros/*/`.

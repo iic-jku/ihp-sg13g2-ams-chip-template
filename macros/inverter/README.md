@@ -291,6 +291,8 @@ The `sim-cace` target runs these parameter sets in sequence, in one CACE run:
 - `ac_mc_params`
 - `ac_params`
 
+The one run lists every result in its `summary.md`. The parameters run one at a time (`--parallel-parameters 1`) and in this order, since `ac_mm_params` and `ac_mc_params` both write `verification/cace/scripts/inverter_tb_ac.csv` and the file has to keep the Monte Carlo data.
+
 The summary of the run and selected result plots are copied to `verification/cace/results/inverter/`. At the end, `_runs`, `_docs`, and `netlist` under `verification/cace/` are removed.
 
 Run with:
