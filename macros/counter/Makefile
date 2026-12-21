@@ -372,6 +372,12 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, DRC, LVS and manufact
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-misc-reportmanufacturability/manufacturability.rpt $(REPORT_DIR)/manufacturability.rpt
 .PHONY: copy-reports
 
+# Fails on an unfinished run, a DRC, LVS, antenna or routing count and a setup or hold violation. build-top runs it last, after the outputs of the run are copied
+run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times) in verification/run_summary.txt with sak-run-summary.py, fails on a finding
+	mkdir -p $(REPORT_DIR)/
+	sak-run-summary.py $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; cat $(REPORT_DIR)/run_summary.txt; exit $$status
+.PHONY: run-summary
+
 copy-final: ## Copy final output gds, lef, lib, nl, pnl, sdc, sdf, spef, and vh folders from the last LibreLane run to final/
 	rm -rf $(FINAL_DIR)/
 	mkdir -p $(FINAL_DIR)/
@@ -451,7 +457,7 @@ build-fpga: ## Build target for FPGA usage
 	@$(MAKE) -C fpga all
 .PHONY: build-fpga
 
-build-top: ## Build macro (run LibreLane with KLayout & Magic DRC checks, copy reports, copy final files, copy netlists, generate XSPICE model, copy render, and render final GDS)
+build-top: ## Build macro (run LibreLane with KLayout & Magic DRC checks, copy reports, copy final files, copy netlists, generate XSPICE model, copy render, render final GDS, and summarize the run)
 	$(MAKE) librelane
 	$(MAKE) copy-reports
 	$(MAKE) copy-final
@@ -459,6 +465,7 @@ build-top: ## Build macro (run LibreLane with KLayout & Magic DRC checks, copy r
 	$(MAKE) generate-xspice
 	$(MAKE) copy-render
 	$(MAKE) render-gds
+	$(MAKE) run-summary
 #	$(MAKE) librelane-openroad
 .PHONY: build-top
 # ================================================================================================

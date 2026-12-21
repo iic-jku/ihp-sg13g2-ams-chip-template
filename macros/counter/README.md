@@ -149,6 +149,7 @@
 │  ├─ drc.klayout.json
 │  ├─ lvs.netgen.rpt
 │  ├─ manufacturability.rpt
+│  ├─ run_summary.txt
 │  ├─ sim_gl_power_cocotb.rpt
 │  ├─ stat.rpt
 │  ├─ yosys_post_dff.rpt
@@ -487,6 +488,17 @@ make copy-reports
 This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors.
 
 
+### Summarize the Run
+
+To summarize the latest LibreLane run with `sak-run-summary.py` in `verification/run_summary.txt` (setup and hold slack per corner, the DRC, LVS, antenna and routing counts, the area, the slowest steps and the final views), run:
+
+```sh
+make run-summary
+```
+
+It fails on an unfinished run, on a non-zero count and on a setup or hold violation. A `-` instead of a count means that the run skipped that check (`librelane-magicdrc` skips the KLayout DRC). `make build-top` runs it last, so the outputs of a failing run are copied before it stops.
+
+
 ### Copy the Final Folders
 
 To copy the latest GDS, LEF, LIB, NL, PNL, SDC, SDF, SPEF, and VH from `flow/final/` into `final/`, run:
@@ -563,7 +575,7 @@ make -C fpga BOARD=ulx3s all            # the whole flow on another board
 
 ### Build Top
 
-To build the macro with LibreLane, copy its reports, copy final folders, copy netlists, generate the XSPICE model, copy the render, and render the final GDS, run:
+To build the macro with LibreLane, copy its reports, copy final folders, copy netlists, generate the XSPICE model, copy the render, render the final GDS, and summarize the run, run:
 
 ```sh
 make build-top
