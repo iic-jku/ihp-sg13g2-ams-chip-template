@@ -715,14 +715,12 @@ all: ## Lint, build, verify, simulate and package the whole chip
 
 
 # IHP Submission Target
-# ID, name and repository of the chip in doc/info.json. IHP assigns the ID, so it has no default. The name defaults to the top cell of the GDS,
-# the repository to the URL of the git remote origin without credentials
+# ID, name and repository of the chip in doc/info.json (default: no ID, the top cell, the URL of the git remote origin)
 # Override with: make info-json INFO_ID=<id> INFO_NAME=<name> INFO_REPOSITORY=<url>
 INFO_ID         ?=
 INFO_NAME       ?= $(TOP)_logo_fill
 INFO_REPOSITORY ?= $(shell git remote get-url origin 2>/dev/null | sed -e 's|^git@github.com:|https://github.com/|' -e 's|^https://[^@/]*@|https://|' -e 's|\.git$$||')
 
-# Reads the die size, the top cell, the PDK commit and the image tag, so run it in the container the chip was signed off in
 info-json: ## Write doc/info.json, the design metadata of the IHP Open-Silicon MPW, from the TOP cell with logo and filler (usage: make info-json INFO_ID=<id> [INFO_NAME=<name>] [INFO_REPOSITORY=<url>] [VERSION=<version>])
 	sak-ihp-info-json.py --name "$(INFO_NAME)" --unique-id "$(INFO_ID)" --design-type M --license "Apache-2.0 WITH SHL-2.1" --repository "$(INFO_REPOSITORY)" \
 		--release-version v.$(VERSION) --release-gds $(RELEASE_DIR)/v.$(VERSION)/gds/$(TOP)_logo_fill.gds.gz \
