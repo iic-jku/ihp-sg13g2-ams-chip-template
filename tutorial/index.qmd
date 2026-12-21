@@ -1356,6 +1356,25 @@ A swept parameter appears in braces in a device property, for example `w={m1_w_v
 The script reads the netlist from `./simulations/`, relative to the folder Xschem was started in, and the PDK folder is read-only. Copy the testbench into `testbenches/xschem/` and start Xschem there. Set `nr_workers` to the number of CPU cores of your machine, the example sets 50. The sweep runs only from the GUI, no Makefile target calls it, so use it to explore and CACE to characterise.
 :::
 
+### Sizing Across Corners with PyOPUS {#sec-pyopus}
+
+[PyOPUS](https://codeberg.org/arpadbuermen/PyOPUS) goes one step further than the sweep: it changes the device sizes until every requirement holds in every corner, and it runs the simulations in parallel MPI processes. The container ships it with an `ihp-sg13g2` example, a Miller OTA simulated with VACASK, as Python scripts in `$TOOLS/pyopus/demo/design/miller-vacask-ihp/` and as a project of the PyOPUS GUI `pyog` in `$TOOLS/pyopus/demo/gui/miller-vacask-ihp/`. The PyOPUS documentation is in `$TOOLS/pyopus/doc/index.html`.
+
+```sh
+cp -r $TOOLS/pyopus/demo/design/miller-vacask-ihp ~/miller-vacask-ihp
+cd ~/miller-vacask-ihp
+mpirun -n 4 python3 02-nominal-design.py       # typical corner only
+mpirun -n 4 python3 03-corner-based-design.py  # all 17 corners
+```
+
+`definitions.py` describes the problem: the 13 design parameters (widths, lengths and the compensation network), the analyses, the measures and their requirements. `02-nominal-design.py` sizes the OTA in the typical corner at 1.2 V and 25 °C and prints the sized design and the value of each requirement. It took 3 to 4 min in three runs with 4 processes (`-n 4`) on a laptop. `03-corner-based-design.py` starts from that result, which is written into the script, and sizes the OTA in 17 corners, the typical one plus `ss`, `ff`, `sf` and `fs` at 1.08 V and 1.32 V and at 0 °C and 100 °C. It prints the worst value of each requirement with its corner. With 4 processes on a laptop, it took 53 min in one run, while a second run, started at the same time, had not finished after 53 min: the parallel optimiser takes another path in each run. Open MPI starts at most one process per physical CPU core (`Core(s) per socket` in the output of `lscpu`). `01-evaluator.py` simulates one design, plots its frequency response and ends when the plot window is closed. The GUI project runs the same way: copy its folder to a folder of its own and start `pyog miller.pog` there.
+
+::: {.callout-note}
+The example copies every file of the folder it starts in to each MPI process. Start it in a folder of its own, never in `$HOME` or `$DESIGNS` itself, and copy it with `cp -r`, which keeps the hidden `.vacaskrc.toml` that points VACASK at the PDK models.
+:::
+
+The inverter of this template has no PyOPUS setup. Sizing across corners needs a circuit whose operating point holds in every corner, which the open-loop inverter lacks, as the note in @sec-cace explains.
+
 ## Transistor Sizing {#sec-sizing}
 
 During simulation, it could happen that some specifications are not fulfilled and that the inverter must be resized. In this tutorial, the inverter is sized with the $g_\mathrm{m}/I_\mathrm{D}$ method (see [Transistor Sizing Using $g_\mathrm{m}/I_\mathrm{D}$ Methodology](https://iic-jku.github.io/analog-circuit-design/aicd.html#sec-gmid-method) for theoretical background). Instead of relying on textbook square-law equations, the method looks up the actual device behaviour from pre-characterised SPICE simulations, parameterised by $g_\mathrm{m}/I_\mathrm{D}$. An overview of these techsweeps can be found in the folder [`doc/sizing/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/doc/sizing). The chosen $g_\mathrm{m}/I_\mathrm{D}$ point sets the inversion level of the transistor and therefore the trade-off between intrinsic gain (high $g_\mathrm{m}/I_\mathrm{D}$, weak inversion) and bandwidth (low $g_\mathrm{m}/I_\mathrm{D}$, strong inversion). These trade-offs are discussed in @sec-tradeoffs. For each chosen operating point the lookup tables return all relevant figures of merit ($I_\mathrm{D}/W$, $g_\mathrm{m}/g_\mathrm{ds}$, $g_\mathrm{m}/C_\mathrm{gg}$, $S_\mathrm{TH}$, etc.) at the actual bias condition, which is then used to compute $W$ for a given drain current.
