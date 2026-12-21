@@ -10,7 +10,7 @@
         <mxCell id="simAll" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;8. make sim-all&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontStyle=1;verticalAlign=middle;sketch=0;" parent="1" vertex="1">
           <mxGeometry x="-1060" y="160" width="180" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="buildAll" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;2. make build-all&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontStyle=1;verticalAlign=middle;sketch=0;" parent="1" vertex="1">
+        <mxCell id="buildAll" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;1. make build-all&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontStyle=1;verticalAlign=middle;sketch=0;" parent="1" vertex="1">
           <mxGeometry x="-180" y="160" width="180" height="40" as="geometry" />
         </mxCell>
         <mxCell id="viaCdTop" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;6. make check-via-redundancy&lt;br&gt;make check-current-density&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontStyle=1;verticalAlign=middle;sketch=0;" parent="1" vertex="1">
@@ -22,7 +22,7 @@
         <mxCell id="lecTop" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;3. make lec&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontStyle=1;verticalAlign=middle;sketch=0;" parent="1" vertex="1">
           <mxGeometry x="670" y="206" width="270" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="lintTop" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;1. make lint-verilog&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontStyle=1;verticalAlign=middle;sketch=0;" parent="1" vertex="1">
+        <mxCell id="lintTop" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;2. make lint-verilog&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontStyle=1;verticalAlign=middle;sketch=0;" parent="1" vertex="1">
           <mxGeometry x="670" y="160" width="270" height="40" as="geometry" />
         </mxCell>
         <mxCell id="drcTop" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;5. make klayout-drc-regular&lt;br&gt;make gdscheck-drc-regular&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontStyle=1;verticalAlign=middle;sketch=0;" parent="1" vertex="1">
