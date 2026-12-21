@@ -644,6 +644,8 @@ To copy and compress the latest GDS from `flow/final/gds/` into `layout/`, run:
 make copy-gds
 ```
 
+`gzip -n` leaves the file name and the date out of the gzip header, so the same GDS gives the same `.gds.gz`.
+
 
 ### Copy the Final Netlist
 
@@ -1171,7 +1173,9 @@ make all
 
 ### Release
 
-Copies the final top-level GDS with logo and fill structures from `layout/` to `release/v.<VERSION>/gds/`, copies the generated netlists into `release/v.<VERSION>/netlist/`, and copies the chip renders and the bonding diagram into `release/v.<VERSION>/img/`.
+Copies the final top-level GDS with logo and fill structures from `layout/` to `release/v.<VERSION>/gds/` and writes its MD5 checksum beside it, copies the generated netlists into `release/v.<VERSION>/netlist/`, and copies the chip renders and the bonding diagram into `release/v.<VERSION>/img/`.
+
+`chip_top_logo_fill.gds.gz.md5`, in the format of `md5sum`, is the checksum to name in a submission, and `cd release/v.<VERSION>/gds && md5sum -c chip_top_logo_fill.gds.gz.md5` checks a copy. The GDS carries the date it was written, so a rebuild changes the checksum even of an unchanged layout.
 
 The following netlist folders are exported:
 

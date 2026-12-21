@@ -342,7 +342,7 @@ copy-gds: ## Copy and compress both GDS from the last LibreLane run to layout/ (
 	mkdir -p $(LAY_DIR)/
 	cp -r $(FLOW_FINAL_DIR)/gds/$(TOP).gds $(LAY_DIR)/$(TOP).gds
 	cp -r $(FLOW_FINAL_DIR)/gds/$(TOP)_logo_fill.gds $(LAY_DIR)/$(TOP)_logo_fill.gds
-	gzip $(LAY_DIR)/$(TOP).gds $(LAY_DIR)/$(TOP)_logo_fill.gds
+	gzip -n $(LAY_DIR)/$(TOP).gds $(LAY_DIR)/$(TOP)_logo_fill.gds
 .PHONY: copy-gds
 
 copy-netlist: ## Copy final spice, pnl and nl netlists, the nominal SPEF and the SDC from the last LibreLane run to netlist/
@@ -416,7 +416,7 @@ add-logo-fill: ## Redo the chip logo and fill structures on the last LibreLane r
 	$(LIBRELANE) -c CHIP_FINISH_FILLER=$(FILLER) --save-views-to $(FLOW_FINAL_DIR)/ --last-run --from ChipFinish.Logo --to ChipFinish.Fill
 	rm -f $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
 	cp -r $(FLOW_FINAL_DIR)/gds/$(TOP)_logo_fill.gds $(LAY_DIR)/$(TOP)_logo_fill.gds
-	gzip $(LAY_DIR)/$(TOP)_logo_fill.gds
+	gzip -n $(LAY_DIR)/$(TOP)_logo_fill.gds
 .PHONY: add-logo-fill
 
 # The flow leaves out its DRC steps, whose KLayout DRC trips on the pad ring (IHP-Open-PDK#683). The DRC targets check the GDS afterwards (klayout-drc*, gdscheck-drc* and magic-drc)
@@ -621,11 +621,12 @@ all: ## Build, verify, simulate and package the whole chip
 
 
 # Release Target
-release: ## Copy the gds, netlist files and chip renders to the release folder (usage: make release VERSION=<version>)
+release: ## Copy the gds, netlist files and chip renders to the release folder and write the MD5 checksum of the gds (usage: make release VERSION=<version>)
 	mkdir -p $(RELEASE_DIR)/v.$(VERSION)/gds
 	mkdir -p $(RELEASE_DIR)/v.$(VERSION)/netlist
 	mkdir -p $(RELEASE_DIR)/v.$(VERSION)/img
 	cp -f $(LAY_DIR)/$(TOP)_logo_fill.gds.gz $(RELEASE_DIR)/v.$(VERSION)/gds/$(TOP)_logo_fill.gds.gz
+	cd $(RELEASE_DIR)/v.$(VERSION)/gds && md5sum $(TOP)_logo_fill.gds.gz > $(TOP)_logo_fill.gds.gz.md5
 	cp -r $(NET_SCH_DIR)/. $(RELEASE_DIR)/v.$(VERSION)/netlist/schematic
 	cp -r $(NET_LAY_DIR)/. $(RELEASE_DIR)/v.$(VERSION)/netlist/layout
 	cp -r $(NET_PNL_DIR)/. $(RELEASE_DIR)/v.$(VERSION)/netlist/pnl
