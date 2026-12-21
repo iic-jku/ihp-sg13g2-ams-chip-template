@@ -286,6 +286,7 @@ endef
 build-rtl-xschem: ## Compile the RTL of CELL cell for sim-rtl-xschem with Icarus Verilog or Verilator and write the matching d_cosim model (usage: make build-rtl-xschem [CELL=<cellname>] [SIM=<icarus|verilator>])
 	$(MAKE) symbol-check-rtl CELL=$(CELL)
 ifeq ($(SIM),verilator)
+# vlnggen takes the options after the --, and it names the library after the first .v source, hence the mv
 	cd $(XSCHEM_TB_DIR)/simulations && rm -f $(_VLNGGEN_SO) && ngspice -- vlnggen -sv -DSIM --top-module $(CELL) $(abspath $(_SIM_SRCS))$(if $(filter-out $(CELL).so,$(_VLNGGEN_SO)), && mv $(_VLNGGEN_SO) $(CELL).so)
 	echo '.model $(CELL)_rtl d_cosim simulation="./$(CELL).so"' > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.model
 else ifeq ($(SIM),icarus)

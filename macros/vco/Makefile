@@ -489,6 +489,7 @@ magic-drc: ## Run Magic DRC of the CELL cell (usage: make magic-drc [CELL=<celln
 klayout-drc-regular: ## Run KLayout DRC of the CELL cell at regular level, only the density rules the chip's fill resolves may fail (usage: make klayout-drc-regular [CELL=<cellname>] [DRC_JOBS=<n>])
 	mkdir -p $(DRC_RPT_DIR)/regular
 	rm -rf $(DRC_RPT_DIR)/regular/$(CELL).klayout.drc
+# The - ignores sak-drc.sh failing on the density rules of a macro without fill, check_drc_regular.py decides
 	-sak-drc.sh -d -k -l regular $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR)/regular $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 	python3 $(SCRIPTS_DIR)/check_drc_regular.py $(DRC_RPT_DIR)/regular/$(CELL).klayout.drc
 .PHONY: klayout-drc-regular
