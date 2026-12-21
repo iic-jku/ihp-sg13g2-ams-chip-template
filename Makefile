@@ -209,10 +209,6 @@ init-submodules: ## Initialize and update git submodules (e.g. flow/artistic)
 
 
 # Lint Target
-# Verilator cannot read the PDK model of sg13g2_IOPadAnalog, whose pad and padres drive each other, so the IO cells are read as the black boxes
-# that Yosys writes from that model (LibreLane's lint step does the same).
-# rtl/lint_waivers.vlt keeps the warnings of the PDK models, the black boxes and the macro stubs out of the result.
-# The second run leaves the supply pins of the pads off on purpose, the first one checks the pin lists.
 lint-verilog: ## Lint the chip RTL with Verilator against the IO cells, the SRAM model and the macro stubs, with and without the power pins
 	bb=$$(mktemp --suffix=_bb.v) && trap 'rm -f '"$$bb" EXIT && \
 	yosys -q -p "read_verilog -lib $(PAD_VERILOG); write_verilog -blackboxes $$bb" && \
