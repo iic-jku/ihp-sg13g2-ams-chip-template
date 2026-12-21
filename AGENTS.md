@@ -42,6 +42,7 @@ make build-top                     # librelane-nodrc with logo and fill, copy re
 make add-logo-fill FILLER=gdsfill  # redo only logo and fill on the last LibreLane run (FILLER: klayout, magic or gdsfill)
 make lint-verilog                  # Verilator lint of the chip RTL against the IO cells, the SRAM model and the macro stubs
 make lec                           # EQY proof of the chip netlist against the RTL (macros, SRAM, IO cells as black boxes)
+make check-analog-nets             # the nets of RSZ_DONT_TOUCH_LIST reach only pad and macro pins in the chip netlist
 make sim-rtl-cocotb                # chip RTL simulation (cocotb on Icarus Verilog)
 make sim-all                       # RTL and gate-level cocotb, gate-level power, gate-level Xschem/ngspice
 make sim-gl-power-cocotb           # OpenSTA power of the chip from the gate-level cocotb waveform
