@@ -50,4 +50,6 @@ sim_build/
 /macros/*/flow/final
 /macros/*/flow/eqy/*
 !/macros/*/flow/eqy/*.eqy
+/flow/eqy/*
+!/flow/eqy/*.eqy
 /macros/*/fpga/*/build/
