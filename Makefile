@@ -347,7 +347,7 @@ manifest: ## Record the image tag, the PDK commit, the LibreLane version and the
 	if ! changes=$$(git status --porcelain -- $(MANIFEST_SOURCES)); then sources=unknown; \
 	elif [ -n "$$changes" ]; then sources="uncommitted changes"; else sources=committed; fi; \
 	{ echo "image: $${IIC_OSIC_TOOLS_VERSION:-unknown}"; \
-	  echo "pdk: $(PDK) $$(cat $(PDK_ROOT)/$(PDK)/COMMIT)"; \
+	  echo "pdk: $(PDK) $$(cat $(PDK_ROOT)/$(PDK)/COMMIT || echo unknown)"; \
 	  echo "librelane: $$(python3 -c 'import librelane; print(librelane.__version__)')"; \
 	  echo "git: $$commit"; \
 	  echo "sources: $$sources"; \
