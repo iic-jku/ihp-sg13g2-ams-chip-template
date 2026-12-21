@@ -600,7 +600,7 @@ Additional targets are available for different DRC configurations:
 - `make librelane-klayoutdrc` – run LibreLane with only KLayout DRC checks
 - `make librelane-synth` – run LibreLane up to synthesis and its checks (Verilator lint, Yosys, unmapped cells), which takes seconds and finds RTL that does not synthesize before a full run
 
-These targets are also available for the digital macros. After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `librelane-synth` saves none. The copy targets and `add-logo-fill` read the last run, so run the full flow again before them.
+These targets are also available for the digital macros. After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `librelane-synth` saves none, so run the full flow again before the copy targets: `copy-reports` and `add-logo-fill` read the last run and fail on a synthesis-only one, and `copy-gds`, `copy-netlist` and `copy-render` would copy the views of an older run from `flow/final/`.
 
 
 ### View the Design
