@@ -646,7 +646,7 @@ To record the container image tag, the PDK and its commit, the LibreLane version
 make manifest
 ```
 
-`make build-top` runs it after `copy-reports`. The git line ends with `with uncommitted changes` when the inputs of the chip run (the `Makefile`, `rtl/`, `flow/librelane/` and the `final/` views of the macros and IP blocks) differ from that commit. It reads the image and the PDK of the shell it runs in, so run it in the container of the run.
+`make build-top` runs it after `copy-reports`, which deletes that folder. The sources line reads `uncommitted changes` when the `Makefile`, `rtl/` or `flow/` differ from the commit or hold new files, and `committed` otherwise. The views of the macros and IP blocks are left out, since `make all` rebuilds them from unchanged sources into other bytes. It reads the image and the PDK of the shell it runs in, so run it in the container of the run. Git refuses a repository that another user owns, for example one mounted from Windows into the container: the git and sources lines then read `unknown`, and the message of git names the `git config --global --add safe.directory` line that allows it.
 
 
 ### Summarize the Run

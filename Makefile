@@ -337,15 +337,20 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.csv $(REPORT_DIR)/metrics.csv
 .PHONY: copy-reports
 
-# The inputs of the chip run, whose uncommitted changes the git line flags. The outputs that build-top rewrites are left out
-MANIFEST_INPUTS := Makefile $(SRC_DIR) $(LIBRELANE_DIR) $(wildcard $(MACROS_DIR)/*/final) $(wildcard $(IP_DIR)/*/final)
+# The sources of the chip run, whose uncommitted changes and new files the sources line flags. The macro and IP views are left out,
+# since make all rebuilds them from unchanged sources into other bytes. A git error reaches the shell and the line reads unknown
+MANIFEST_SOURCES := Makefile $(SRC_DIR) flow
 
 manifest: ## Record the image tag, the PDK commit, the LibreLane version and the git commit of the chip run in verification/reports/manifest.txt
 	mkdir -p $(REPORT_DIR)/
+	@commit=$$(git rev-parse HEAD) || commit=unknown; \
+	if ! changes=$$(git status --porcelain -- $(MANIFEST_SOURCES)); then sources=unknown; \
+	elif [ -n "$$changes" ]; then sources="uncommitted changes"; else sources=committed; fi; \
 	{ echo "image: $${IIC_OSIC_TOOLS_VERSION:-unknown}"; \
-	  echo "pdk: $(PDK) $$(cat $(PDK_ROOT)/$(PDK)/COMMIT 2>/dev/null || echo unknown)"; \
-	  echo "librelane: $$(python3 -c 'import librelane; print(librelane.__version__)' 2>/dev/null || echo unknown)"; \
-	  echo "git: $$(git rev-parse HEAD 2>/dev/null || echo unknown)$$(git status --porcelain --untracked-files=no -- $(MANIFEST_INPUTS) 2>/dev/null | grep -q . && echo ', with uncommitted changes')"; \
+	  echo "pdk: $(PDK) $$(cat $(PDK_ROOT)/$(PDK)/COMMIT)"; \
+	  echo "librelane: $$(python3 -c 'import librelane; print(librelane.__version__)')"; \
+	  echo "git: $$commit"; \
+	  echo "sources: $$sources"; \
 	} > $(REPORT_DIR)/manifest.txt
 	cat $(REPORT_DIR)/manifest.txt
 .PHONY: manifest
