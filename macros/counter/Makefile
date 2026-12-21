@@ -194,7 +194,7 @@ SDF_CORNER ?= nom_typ_1p50V_25C
 # Value of each min:typ:max delay in the SDF file for sim-gl-sdf-cocotb (iverilog -T)
 # Override with: make sim-gl-sdf-cocotb SDF_TRIPLE=<min|typ|max>
 SDF_TRIPLE ?= typ
-# Clock period of sim-gl-sdf-cocotb-overclock in ns, far below the delays of the netlist: the timed simulation of counter_top fails from 1 ns on at the typical corner
+# Clock period of sim-gl-sdf-cocotb-overclock in ns, far below the delays of the netlist (default: 0.5)
 # Override with: make sim-gl-sdf-cocotb-overclock OVERCLOCK_PERIOD_NS=<ns>
 OVERCLOCK_PERIOD_NS ?= 0.5
 # Simulator of sim-rtl-cocotb and sim-rtl-xschem, also selects the waveform of sim-view-cocotb (default: icarus)
@@ -229,8 +229,6 @@ sim-gl-sdf-cocotb: ## Run timed gate-level simulation of CELL cell with cocotb a
 	cd $(COCOTB_DIR) && GL=1 SDF=1 SDF_CORNER=$(SDF_CORNER) SDF_TRIPLE=$(SDF_TRIPLE) python3 $(CELL)_tb.py
 .PHONY: sim-gl-sdf-cocotb
 
-# A timed simulation whose SDF delays never arrived passes at any period. The netlist without delays has to pass at the same period,
-# so that the failure comes from the delays and not from the testbench, and only a failed test counts, not a run that stopped before
 sim-gl-sdf-cocotb-overclock: ## Check that the timed gate-level simulation applies the SDF delays: at OVERCLOCK_PERIOD_NS it has to fail where the netlist without delays passes (usage: make sim-gl-sdf-cocotb-overclock [CELL=<cellname>] [SDF_CORNER=<corner>] [SDF_TRIPLE=<min|typ|max>] [OVERCLOCK_PERIOD_NS=<ns>])
 	cd $(COCOTB_DIR) && GL=1 CLK_PERIOD_NS=$(OVERCLOCK_PERIOD_NS) python3 $(CELL)_tb.py
 	rm -f $(COCOTB_DIR)/sim_build/results.xml
