@@ -29,7 +29,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 - Run every target inside the IIC-OSIC-TOOLS container, tag `2026.12` or later (`check-via-redundancy` and `check-current-density` need its SAK scripts). CI uses `hpretl/iic-osic-tools:latest`.
 - The PDK is `ihp-sg13g2`, which is also the PDK a fresh container starts on.
 - `sak-pdk ihp-sg13g2` selects it for the current shell only. `.designinit` exports the same variables (`PDK`, `PDKPATH`, `STD_CELL_LIBRARY`, `SPICE_USERINIT_DIR`, `KLAYOUT_PATH`), and copied into the container's `designs/` folder it selects the PDK at every start. In a shell that does not keep state between commands, select the PDK in the same command line as `make`.
-- PDK guard: the top-level, `macros/`, macro and IP Makefiles compare `$PDK` with `REQUIRED_PDK` (default `ihp-sg13g2`) when parsed and stop with an error that names the `sak-pdk` call to run. Exempt goals are `help` and `clean` (`macros/Makefile`: `help` only), plus `clean-all` at the top level. Fix the PDK instead of passing `REQUIRED_PDK=`: a wrong PDK runs the wrong rule decks, LEFs and cells, and the results still look valid.
+- PDK guard: the top-level, `macros/`, macro and IP Makefiles compare `$PDK` with `REQUIRED_PDK` (default `ihp-sg13g2`) when parsed and stop with an error that names the `sak-pdk` call to run. Exempt goals are `help` and `clean` (`macros/Makefile`: `help` only), plus `clean-all` at the top level and `run-summary` at the top level and in the counter. Fix the PDK instead of passing `REQUIRED_PDK=`: a wrong PDK runs the wrong rule decks, LEFs and cells, and the results still look valid.
 - `open`, `sim-view-cocotb`, `librelane-openroad` and `librelane-klayout` open a GUI and block until it closes, so they need the container desktop. `sim-view-xschem` opens windows only when a display is available, headless it just writes the figures.
 
 ## Build, simulate, verify
@@ -38,7 +38,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 make help                          # targets and variables
 make all                           # build-all, regular KLayout and gdscheck DRC of chip_top_logo_fill, via redundancy, current density, top-level LVS, sim-all, bondplan
 make build-all                     # submodules, bondpad, RF pad, logos, macros, build-top
-make build-top                     # librelane-nodrc with logo and fill, copy reports/both GDS/netlists/render, render-gds
+make build-top                     # librelane-nodrc with logo and fill, copy reports/both GDS/netlists/render, render-gds, run-summary
 make add-logo-fill FILLER=gdsfill  # redo only logo and fill on the last LibreLane run (FILLER: klayout, magic or gdsfill)
 make sim-rtl-cocotb                # chip RTL simulation (cocotb on Icarus Verilog)
 make sim-all                       # RTL and gate-level cocotb, gate-level power, gate-level Xschem/ngspice

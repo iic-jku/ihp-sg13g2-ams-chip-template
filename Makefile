@@ -19,7 +19,7 @@ TOP = chip_top
 REQUIRED_PDK ?= ihp-sg13g2
 
 # Goals that do not read the PDK
-PDK_FREE_GOALS = help clean clean-all
+PDK_FREE_GOALS = help clean clean-all run-summary
 # template-only
 PDK_FREE_GOALS += project
 # /template-only
@@ -177,7 +177,7 @@ help: ## Show this help message
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
 	@echo 'VERSION defaults to $(VERSION). Used by the release target.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
-	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help, clean and clean-all aborts if $$PDK differs.'
+	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help, clean, clean-all and run-summary aborts if $$PDK differs.'
 # template-only
 	@echo 'NAME names the new chip for the project target, which needs no PDK either: a lowercase letter followed by lowercase letters, digits or underscores.'
 # /template-only
@@ -337,6 +337,11 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.csv $(REPORT_DIR)/metrics.csv
 .PHONY: copy-reports
 
+run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times) in verification/reports/run_summary.txt with sak-run-summary.py, fails on a finding
+	mkdir -p $(REPORT_DIR)/
+	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; cat $(REPORT_DIR)/run_summary.txt; exit $$status
+.PHONY: run-summary
+
 copy-gds: ## Copy and compress both GDS from the last LibreLane run to layout/ (without and with logo & filler)
 	rm -f $(LAY_DIR)/$(TOP).gds.gz $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
 	mkdir -p $(LAY_DIR)/
@@ -420,13 +425,14 @@ add-logo-fill: ## Redo the chip logo and fill structures on the last LibreLane r
 .PHONY: add-logo-fill
 
 # The flow leaves out its DRC steps, whose KLayout DRC trips on the pad ring (IHP-Open-PDK#683). The DRC targets check the GDS afterwards (klayout-drc*, gdscheck-drc* and magic-drc)
-build-top: ## Build the chip (LibreLane with logo & filler, copy reports/GDS/netlist/render, render final GDS)
+build-top: ## Build the chip (LibreLane with logo & filler, copy reports/GDS/netlist/render, render final GDS, summarize the run)
 	$(MAKE) librelane-nodrc
 	$(MAKE) copy-reports
 	$(MAKE) copy-gds
 	$(MAKE) copy-netlist
 	$(MAKE) copy-render
 	$(MAKE) render-gds
+	$(MAKE) run-summary
 #	$(MAKE) librelane-openroad
 .PHONY: build-top
 
