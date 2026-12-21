@@ -337,6 +337,11 @@ librelane-klayoutdrc: ## Run LibreLane with only KLayout DRC checks
 	librelane $(LIBRELANE_DIR)/config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --save-views-to $(FLOW_FINAL_DIR)/ --skip Magic.DRC
 .PHONY: librelane-klayoutdrc
 
+# Saves no views to flow/final/. copy-reports reads the last run and fails on it, the other copy targets copy older views
+librelane-synth: ## Run LibreLane up to synthesis and its checks (lint, Yosys, unmapped cells), a quick check of the RTL
+	librelane $(LIBRELANE_DIR)/config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --to Checker.YosysSynthChecks
+.PHONY: librelane-synth
+
 librelane-openroad: ## Open the last LibreLane run in OpenROAD GUI
 	librelane $(LIBRELANE_DIR)/config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --last-run --flow OpenInOpenROAD
 .PHONY: librelane-openroad
