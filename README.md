@@ -1019,7 +1019,7 @@ To XOR each macro and IP block in `layout/chip_top_logo_fill.gds.gz` against the
 make check-macro-xor
 ```
 
-It compares the shapes of each cell flat with `sak-gds-xor.py`, layer by layer, and fails on any geometry difference, which it writes to `verification/xor/<cell>.xor.gds` to load over the layout in KLayout. Labels are not compared, the top-level LVS reads the pin names. The cell is found by its name, so it checks the copy of that name in the chip GDS. A difference means that the chip carries another copy of the cell than the one that was verified on its own: a macro rebuilt after the chip run, or a cell the flow changed when it merged the GDS. `MACRO_GDS` in the `Makefile` lists the cells, so a new macro adds its line there. `make all` runs it right after `build-all`.
+It compares the shapes of each cell flat with `sak-gds-xor.py`, layer by layer, and fails on any geometry difference, which it writes to `verification/xor/<cell>.xor.gds` to load over the layout in KLayout. Labels are not compared, the top-level LVS reads the pin names. The cell is found by its name, so it checks the copy of that name in the chip GDS. A difference means that the chip carries another copy of the cell than the one that was verified on its own: a macro rebuilt after the chip run, or a cell the flow changed when it merged the GDS. `MACRO_GDS` in the `Makefile` lists the cells, so a new macro adds its line there. `make all` runs it after `build-all` and `lec`.
 
 
 ### Build Xschem PEX Symbol
