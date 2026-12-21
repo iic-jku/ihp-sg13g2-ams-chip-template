@@ -372,8 +372,6 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, DRC, LVS and manufact
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-misc-reportmanufacturability/manufacturability.rpt $(REPORT_DIR)/manufacturability.rpt
 .PHONY: copy-reports
 
-# Fails on a run without final metrics, a DRC, LVS, antenna or routing count and a setup or hold violation. build-top runs it last, after the outputs of the run are copied.
-# --max 0 lists every step, so that the slowest steps are those of the whole run and not of its first 20
 run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times) in verification/run_summary.txt with sak-run-summary.py, fails on a finding
 	mkdir -p $(REPORT_DIR)/
 	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; cat $(REPORT_DIR)/run_summary.txt; exit $$status
