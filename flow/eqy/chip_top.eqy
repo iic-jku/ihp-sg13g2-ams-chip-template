@@ -6,7 +6,8 @@
 # eqy -f -d work chip_top.eqy
 # The macros, the SRAM and the IO cells are black boxes on both sides, and each of their pins becomes a port,
 # so the proof covers every connection to them, the analog ones included. An inout pin that the RTL leaves
-# open is not proved open: tied to another open pin, an analog net or a constant in the netlist, it passes.
+# open is not proved open: tied to a constant or another open pin in the netlist, it passes, and so can a tie
+# to a net that a macro or an IO cell drives.
 
 [gold]
 plugin -i slang
