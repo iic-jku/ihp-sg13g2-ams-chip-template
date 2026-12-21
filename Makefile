@@ -187,6 +187,7 @@ help: ## Show this help message
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
 	@echo 'VERSION defaults to $(VERSION). Used by the release target.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
+	@echo 'LEC_NETLIST selects the unpowered netlist for lec (default: $(NET_NL_DIR)/$(TOP).nl.v).'
 	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help, clean, clean-all and run-summary aborts if $$PDK differs.'
 # template-only
 	@echo 'NAME names the new chip for the project target, which needs no PDK either: a lowercase letter followed by lowercase letters, digits or underscores.'
@@ -646,6 +647,30 @@ check-macro-xor: ## XOR each macro and IP block in the TOP cell with logo and fi
 # ================================================================================================
 
 
+# Logic Equivalence Check Target
+LEC_DIR := flow/eqy
+# Unpowered netlist that lec proves against the RTL (default: the netlist of copy-netlist)
+# Override with: make lec LEC_NETLIST=<netlist>
+LEC_NETLIST ?= $(NET_NL_DIR)/$(TOP).nl.v
+LEC_LIB     := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib.gz
+LEC_IO      := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_io/verilog/sg13g2_io.v
+LEC_SRAM    := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_typ_1p20V_25C.lib.gz
+
+lec: ## Prove the chip netlist equivalent to the RTL with EQY, the macros, the SRAM and the IO cells as black boxes (usage: make lec [LEC_NETLIST=<netlist>])
+	@if [ ! -f $(LEC_NETLIST) ]; then \
+		echo "No netlist $(LEC_NETLIST) found. Run 'make build-top' (or 'make copy-netlist') first."; \
+		exit 1; \
+	fi
+	rm -rf $(LEC_DIR)/work
+	ln -sf $(abspath $(LEC_NETLIST)) $(LEC_DIR)/gate.nl.v
+	ln -sf $(LEC_LIB) $(LEC_DIR)/stdcell.lib.gz
+	ln -sf $(LEC_IO) $(LEC_DIR)/io.v
+	ln -sf $(LEC_SRAM) $(LEC_DIR)/sram.lib.gz
+	cd $(LEC_DIR) && eqy -f -d work $(TOP).eqy
+.PHONY: lec
+# ================================================================================================
+
+
 # Via Redundancy and Current Density Targets
 # Every cell but the chip's own wiring (TOP and its VIA_* cells) is a black box, the macros, IPs and library cells have checks of their own
 check-via-redundancy: ## Report the single cuts whose failure opens a net in the wiring of the TOP cell with logo and filler, a report that never fails
@@ -671,6 +696,7 @@ bondplan: ## Generate the bondplan (die in package + bondwires + pin table) in p
 all: ## Lint, build, verify, simulate and package the whole chip
 	$(MAKE) lint-verilog
 	$(MAKE) build-all
+	$(MAKE) lec
 	$(MAKE) check-macro-xor
 # Magic stops on the foundry cells of the chip, so its DRC stays out until they are clean
 #	$(MAKE) magic-drc CELL=$(TOP)
@@ -773,6 +799,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) check-current-density
 # 	Top-level LVS of the chip this run built, against the netlists of the same run, as in make all.
 	$(MAKE) copy-netlist
+	$(MAKE) lec
 	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
 .PHONY: regression
@@ -782,6 +809,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 # Clean Targets
 clean: ## Delete all generated chip top-level files and folders (LibreLane runs, layout, netlists, render, reports, simulation and packaging outputs)
 	rm -rf $(LIBRELANE_DIR)/runs $(FLOW_FINAL_DIR)
+	rm -rf $(LEC_DIR)/work $(LEC_DIR)/gate.nl.v $(LEC_DIR)/stdcell.lib.gz $(LEC_DIR)/io.v $(LEC_DIR)/sram.lib.gz
 	rm -rf $(LAY_DIR)
 	rm -rf $(NET_SCH_DIR) $(NET_LAY_DIR) $(NET_PEX_DIR) $(NET_PNL_DIR) $(NET_NL_DIR) $(NET_SPICE_DIR) $(NET_SPEF_DIR) $(NET_SDC_DIR)
 	rm -rf $(RENDER_IMG_DIR)
