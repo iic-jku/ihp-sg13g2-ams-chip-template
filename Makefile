@@ -671,6 +671,13 @@ lec: ## Prove the chip netlist equivalent to the RTL with EQY, the macros, the S
 # ================================================================================================
 
 
+# Analog Net Target
+check-analog-nets: ## Check that each analog net of RSZ_DONT_TOUCH_LIST reaches only its pad and macro pins in the chip netlist, no standard cell
+	sak-check-analog-nets.py -v -c $(LIBRELANE_DIR)/config.yaml $(NET_NL_DIR)/$(TOP).nl.v
+.PHONY: check-analog-nets
+# ================================================================================================
+
+
 # Via Redundancy and Current Density Targets
 # Every cell but the chip's own wiring (TOP and its VIA_* cells) is a black box, the macros, IPs and library cells have checks of their own
 check-via-redundancy: ## Report the single cuts whose failure opens a net in the wiring of the TOP cell with logo and filler, a report that never fails
@@ -698,6 +705,7 @@ all: ## Lint, build, verify, simulate and package the whole chip
 	$(MAKE) build-all
 	$(MAKE) lec
 	$(MAKE) check-macro-xor
+	$(MAKE) check-analog-nets
 # Magic stops on the foundry cells of the chip, so its DRC stays out until they are clean
 #	$(MAKE) magic-drc CELL=$(TOP)
 #	$(MAKE) magic-drc CELL=$(TOP)_logo_fill
@@ -800,6 +808,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 # 	Top-level LVS of the chip this run built, against the netlists of the same run, as in make all.
 	$(MAKE) copy-netlist
 	$(MAKE) lec
+	$(MAKE) check-analog-nets
 	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
 .PHONY: regression

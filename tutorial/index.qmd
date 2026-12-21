@@ -276,6 +276,7 @@ The [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template
 | `make gdscheck-drc` (`DRC_LEVEL=<precheck|macro|regular>`, `GDSCHECK_SUITE=<suite>` or `GDSCHECK_DECKS=<decks>`) | Run the standalone gdscheck DRC for a given cell. |
 | `make check-via-redundancy` | Report the single cuts whose failure opens a net in the chip's wiring (see @sec-top-reliability).  |
 | `make check-current-density` | Check the DC current of every wire and cut against the PDK limits, from the current budget (see @sec-top-reliability). |
+| `make check-analog-nets` | Check that the analog nets of `RSZ_DONT_TOUCH_LIST` reach only their pad and macro pins in the chip netlist. |
 | `make bondplan`     | Generate the bondplan (die in package, bondwires, pin table) in `packaging/` (see @sec-packaging).        |
 | `make all`          | Full build, DRC and LVS verification, simulation, and bondplan generation.                |
 | `make release VERSION=2.1.0` | Copy GDS, netlists, and renders into `release/v.<VERSION>/` for tapeout submission.          |
