@@ -331,7 +331,6 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-misc-reportmanufacturability/manufacturability.rpt $(REPORT_DIR)/manufacturability.rpt
 .PHONY: copy-reports
 
-# gzip -n leaves the file name and the date out of the header, so the same GDS gives the same .gds.gz
 copy-gds: ## Copy and compress both GDS from the last LibreLane run to layout/ (without and with logo & filler)
 	rm -f $(LAY_DIR)/$(TOP).gds.gz $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
 	mkdir -p $(LAY_DIR)/
@@ -616,7 +615,6 @@ all: ## Build, verify, simulate and package the whole chip
 
 
 # Release Target
-# The .md5 beside the released GDS is the checksum a submission names, md5sum -c checks a copy with it
 release: ## Copy the gds, netlist files and chip renders to the release folder and write the MD5 checksum of the gds (usage: make release VERSION=<version>)
 	mkdir -p $(RELEASE_DIR)/v.$(VERSION)/gds
 	mkdir -p $(RELEASE_DIR)/v.$(VERSION)/netlist
