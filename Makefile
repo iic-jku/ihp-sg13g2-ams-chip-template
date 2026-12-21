@@ -656,7 +656,6 @@ LEC_LIB     := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ
 LEC_IO      := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_io/verilog/sg13g2_io.v
 LEC_SRAM    := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_typ_1p20V_25C.lib.gz
 
-# $(TOP).eqy reads the netlist and the PDK views under fixed names, so lec links them next to it
 lec: ## Prove the chip netlist equivalent to the RTL with EQY, the macros, the SRAM and the IO cells as black boxes (usage: make lec [LEC_NETLIST=<netlist>])
 	@if [ ! -f $(LEC_NETLIST) ]; then \
 		echo "No netlist $(LEC_NETLIST) found. Run 'make build-top' (or 'make copy-netlist') first."; \
