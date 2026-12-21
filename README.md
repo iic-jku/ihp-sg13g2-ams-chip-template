@@ -1227,7 +1227,7 @@ See [packaging/README.md](packaging/README.md) for the full flow documentation a
 
 ### Build, Verify and Simulate All
 
-Runs `build-all` first, followed by the regular KLayout and gdscheck DRC of the final `chip_top_logo_fill`, then the via redundancy and current density checks, then the top-level LVS of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then the chip simulations (`sim-all`) and finally generates the bondplan (`bondplan`). A violation in the DRC, a mismatch in the LVS or a current above its limit stops the flow, see [Design Rule Check (DRC)](#design-rule-check-drc), [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs) and [Via Redundancy and Current Density](#via-redundancy-and-current-density):
+Runs `lint-verilog` first, then `build-all`, the logic equivalence check `lec` of the chip netlist and `check-macro-xor`, followed by the regular KLayout and gdscheck DRC of the final `chip_top_logo_fill`, then the via redundancy and current density checks, then the top-level LVS of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then the chip simulations (`sim-all`) and finally generates the bondplan (`bondplan`). A lint warning, a failed proof, a macro that differs from its own GDS, a violation in the DRC, a mismatch in the LVS or a current above its limit stops the flow, see [Lint the Chip RTL](#lint-the-chip-rtl), [Logic Equivalence Check (LEC)](#logic-equivalence-check-lec), [Check the Macros in the Chip GDS](#check-the-macros-in-the-chip-gds), [Design Rule Check (DRC)](#design-rule-check-drc), [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs) and [Via Redundancy and Current Density](#via-redundancy-and-current-density):
 
 ```sh
 make all
