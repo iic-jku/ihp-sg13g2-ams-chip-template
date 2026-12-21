@@ -337,8 +337,7 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.csv $(REPORT_DIR)/metrics.csv
 .PHONY: copy-reports
 
-# The sources of the chip run, whose uncommitted changes and new files the sources line flags. The macro and IP views are left out,
-# since make all rebuilds them from unchanged sources into other bytes. A git error reaches the shell and the line reads unknown
+# Sources of the chip run whose changes the sources line of manifest.txt flags
 MANIFEST_SOURCES := Makefile $(SRC_DIR) flow
 
 manifest: ## Record the image tag, the PDK commit, the LibreLane version and the git commit of the chip run in verification/reports/manifest.txt
