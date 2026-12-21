@@ -295,7 +295,6 @@ librelane-klayoutdrc: ## Run LibreLane with only KLayout DRC checks
 	$(LIBRELANE) -c CHIP_FINISH_FILLER=$(FILLER) --save-views-to $(FLOW_FINAL_DIR)/ --skip Magic.DRC
 .PHONY: librelane-klayoutdrc
 
-# Saves no views to flow/final/. copy-reports and add-logo-fill read the last run and fail on it, the other copy targets copy older views
 librelane-synth: ## Run LibreLane up to synthesis and its checks (lint, Yosys, unmapped cells), a quick check of the RTL
 	$(LIBRELANE) --to Checker.YosysSynthChecks
 .PHONY: librelane-synth
