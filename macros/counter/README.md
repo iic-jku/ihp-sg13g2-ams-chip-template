@@ -455,8 +455,9 @@ Additional targets are available for different DRC configurations:
 - `make librelane-nodrc` – run LibreLane without DRC checks
 - `make librelane-magicdrc` – run LibreLane with only Magic DRC checks
 - `make librelane-klayoutdrc` – run LibreLane with only KLayout DRC checks
+- `make librelane-synth` – run LibreLane up to synthesis and its checks (Verilator lint, Yosys, unmapped cells), which takes seconds and finds RTL that does not synthesize before a full run
 
-After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `flow/final/` is included in `.gitignore`.
+After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `flow/final/` is included in `.gitignore`. `librelane-synth` saves none. The copy targets read the last run, so run the full flow again before them.
 
 To harden the macro on another standard cell library, see [Standard Cell Libraries](#standard-cell-libraries).
 
