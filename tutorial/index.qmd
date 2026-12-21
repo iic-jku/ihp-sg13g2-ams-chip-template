@@ -3582,11 +3582,15 @@ An agent that checks its own work tends to confirm it. KEPLER therefore adds an 
 
 ## The Knowledge Base {#sec-kepler-knowledge}
 
-What an agent learns in one session is gone in the next, unless it is written down. The knowledge base is a git repository of short Markdown notes on PDKs, tools, flows and designs, each with what was decided, why, and the traps found on the way. When a session ends, the designer says `distill`, and the design agent writes what the session learned into new or updated notes, regenerates the index and commits them. A distill is therefore a diff that you review like any other.
-
-The design agent does not search the index itself. An index librarian, a subagent on a small model that is kept for the whole session, reads the entire index and answers the design agent's questions with leads, and the design agent then reads the 1 to 3 notes it needs. The index stays out of the design agent's context, which keeps that context free for the design.
+What an agent learns in one session is gone in the next, unless it is written down. The knowledge base is a git repository of short Markdown notes on PDKs, tools, flows and designs, each with what was decided, why, and the traps found on the way. Each note starts with a one-line description, and the index collects these lines, one per note. When a session ends, the designer says `distill`, and the design agent writes what the session learned into new or updated notes, regenerates the index and commits them. A distill is therefore a diff that you review like any other.
 
 Our knowledge base is private, so it is not part of the template. To work the same way, start a knowledge base of your own and point your agent at it.
+
+## The Index Librarian {#sec-kepler-librarian}
+
+The index grows with every distill, and a design agent that searches it on its own fills its context with index lines instead of the design. KEPLER therefore routes every lookup through an index librarian, a subagent on a small model from the same provider as the design agent, so the index goes to no further provider. The design agent starts it at the first question that needs the knowledge base and keeps it for the whole session. The librarian reads the entire index once and answers each question from that context: the paths of the relevant notes with a one-line gist each, or "nothing covers it" with the closest notes. The design agent then reads the 1 to 3 notes it needs, and only these reach its context.
+
+The answers are leads, not facts, since the librarian sees only the descriptions in the index, not the notes. The design agent therefore reads a note before it relies on it. It asks one question at a time, has the librarian read the index again after a distill changed it, and starts a fresh librarian when the old one lost its context. An agent whose subagents do not persist across questions has no librarian and searches the index itself.
 
 ## Commands {#sec-kepler-commands}
 
