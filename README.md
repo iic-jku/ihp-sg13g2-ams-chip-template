@@ -278,6 +278,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     ├─ antenna_violations.rpt
 │     ├─ irdrop.rpt
 │     ├─ lvs.netgen.rpt
+│     ├─ manifest.txt
 │     ├─ manufacturability.rpt
 │     ├─ metrics.csv
 │     ├─ metrics.json
@@ -637,6 +638,17 @@ This only works if the latest run completed without errors. This command is also
 > The Magic and KLayout DRC reports of the flow are not copied, since `make build-top` runs `librelane-nodrc`: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring ([IHP-Open-PDK#683](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/683#issuecomment-4065791975)). The [DRC targets](#design-rule-check-drc) check the GDS afterwards.
 
 
+### Record the Build
+
+To record the container image tag, the PDK and its commit, the LibreLane version and the git commit of the chip run in `verification/reports/manifest.txt`, run:
+
+```sh
+make manifest
+```
+
+`make build-top` runs it after `copy-reports`. The git line ends with `with uncommitted changes` when the inputs of the chip run (the `Makefile`, `rtl/`, `flow/librelane/` and the `final/` views of the macros and IP blocks) differ from that commit. It reads the image and the PDK of the shell it runs in, so run it in the container of the run.
+
+
 ### Summarize the Run
 
 To summarize the latest LibreLane run with `sak-run-summary.py` in `verification/reports/run_summary.txt` (setup and hold slack per corner, the DRC, LVS, antenna and routing counts, the area, the slowest steps and the final views), run:
@@ -767,13 +779,13 @@ All analog macros are included in `build-macros` alongside the digital macros.
 
 ### Build Top
 
-To run LibreLane for the top-level chip, including the logo and the fill structures, copy the resulting reports, both GDS, the netlist, and the chip render back into the source tree, render the final GDS, and summarize the run, run:
+To run LibreLane for the top-level chip, including the logo and the fill structures, copy the resulting reports, both GDS, the netlist, and the chip render back into the source tree, record what built it, render the final GDS, and summarize the run, run:
 
 ```sh
 make build-top
 ```
 
-Internally this executes (in order): `librelane-nodrc` -> `copy-reports` -> `copy-gds` -> `copy-netlist` -> `copy-render` -> `render-gds` -> `run-summary`.
+Internally this executes (in order): `librelane-nodrc` -> `copy-reports` -> `manifest` -> `copy-gds` -> `copy-netlist` -> `copy-render` -> `render-gds` -> `run-summary`.
 
 > [!NOTE]
 > `build-top` runs `librelane-nodrc` on purpose: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring ([IHP-Open-PDK#683](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/683#issuecomment-4065791975)), and the [DRC targets](#design-rule-check-drc) check the GDS afterwards, with KLayout, gdscheck or Magic.
