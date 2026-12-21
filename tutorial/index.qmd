@@ -233,16 +233,16 @@ Each macro under [`macros/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-temp
 
 The colour scheme groups targets by the final deliverable they produce, so beginners can follow one colour from `make all` to the generated outputs:
 
-- **Orange (top chip / main)**: This branch includes `make all` and all targets that contribute to the top-level chip GDS. In the `build-top` chain of the [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/Makefile), these are `librelane-nodrc` (with the logo and fill steps), `copy-*`, and `render-gds`.
+- **Orange (top chip / main)**: This branch includes `make all` and all targets that contribute to the top-level chip GDS. In the `build-top` chain of the [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/Makefile), these are `librelane-nodrc` (with the logo and fill steps), `copy-*`, `manifest`, `render-gds` and `run-summary`.
 - **Yellow (bondpad IP)**: This branch includes `build-bondpad` and all targets inside [`ip/sg13g2_ip__bondpad_70x70/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__bondpad_70x70/).
 - **Teal (RF pad IP)**: This branch includes `build-rfpad` and all targets inside [`ip/sg13g2_ip__rfpad_70x70/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__rfpad_70x70/).
 - **Purple (logos IP)**: This branch includes `build-logos` and the three sub-Makefiles under [`ip/sg13g2_ip__jku/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__jku/), [`ip/sg13g2_ip__jku_names/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__jku_names/) and [`ip/sg13g2_ip__template_name/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__template_name/).
 - **Blue (digital macro)**: This branch includes `build-counter` and the [`macros/counter/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/) Makefile.
 - **Green (analog macro)**: This branch includes `build-inverter` and the [`macros/inverter/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/) Makefile.
 - **Red (packaging)**: This branch includes `bondplan` and the automated bondplan flow in [`packaging/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/packaging/) (see @sec-packaging).
-- **Grey (simulation and verification)**: This branch includes intermediate targets that feed the coloured deliverables (`sim-all`, `build-all`, `build-macros`, `init-submodules`, `sim-*-cocotb`).
+- **Grey (simulation and verification)**: This branch includes the intermediate targets that feed the coloured deliverables (`build-all`, `build-macros`, `init-submodules`) and the steps of `make all` that check or simulate the chip (`lint-verilog`, `lec`, `check-macro-xor`, the DRC, via redundancy, current density and LVS targets, and `sim-all` with its `sim-*` targets).
 
-Solid arrows represent direct `$(MAKE) <target>` calls within a single Makefile. Dashed arrows represent calls that descend into a subdirectory: recursive `$(MAKE) -C <dir> all` calls into a sub-Makefile (one per coloured deliverable), or the Python bondplan flow in `packaging/`. The numbers on the second level indicate the execution order of `make all` (build, verify, simulate, package), and the vertical order inside the coloured boxes reflects the execution order of each sub-Makefile's `all` target.
+Solid arrows represent direct `$(MAKE) <target>` calls within a single Makefile. Dashed arrows represent calls that descend into a subdirectory: recursive `$(MAKE) -C <dir> all` calls into a sub-Makefile (one per macro or IP folder), or the Python bondplan flow in `packaging/`. The numbers indicate the execution order of `make all` (lint, build, verify, simulate, package): `sim-all` and `build-all`, which call further targets, sit under `make all`, the other steps form the column on the right. The vertical order inside the coloured boxes reflects the execution order of each sub-Makefile's `all` target.
 
 ![Overview of the Makefile targets that `make all` resolves to. Every coloured branch corresponds to one deliverable (top chip, bondpad, RF pad, logos, digital macro, analog macro, packaging). The grey targets connect `make all` to those branches.](fig/targets_overview/targets_overview.svg){#fig-targets-overview}
 
@@ -1014,7 +1014,7 @@ The full lint, build, verification, and simulation chain is run with the followi
 make all
 ```
 
-This calls `lint-verilog-all`, `build-fpga`, `build-top`, `lec`, `lec-mutant`, `magic-pex`, and `sim-all` in sequence. The simulations run after the build, so the gate-level simulations run on the netlists, the XSPICE model and the extracted netlist produced by this build. `klayout-pex` is commented out in the recipe, since it is a second full extraction that nothing in the flow consumes. DRC and LVS are already covered by the LibreLane verification steps, so `lec` and `lec-mutant` are the only extra verification targets of the digital macro.
+This calls `lint-verilog-all`, `build-fpga`, `build-top`, `lec`, `lec-mutant`, `magic-pex`, `sim-all`, `check-via-redundancy`, `current-view` and `check-current-density` in sequence. The simulations run after the build, so the gate-level simulations run on the netlists, the XSPICE model and the extracted netlist produced by this build. `klayout-pex` is commented out in the recipe, since it is a second full extraction that nothing in the flow consumes. DRC and LVS are already covered by the LibreLane verification steps, so the extra verification targets of the digital macro are `lec`, `lec-mutant` and the via redundancy and current density checks.
 
 # Analog Macro Implementation {#sec-analog}
 
@@ -1868,7 +1868,7 @@ The [Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main
 
 : Flow steps of the `vco` and their Makefile targets. {#tbl-rf-flow tbl-colwidths="[16,16,22,46]"}
 
-`make all` runs `klayout-script-all`, `klayout-verify-all`, `gdscheck-drc-all`, `magic-verify-all`, `build-top` and `sim-all`, in about 28 minutes on a compute host. It leaves out the EM simulation of the coil, which takes 35 minutes on a compute host, the corners, and the long runs: the power-up transient and the transient noise take hours each, the post-layout PSS 1.5 hours. Their results are committed, so `make all` simulates with the coil model of the last EM run.
+`make all` runs `klayout-script-all`, `klayout-verify-all`, `gdscheck-drc-all`, `magic-verify-all`, `build-top` and `sim-all`, in about 28 minutes on a compute host, and then `check-via-redundancy`, `current-view` and `check-current-density`. It leaves out the EM simulation of the coil, which takes 35 minutes on a compute host, the corners, and the long runs: the power-up transient and the transient noise take hours each, the post-layout PSS 1.5 hours. Their results are committed, so `make all` simulates with the coil model of the last EM run.
 
 ## Layout Generation {#sec-rf-layout}
 
@@ -3322,7 +3322,7 @@ The comprehensive simulation, build, and DRC pass for the complete chip is run w
 make all
 ```
 
-This calls `build-all` first, then the regular KLayout and gdscheck DRC of `chip_top_logo_fill`, which stops the flow on a violation (see the DRC section above), then `check-via-redundancy` and `check-current-density` (@sec-top-reliability), then the top-level LVS (@sec-top-lvs) of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then `sim-all` (RTL and gate-level cocotb, the gate-level power estimate and the gate-level Xschem run), and finally `bondplan`. The simulations therefore run on the netlists that this build has just produced. Depending on the hardware used, `make all` can take a while.
+This calls `lint-verilog` first, then `build-all`, the logic equivalence check `lec` of the chip netlist and `check-macro-xor`, then the regular KLayout and gdscheck DRC of `chip_top_logo_fill`, which stops the flow on a violation (see the DRC section above), then `check-via-redundancy` and `check-current-density` (@sec-top-reliability), then the top-level LVS (@sec-top-lvs) of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then `sim-all` (RTL and gate-level cocotb, the gate-level power estimate and the gate-level Xschem run), and finally `bondplan`. The simulations therefore run on the netlists that this build has just produced. Depending on the hardware used, `make all` can take a while.
 
 ## Releasing for Tapeout
 
