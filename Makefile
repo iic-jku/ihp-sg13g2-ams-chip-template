@@ -337,6 +337,23 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.csv $(REPORT_DIR)/metrics.csv
 .PHONY: copy-reports
 
+# Sources of the chip run whose changes the sources line of manifest.txt flags
+MANIFEST_SOURCES := Makefile $(SRC_DIR) flow
+
+manifest: ## Record the image tag, the PDK commit, the LibreLane version and the git commit of the chip run in verification/reports/manifest.txt
+	mkdir -p $(REPORT_DIR)/
+	@commit=$$(git rev-parse HEAD) || commit=unknown; \
+	if ! changes=$$(git status --porcelain -- $(MANIFEST_SOURCES)); then sources=unknown; \
+	elif [ -n "$$changes" ]; then sources="uncommitted changes"; else sources=committed; fi; \
+	{ echo "image: $${IIC_OSIC_TOOLS_VERSION:-unknown}"; \
+	  echo "pdk: $(PDK) $$(cat $(PDK_ROOT)/$(PDK)/COMMIT || echo unknown)"; \
+	  echo "librelane: $$(python3 -c 'import librelane; print(librelane.__version__)')"; \
+	  echo "git: $$commit"; \
+	  echo "sources: $$sources"; \
+	} > $(REPORT_DIR)/manifest.txt
+	cat $(REPORT_DIR)/manifest.txt
+.PHONY: manifest
+
 run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times) in verification/reports/run_summary.txt with sak-run-summary.py, fails on a finding
 	mkdir -p $(REPORT_DIR)/
 	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; cat $(REPORT_DIR)/run_summary.txt; exit $$status
@@ -425,9 +442,10 @@ add-logo-fill: ## Redo the chip logo and fill structures on the last LibreLane r
 .PHONY: add-logo-fill
 
 # The flow leaves out its DRC steps, whose KLayout DRC trips on the pad ring (IHP-Open-PDK#683). The DRC targets check the GDS afterwards (klayout-drc*, gdscheck-drc* and magic-drc)
-build-top: ## Build the chip (LibreLane with logo & filler, copy reports/GDS/netlist/render, render final GDS, summarize the run)
+build-top: ## Build the chip (LibreLane with logo & filler, copy reports/GDS/netlist/render, record the manifest, render final GDS, summarize the run)
 	$(MAKE) librelane-nodrc
 	$(MAKE) copy-reports
+	$(MAKE) manifest
 	$(MAKE) copy-gds
 	$(MAKE) copy-netlist
 	$(MAKE) copy-render
