@@ -389,14 +389,15 @@ Every coloured branch corresponds to one deliverable (top chip, bondpad, RF pad,
 
 Solid arrows are direct `$(MAKE) <target>` calls within a single Makefile. Dashed arrows descend into a subdirectory, either as a recursive `$(MAKE) -C <dir> all` call into a sub-Makefile or as the Python bondplan flow in `packaging/`. The numbers on the second level give the execution order of `make all`, and the vertical order inside the coloured boxes gives the execution order of each sub-Makefile.
 
-At the top level, `make all` runs six steps in this order:
+At the top level, `make all` runs seven steps in this order:
 
-1. `build-all` initialises the submodules and builds every component by calling its own `all` target: bondpad, RF pad, logos, digital macro, analog macro, and finally the chip assembly with `build-top` (LibreLane, copy-back of all artifacts, logo and fill insertion, final GDS render).
-2. `klayout-drc-regular` (the sign-off deck) and `gdscheck-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS. A violation stops `make all`, and gdscheck flags IHP's own cells until the fix is in the container (see [Design Rule Check (DRC)](#design-rule-check-drc)). `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
-3. `check-via-redundancy` reports the single cuts whose failure opens a net, and `check-current-density` checks the DC current of the wires and vias against the PDK limits, which stops `make all` above a limit (see [Via Redundancy and Current Density](#via-redundancy-and-current-density)).
-4. `klayout-lvs` and `magic-lvs` run the top-level LVS on the final `chip_top_logo_fill` GDS at transistor level, pad names included (see [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs)). A mismatch stops `make all`.
-5. `sim-all` runs the top-level RTL and gate-level simulations on the netlists produced by this build.
-6. `bondplan` generates the bonding diagram, the bondwires, and the pin table.
+1. `lint-verilog` lints the chip RTL with Verilator (see [Lint the Chip RTL](#lint-the-chip-rtl)).
+2. `build-all` initialises the submodules and builds every component by calling its own `all` target: bondpad, RF pad, logos, digital macro, analog macro, and finally the chip assembly with `build-top` (LibreLane, copy-back of all artifacts, logo and fill insertion, final GDS render).
+3. `klayout-drc-regular` (the sign-off deck) and `gdscheck-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS. A violation stops `make all`, and gdscheck flags IHP's own cells until the fix is in the container (see [Design Rule Check (DRC)](#design-rule-check-drc)). `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
+4. `check-via-redundancy` reports the single cuts whose failure opens a net, and `check-current-density` checks the DC current of the wires and vias against the PDK limits, which stops `make all` above a limit (see [Via Redundancy and Current Density](#via-redundancy-and-current-density)).
+5. `klayout-lvs` and `magic-lvs` run the top-level LVS on the final `chip_top_logo_fill` GDS at transistor level, pad names included (see [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs)). A mismatch stops `make all`.
+6. `sim-all` runs the top-level RTL and gate-level simulations on the netlists produced by this build.
+7. `bondplan` generates the bonding diagram, the bondwires, and the pin table.
 
 Every component follows the same principle. The simulations always run last, so they use the artifacts that the same invocation has just produced.
 
@@ -406,7 +407,7 @@ Every component follows the same principle. The simulations always run last, so 
 | [`macros/inverter/`](macros/inverter/) (analog) | verify (DRC, LVS, PEX) -> build (LEF, LIB, Verilog stub, GDS, render) -> simulate -> via redundancy, current view and current density |
 | [`macros/vco/`](macros/vco/) (RF) | layouts (KLayout Python scripts) -> coil EM (Palace) -> lumped-element model (snp2le) -> verify (DRC, LVS, PEX) -> build (LEF, LIB, Verilog stub, GDS, render) -> simulate (ngspice and VACASK) -> via redundancy, current view and current density. Not part of the chip build yet. |
 | [`ip/*`](ip/) (bondpad, RF pad, logos) | build -> verify (DRC, and LVS on the RF pad) |
-| top level | build -> verify (DRC, via redundancy, current density) -> simulate -> package |
+| top level | lint -> build -> verify (DRC, via redundancy, current density) -> simulate -> package |
 
 The following sections describe the top-level targets in detail. The macro and IP targets are documented in the `README.md` of the respective subfolder.
 
@@ -499,6 +500,17 @@ make init-submodules
 ```
 
 Run this after cloning the repository, or whenever submodule pointers are updated.
+
+
+### Lint the Chip RTL
+
+To lint the chip RTL (`rtl/chip_top.sv` and `rtl/chip_core.sv`) with Verilator against the IO cells, the SRAM model and the stubs of the macros and logos, once with and once without the power pins, run:
+
+```sh
+make lint-verilog
+```
+
+Verilator cannot read the PDK model of `sg13g2_IOPadAnalog`, whose `pad` and `padres` drive each other, so the IO cells come in as black boxes that Yosys writes from that model, the way LibreLane's own lint step reads them. `rtl/lint_waivers.vlt` waives the unused and undriven signals, file names and specify blocks of the PDK models, the black boxes and the macro stubs, the missing timescales (no file of the chip sets one), the case-only difference between the `clk_pad` and `rst_n_pad` instances and their ports, and the two outputs of `inverter2` that the core leaves open, by name, so that another open pin still fails. Every other warning fails the target. The run without the power pins leaves the supply pins of the pads unconnected and so waives `PINMISSING`, the run with them checks every pin list. `make all` runs it first. LibreLane lints the same RTL in its first step too, but its warnings do not stop the flow.
 
 
 ### Simulation
@@ -1261,7 +1273,7 @@ To keep the runtime low while still covering the full toolchain, the regression 
 - The via redundancy, current view and current density run on the inverter and the counter, and the via redundancy and current density on the chip GDS the run built, from the current views written by the same run. The chip current density check refuses a GDS whose copy of the counter or the inverter differs from the macro the same run built, which the chip of the regression always matches, since it integrates those macros.
 - The top-level LVS runs last, on the chip the run built, as in `make all`: `copy-netlist` copies the netlists of the chip run into `netlist/`, and KLayout and Magic + Netgen check `chip_top_logo_fill`. Run locally, `copy-netlist` overwrites the committed chip netlists. The run times are in [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs).
 
-The regression runs bottom-up: first the inverter macro, the layout scripts of the vco and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo) and finally the chip top-level LibreLane run that integrates the freshly built macros and IP, followed by `copy-gds`, the DRC of the chip GDS it built and the via redundancy and current density check of that GDS, then `copy-netlist` and the top-level LVS of that chip. After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
+The regression runs bottom-up: first the inverter macro, the layout scripts of the vco and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo), the lint of the chip RTL and finally the chip top-level LibreLane run that integrates the freshly built macros and IP, followed by `copy-gds`, the DRC of the chip GDS it built and the via redundancy and current density check of that GDS, then `copy-netlist` and the top-level LVS of that chip. After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
 
 The following tools and flows are checked:
 
@@ -1281,7 +1293,7 @@ The following tools and flows are checked:
 | Magic LEF export + LIB + Verilog stub + `sak-render.py` render | inverter `build-top` |
 | `sak-via-redundancy.py` | inverter, counter and chip `check-via-redundancy` |
 | `sak-current-density.py` (current views, check of a macro and of the chip) | inverter and counter `current-view`, inverter, counter and chip `check-current-density` |
-| Verilator lint | counter `lint-verilog-all` |
+| Verilator lint | counter `lint-verilog-all`, chip `lint-verilog` |
 | Icarus Verilog (`iverilog`/`vvp`) | counter `sim-rtl-verilog` |
 | cocotb (RTL + gate-level + timed gate-level with the SDF delays) | counter `sim-rtl-cocotb`, `sim-gl-cocotb`, `sim-gl-sdf-cocotb` |
 | `fst2vcd` + OpenSTA power from the gate-level waveform (`read_vcd`, `report_power`) | counter `sim-gl-power-cocotb` |
