@@ -166,9 +166,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     └─ README.md
 ├─ 📁 layout/
 │  ├─ chip_top.gds.gz
-│  ├─ chip_top.gds.gz.md5
-│  ├─ chip_top_logo_fill.gds.gz
-│  └─ chip_top_logo_fill.gds.gz.md5
+│  └─ chip_top_logo_fill.gds.gz
 ├─ 📁 LICENSES/
 │  ├─ Apache-2.0.txt
 │  ├─ LicenseRef-EUROPRACTICE.txt
@@ -637,13 +635,13 @@ This only works if the latest run completed without errors. This command is also
 
 ### Copy the Final GDS
 
-To copy and compress the latest GDS from `flow/final/gds/` into `layout/`, each with its MD5 checksum, run:
+To copy and compress the latest GDS from `flow/final/gds/` into `layout/`, run:
 
 ```sh
 make copy-gds
 ```
 
-`gzip -n` leaves the file name and the date out of the gzip header, so the same GDS gives the same `.gds.gz`. The `.md5` beside each file, in the format of `md5sum`, names the bytes that the DRC and LVS results belong to, and `cd layout && md5sum -c chip_top_logo_fill.gds.gz.md5` checks a copy. The GDS itself carries the date it was written, so a rebuild changes the checksum even of an unchanged layout.
+`gzip -n` leaves the file name and the date out of the gzip header, so the same GDS gives the same `.gds.gz`.
 
 
 ### Copy the Final Netlist
@@ -801,7 +799,7 @@ make add-logo-fill
 make add-logo-fill FILLER=gdsfill
 ```
 
-This reruns `ChipFinish.Logo` and `ChipFinish.Fill` on the state of the last LibreLane run in `flow/librelane/runs/`, which has to be a complete run of a `librelane*` target, and copies `chip_top_logo_fill.gds.gz` and its `.md5` into `layout/`. Without such a run, for example on the committed GDS, the two steps run on a given GDS in a new run, which writes `chip_top_logo_fill.gds` into its `*-chipfinish-fill` step folder:
+This reruns `ChipFinish.Logo` and `ChipFinish.Fill` on the state of the last LibreLane run in `flow/librelane/runs/`, which has to be a complete run of a `librelane*` target, and copies `chip_top_logo_fill.gds.gz` into `layout/`. Without such a run, for example on the committed GDS, the two steps run on a given GDS in a new run, which writes `chip_top_logo_fill.gds` into its `*-chipfinish-fill` step folder:
 
 ```sh
 gzip -dc layout/chip_top.gds.gz > /tmp/chip_top.gds
@@ -1172,7 +1170,9 @@ make all
 
 ### Release
 
-Copies the final top-level GDS with logo and fill structures and its `.md5` from `layout/` to `release/v.<VERSION>/gds/`, copies the generated netlists into `release/v.<VERSION>/netlist/`, and copies the chip renders and the bonding diagram into `release/v.<VERSION>/img/`.
+Copies the final top-level GDS with logo and fill structures from `layout/` to `release/v.<VERSION>/gds/` and writes its MD5 checksum beside it, copies the generated netlists into `release/v.<VERSION>/netlist/`, and copies the chip renders and the bonding diagram into `release/v.<VERSION>/img/`.
+
+`chip_top_logo_fill.gds.gz.md5`, in the format of `md5sum`, is the checksum to name in a submission, and `cd release/v.<VERSION>/gds && md5sum -c chip_top_logo_fill.gds.gz.md5` checks a copy. The GDS carries the date it was written, so a rebuild changes the checksum even of an unchanged layout.
 
 The following netlist folders are exported:
 
@@ -1273,7 +1273,7 @@ The following tools and flows are checked:
 `make clean` deletes everything the chip top-level targets generate. The sources stay untouched: the RTL, the schematics, symbols and testbenches, the scripts, the LibreLane and packaging configurations, the current budget in `flow/current_density/`, the EUROPRACTICE package library `packaging/layout/EP_PACKAGES_08022018.gds`, and `render/blender/`. Deleted are:
 
 - `flow/librelane/runs/` and `flow/final/` (LibreLane run directories and the saved views)
-- `layout/` (`chip_top.gds.gz` and `chip_top_logo_fill.gds.gz`, each with its `.md5`)
+- `layout/` (`chip_top.gds.gz` and `chip_top_logo_fill.gds.gz`)
 - `netlist/` (schematic, layout, PEX, PnL, NL and SPICE netlists, SPEF and SDC)
 - `render/img/` (the chip renders)
 - `verification/drc/`, `verification/lvs/`, `verification/via_redundancy/`, `verification/current_density/` and `verification/reports/`
