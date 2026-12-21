@@ -345,7 +345,7 @@ Every delay in the SDF file is a `min:typ:max` triple, and `SDF_TRIPLE` selects 
 
 A clean log does not prove that the delays arrived. Open the waveform `testbenches/cocotb/sim_build/counter_top_sdf.fst` with `gtkwave` or `surfer` (`make sim-view-cocotb` opens `counter_top.fst`) and check one path: the time from an edge of `clock_i` to the pin `CLK` of a flip-flop equals the sum of the `IOPATH` and `INTERCONNECT` delays along its clock path in the SDF file, each rounded to the 10 ps of the cell models (`` `timescale 1ns/10ps ``).
 
-`make sim-gl-sdf-cocotb-overclock` checks without a waveform that the delays arrived. At a clock period of `OVERCLOCK_PERIOD_NS` (0.5 ns), far below the delays of the netlist, the netlist without delays has to pass the testbench and the timed simulation has to fail it, with a failed test in `sim_build/results.xml`. A timed run whose SDF file was not annotated passes at any period, so the target fails on it. The timed simulation of `counter_top` passes at 2 ns and fails from 1 ns on at the typical corner, and at 0.5 ns at the typical, fast and slow corners. `sim-all` runs it after `sim-gl-sdf-cocotb`.
+`make sim-gl-sdf-cocotb-overclock` checks without a waveform that the cell delays arrived. It does not see the wire delays of `-ginterconnect`: the cell delays alone fail the timed run at that period, so it also passes without them. At a clock period of `OVERCLOCK_PERIOD_NS` (0.5 ns), far below the delays of the netlist, the netlist without delays has to pass the testbench and the timed simulation has to fail it, with a failed test in `sim_build/results.xml`. A timed run whose SDF file was not annotated passes at any period, so the target fails on it. The timed simulation of `counter_top` passes at 2 ns and fails from 1 ns on at the typical corner, and at 0.5 ns at the typical, fast and slow corners. `sim-all` runs it before `sim-gl-sdf-cocotb`, so the waveform `counter_top_sdf.fst` it leaves behind is the one of the regular timed run.
 
 In the netlist the clock tree delays the clock at every flip-flop, and an output follows the clock edge only after its clock-to-output delay. An input that changes at the rising edge of `clock_i` can reach a flip-flop before its clock does and be captured one cycle early, and an output sampled shortly after the edge can still show its old value, which the RTL never shows. The testbench therefore changes the inputs and samples the outputs at the falling edge.
 
@@ -437,8 +437,8 @@ This executes the following targets in order:
 2. `sim-rtl-cocotb` (default: `counter_top`)
 3. `sim-rtl-xschem` (default: `counter_top`)
 4. `sim-gl-cocotb` (default: `counter_top`)
-5. `sim-gl-sdf-cocotb` (default: `counter_top`)
-6. `sim-gl-sdf-cocotb-overclock` (default: `counter_top`)
+5. `sim-gl-sdf-cocotb-overclock` (default: `counter_top`)
+6. `sim-gl-sdf-cocotb` (default: `counter_top`)
 7. `sim-gl-power-cocotb` (`counter_top`)
 8. `sim-gl-xschem` (default: `counter_top`)
 

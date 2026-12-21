@@ -333,8 +333,8 @@ sim-all: ## Simulate the macro (RTL Verilog + RTL cocotb + RTL Xschem + GL/timed
 	$(MAKE) sim-rtl-cocotb
 	$(MAKE) sim-rtl-xschem
 	$(MAKE) sim-gl-cocotb
-	$(MAKE) sim-gl-sdf-cocotb
 	$(MAKE) sim-gl-sdf-cocotb-overclock
+	$(MAKE) sim-gl-sdf-cocotb
 	$(MAKE) sim-gl-power-cocotb
 	$(MAKE) sim-gl-xschem
 .PHONY: sim-all
