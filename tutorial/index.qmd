@@ -293,6 +293,7 @@ The [counter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/b
 | `make sim-rtl-verilog`                            | Run the testbench with Icarus Verilog (`<CELL>_tb.sv`, falling back to `<CELL>_tb.v`). |
 | `make sim-rtl-cocotb` / `sim-gl-cocotb`           | Run the cocotb RTL / gate-level simulation.                                 |
 | `make sim-gl-sdf-cocotb`                          | Run the cocotb gate-level simulation with the SDF delays of the layout.     |
+| `make sim-gl-sdf-cocotb-overclock`                | Check that the timed simulation gets the cell delays: at 0.5 ns it has to fail where the netlist without delays passes. |
 | `make sim-gl-power-cocotb`                        | Estimate the power of the final netlist with OpenSTA from the switching activity of the gate-level simulation. |
 | `make build-rtl-xschem` / `sim-rtl-xschem`        | Compile the RTL with Icarus Verilog or Verilator (`SIM`), and run the Xschem testbench with the RTL inside ngspice (batch mode, no LibreLane run needed). `TB_RTL` defaults to `<CELL>_tb_tran_rtl`. |
 | `make sim-view-verilog` / `sim-view-cocotb`       | Open the latest waveform in GTKWave or Surfer.                              |
