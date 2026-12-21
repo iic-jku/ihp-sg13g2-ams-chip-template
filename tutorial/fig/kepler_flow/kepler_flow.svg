@@ -68,7 +68,7 @@
     <!-- design agent -->
     <rect x="290" y="257" width="320" height="90" rx="45" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
     <text x="450" y="297" text-anchor="middle" font-size="17" font-weight="700" fill="#7c2d12">Design agent</text>
-    <text x="450" y="320" text-anchor="middle" font-size="13" fill="#9a3412">Claude Code &#183; Mistral Vibe &#183; Codex &#183; opencode &#183; ...</text>
+    <text x="450" y="320" text-anchor="middle" font-size="13" fill="#9a3412">Claude Code &#183; Mistral Vibe &#183; Codex &#183; opencode</text>
 
     <!-- chip templates -->
     <g stroke="#0369a1" stroke-width="2" fill="#f0f9ff">
@@ -87,7 +87,7 @@
     <!-- tools -->
     <rect x="620" y="582" width="435" height="96" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
     <text x="837.5" y="613" text-anchor="middle" font-size="17" font-weight="700" fill="#134e4a">IIC-OSIC-TOOLS</text>
-    <text x="837.5" y="637" text-anchor="middle" font-size="13" fill="#0f766e">xschem &#183; ngspice &#183; VACASK &#183; KLayout &#183; kpex &#183; Magic</text>
+    <text x="837.5" y="637" text-anchor="middle" font-size="13" fill="#0f766e">Xschem &#183; ngspice &#183; VACASK &#183; KLayout &#183; kpex &#183; Magic</text>
     <text x="837.5" y="657" text-anchor="middle" font-size="13" fill="#0f766e">Netgen &#183; gdscheck &#183; LibreLane &#183; container SAK scripts</text>
 
     <!-- edges: design loop -->
@@ -173,7 +173,7 @@
       <text x="868" y="826" fill="#0f766e">serverwho</text>
     </g>
     <g font-size="12" fill="#475569">
-      <text x="44" y="846">learnings into the knowledge base</text>
+      <text x="44" y="846">notes into the knowledge base</text>
       <text x="250" y="846">a review of the work so far</text>
       <text x="456" y="846">a review at every checkpoint</text>
       <text x="662" y="846">tool or chip template release</text>

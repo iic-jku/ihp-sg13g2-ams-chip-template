@@ -65,7 +65,7 @@ The example design used throughout the tutorial contains:
 - A 32-pad padframe (8 pads per side) with I/O, power, analog, and bidirectional pads
 - The top-level chip assembly with power distribution network (PDN), logos, and fill structures
 
-The tutorial ends with a set of exercises that apply the same flow to a modified counter, a ring oscillator using the inverters, a modified top-level floorplan and pinout, and the counter on another standard cell library. This way, all important steps of the flow are covered in a hands-on manner.
+The tutorial ends with a set of exercises that apply the same flow to a modified counter, a ring oscillator using the inverters, a modified top-level floorplan and pinout, and the counter on another standard cell library. This way, all important steps of the flow are covered in a hands-on manner. The last section shows how we run the same flow together with an LLM coding agent (@sec-kepler).
 
 ::: {.callout-tip}
 The tutorial can be used both for self-study and as the basis for a workshop. Each section can be followed independently.
@@ -3547,7 +3547,7 @@ The power numbers come with three caveats. First, on this nearly empty die the l
 
 # Agentic AI Chip Design with KEPLER {#sec-kepler}
 
-Every flow step of this tutorial is a make target that runs without a GUI and writes its results as text: netlists, logs and reports. An LLM coding agent can therefore run the flow the way you run it in a terminal, read the results and fix the design. KEPLER (**K**nowledge-**E**nhanced **P**ipeline for **L**LM-driven **E**ngineering of **R**eal silicon) is the agentic AI flow we design our chips with on top of this template. It brings no agent and no EDA tool of its own. It is a way of working that puts the coding agent you already use into one loop with the chip project, the tools, version control, a review agent and a knowledge base, as @fig-kepler-flow shows.
+Every build, simulation and verification step of this tutorial is a Makefile target that runs without a GUI and writes its results as text: netlists, logs and reports. An LLM coding agent can therefore run the flow the way you run it in a terminal, read the results and fix the design. KEPLER (**K**nowledge-**E**nhanced **P**ipeline for **L**LM-driven **E**ngineering of **R**eal silicon) is the agentic AI flow we design our chips with on top of this template. It brings no agent and no EDA tool of its own. It is a way of working that puts the coding agent you already use into one loop with the chip project, the tools, version control, a review agent and a knowledge base, as @fig-kepler-flow shows.
 
 ![The KEPLER flow. The designer and a design agent work on a chip project started from one of the four AMS chip templates, whose make targets drive the tools of IIC-OSIC-TOOLS. A review agent checks the same results with a fresh context, version control keeps every change as a diff the designer reviews, and a private knowledge base carries what a session learned into the next one. Dashed arrows are done by hand.](fig/kepler_flow/kepler_flow.svg){#fig-kepler-flow}
 
@@ -3555,13 +3555,13 @@ The name honors Johannes Kepler, the namesake of our university. He distilled Ty
 
 ## The Design Loop {#sec-kepler-loop}
 
-The design agent is any LLM coding agent that edits files and runs shell commands, for example Claude Code, Mistral Vibe, Codex or opencode. You give it a task in plain words. It edits the schematics, the RTL, the layout scripts and the testbenches, runs the make target that checks the change, reads the log and the report, fixes the design and runs the target again until the check passes. The layout scripts of the `vco` were written this way (@sec-rf-agent-scripts).
+The design agent is any LLM coding agent that edits files and runs shell commands, for example Claude Code, Mistral Vibe, Codex or opencode. You give it a task in plain words. It edits the schematics, the RTL, the layout scripts and the testbenches, runs the Makefile target that checks the change, reads the log and the report, fixes the design and runs the target again until the check passes. The layout scripts of the `vco` were written this way (@sec-rf-agent-scripts).
 
 Three properties of the template let the agent close this loop on its own:
 
 - **Every step is a target.** `make help` lists the targets of each Makefile and explains their variables, which is enough for an agent to find its way around a project it has never seen. A result the agent reports is one command you can rerun.
 - **Every tool runs in batch mode.** The Xschem targets netlist in batch mode and run `ngspice -b`, and KLayout, Magic, Netgen, kpex, gdscheck and LibreLane run from a script or a configuration file. Their verdicts are text: the DRC and LVS reports, the simulation data that the testbenches write with `wrdata`, the `metrics.csv` of a LibreLane run.
-- **The conventions are written down.** [`AGENTS.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/AGENTS.md) holds what an agent cannot see in the files: the repository layout, the targets that overwrite committed outputs, the generated files that are never edited by hand, the license headers and the writing style. Codex and opencode read it on their own, and for Claude Code a `CLAUDE.md` with the line `@AGENTS.md` imports it. `make project` keeps it for your own chip (@sec-new-chip).
+- **The conventions are written down.** [`AGENTS.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/AGENTS.md) holds what an agent cannot see in the files: the repository layout, the targets that overwrite committed outputs, the generated files that are never edited by hand, the license headers and the writing style. Codex and opencode read it on their own, and for Claude Code a `CLAUDE.md` that you add with the line `@AGENTS.md` imports it. `make project` keeps it for your own chip (@sec-new-chip).
 
 ```sh
 make help                                  # the targets of the chip top level
@@ -3572,7 +3572,7 @@ make klayout-lvs CELL=chip_top_logo_fill   # top-level LVS of the finished chip
 
 ## The Designer Stays in Charge {#sec-kepler-designer}
 
-The agent works for you, not instead of you. You prompt it and review what it reports, and the two dashed paths labeled `make open` in @fig-kepler-flow are yours alone. You edit the project by hand where that is faster than explaining the change, and you look at the results yourself, both through `make open` (@fig-make-open), which opens schematics, layouts and waveforms in their GUIs. The agent sees a layout only through DRC, LVS and PEX, and a layout that passes all three can still be a poor RF layout, as the first core of the `vco` showed (@sec-rf-agent-scripts).
+The agent works for you, not instead of you. You prompt it and review what it reports, and the two dashed paths labeled `make open` in @fig-kepler-flow are yours alone. You edit the project by hand where that is faster than explaining the change, and you look at the results yourself, both through `make open` (@fig-make-open), which opens schematics, layouts and waveforms in their GUIs. The agent judges a layout by the reports of DRC, LVS and PEX, and a layout that passes DRC and LVS can still be a poor RF layout: in the first core of the `vco`, only the post-layout netlist showed a resistance in series with the core current (@sec-rf-agent-scripts).
 
 The agent also works through version control. It creates branches, commits and pushes, opens pull requests and writes CI workflows, so every change it makes is a diff. You review the diffs and decide what is pushed, merged or deleted.
 
@@ -3586,19 +3586,19 @@ What an agent learns in one session is gone in the next, unless it is written do
 
 The design agent does not search the index itself. An index librarian, a subagent on a small model that is kept for the whole session, reads the entire index and answers the design agent's questions with leads, and the design agent then reads the 1 to 3 notes it needs. The index stays out of the design agent's context, which keeps that context free for the design.
 
-Our knowledge base is private, so it is not part of the template. It sits next to the chip projects and reaches the design agent through a local instruction file that git does not track, so no note ends up in a public repository. To work the same way, start a knowledge base of your own and point your agent at it from such an untracked file, for example `CLAUDE.local.md` for Claude Code.
+Our knowledge base is private, so it is not part of the template. To work the same way, start a knowledge base of your own and point your agent at it.
 
 ## Commands {#sec-kepler-commands}
 
-The band at the bottom of @fig-kepler-flow lists the main commands (@tbl-kepler-commands). They are plain words that the designer types into the chat of any agent, not the slash commands of one agent. Their procedures are written down in the knowledge base, so every agent follows the same steps.
+The band at the bottom of @fig-kepler-flow lists the main commands (@tbl-kepler-commands). They are plain words that the designer types into the chat of any agent, not the slash commands of one agent. Their procedures are written down in our knowledge base, so every agent follows the same steps. They are not part of the template either: a word does something in your project once your own knowledge base or the instruction file of your agent defines its procedure.
 
-| Command                          | What the design agent does                                                                   |
-| :------------------------------- | :------------------------------------------------------------------------------------------- |
-| `distill`                        | Writes what the session learned into the knowledge base and commits it.                      |
-| `audit [target]`                 | Starts the review agent once, on the named file, result or decision, or else on the work since the last review. |
-| `critic on`, `critic off`        | Starts the review agent at every checkpoint (a design choice, a schematic, layout or testbench change, a result about to be reported as done) until `critic off`. |
-| `release [tag]`                  | Runs the release procedure of a chip template or a tool, from the final checks to the tag.   |
-| `serverwho`                      | Shows which of our compute servers has room for a long run.                                  |
+| Command                              | What the design agent does                                                               |
+| :----------------------------------- | :--------------------------------------------------------------------------------------- |
+| `distill`                            | Writes what the session learned into the knowledge base and commits it.                  |
+| `audit [target]`                     | Starts the review agent once, on the named file, result or decision, or else on the work since the last review. |
+| `critic on`, `critic off`            | Starts the review agent at every checkpoint (a design choice, a schematic, layout or testbench change, a result about to be reported as done) until `critic off`. |
+| `release [tag]`                      | Releases a chip template for the given container tag, from the compatibility check to the git tag and the GitHub release, or one of our tools without a tag. |
+| `serverwho`                          | Shows which of our compute servers has room for a long run.                              |
 
 : The main commands of KEPLER. {#tbl-kepler-commands}
 
