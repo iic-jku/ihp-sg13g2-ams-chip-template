@@ -283,8 +283,6 @@ echo '+timescale+1ns/1ps' > $(XSCHEM_TB_DIR)/simulations/timescale.f
 iverilog -g2012 -DSIM -s $(CELL) -c $(XSCHEM_TB_DIR)/simulations/timescale.f -o $(_RTL_VVP) $(_SIM_SRCS)
 endef
 
-# symbol-check-rtl also compiles the RTL with Icarus Verilog.
-# vlnggen reads Verilator options only after the --, and it names a library built from .sv sources only .so.
 build-rtl-xschem: ## Compile the RTL of CELL cell for sim-rtl-xschem with Icarus Verilog or Verilator and write the matching d_cosim model (usage: make build-rtl-xschem [CELL=<cellname>] [SIM=<icarus|verilator>])
 	$(MAKE) symbol-check-rtl CELL=$(CELL)
 ifeq ($(SIM),verilator)
@@ -371,7 +369,6 @@ librelane-klayout: ## Open the last LibreLane run in KLayout
 
 
 # Copy Targets
-# Using * wildcard to ignore step numbers
 copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, DRC, LVS and manufacturability reports and the metrics of the last LibreLane run to verification/
 	rm -rf $(REPORT_DIR)/
 	mkdir -p $(REPORT_DIR)/
@@ -561,7 +558,6 @@ magic-pex: ## Run Parasitic Extraction with Magic on the final GDS (usage: make 
 LEC_DIR := flow/eqy
 LEC_LIB := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib.gz
 
-# $(TOP).eqy reads the netlist and the Liberty file under fixed names, so lec links them next to it
 lec: ## Prove the gate-level netlist equivalent to the RTL with EQY (usage: make lec [LEC_NETLIST=<netlist>])
 	@if [ ! -f $(LEC_NETLIST) ]; then \
 		echo "No netlist $(LEC_NETLIST) found. Run 'make build-top' (or 'make copy-final') first."; \
@@ -598,7 +594,6 @@ lec-mutant: ## Check that lec catches a difference: change one cell and one cloc
 
 
 # Via Redundancy and Current Density Targets
-# The standard cells are black boxes: their single contacts are the library's, LibreLane's routing is what is checked
 check-via-redundancy: ## Report the single cuts whose failure opens a net of the CELL cell's final GDS, the standard cells as black boxes, a report that never fails (usage: make check-via-redundancy [CELL=<cellname>])
 	mkdir -p $(VIA_RPT_DIR)
 	sak-via-redundancy.py -w $(VIA_RPT_DIR) -b 'sg13g2_*' $(LAY_DIR)/$(CELL).gds

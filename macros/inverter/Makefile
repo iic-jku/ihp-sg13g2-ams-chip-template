@@ -191,8 +191,6 @@ sim-view-xschem: ## Plot Xschem simulation results (usage: make sim-view-xschem 
 	SHOW_PLOTS=1 python3 $(SIM_PLOT_DIR)/$(SCRIPT).py
 .PHONY: sim-view-xschem
 
-# One CACE run for all parameters, so that its summary.md lists every result.
-# One parameter at a time in this order, so that scripts/inverter_tb_ac.csv, which ac_mm_params and ac_mc_params both write, keeps the Monte Carlo data.
 sim-cace: ## Run CACE simulations and collect the summary and result plots
 	cd $(CACE_DIR) && \
 	mkdir -p results/inverter && \
