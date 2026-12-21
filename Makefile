@@ -152,6 +152,15 @@ FLOW_FINAL_DIR  		:= flow/final
 # LibreLane loads the chip finishing steps ChipFinish.Logo and ChipFinish.Fill as a plugin from PYTHONPATH
 LIBRELANE = PYTHONPATH="$(MAKEFILE_DIR)/$(LIBRELANE_DIR)/plugins$${PYTHONPATH:+:$$PYTHONPATH}" librelane $(LIBRELANE_DIR)/config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk
 
+# Pad and macro Verilog views the lint needs beside rtl/
+PAD_VERILOG     		:= $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_io/verilog/sg13g2_io.v
+SRAM_VERILOG    		:= $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
+	$(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+LINT_VERILOG_FILES		:= $(SRC_DIR)/chip_top.sv $(SRC_DIR)/chip_core.sv \
+	$(MACROS_DIR)/counter/final/vh/counter_top.vh $(MACROS_DIR)/inverter/final/vh/inverter_top.vh \
+	$(IP_DIR)/sg13g2_ip__jku/final/vh/sg13g2_ip__jku.vh $(IP_DIR)/sg13g2_ip__jku_names/final/vh/sg13g2_ip__jku_names.vh \
+	$(IP_DIR)/sg13g2_ip__template_name/final/vh/sg13g2_ip__template_name.vh $(SRAM_VERILOG)
+
 
 # Help Target
 help: ## Show this help message
@@ -196,6 +205,20 @@ open: ## Open the design files of this folder in the sak-open.py file browser (n
 init-submodules: ## Initialize and update git submodules (e.g. flow/artistic)
 	git -C $(MAKEFILE_DIR) -c safe.directory='*' submodule update --init
 .PHONY: init-submodules
+# ================================================================================================
+
+
+# Lint Target
+# Verilator cannot read the PDK model of sg13g2_IOPadAnalog, whose pad and padres drive each other, so the IO cells are read as the black boxes
+# that Yosys writes from that model (LibreLane's lint step does the same). --bbox-unsup black-boxes the specify blocks of the SRAM model.
+# rtl/lint_waivers.vlt keeps the warnings of the PDK models, the black boxes and the macro stubs out of the result.
+# The second run leaves the supply pins of the pads off on purpose, the first one checks the pin lists.
+lint-verilog: ## Lint the chip RTL with Verilator against the IO cells, the SRAM model and the macro stubs, with and without the power pins
+	bb=$$(mktemp --suffix=_bb.v) && trap 'rm -f '"$$bb" EXIT && \
+	yosys -q -p "read_verilog -lib $(PAD_VERILOG); write_verilog -blackboxes $$bb" && \
+	verilator --lint-only -Wall --bbox-unsup --top-module $(TOP) -DUSE_POWER_PINS $(SRC_DIR)/lint_waivers.vlt $(LINT_VERILOG_FILES) $$bb && \
+	verilator --lint-only -Wall --bbox-unsup -Wno-PINMISSING --top-module $(TOP) $(SRC_DIR)/lint_waivers.vlt $(LINT_VERILOG_FILES) $$bb
+.PHONY: lint-verilog
 # ================================================================================================
 
 
@@ -609,7 +632,8 @@ bondplan: ## Generate the bondplan (die in package + bondwires + pin table) in p
 
 
 # Build, Verify, Simulate and Package All Target
-all: ## Build, verify, simulate and package the whole chip
+all: ## Lint, build, verify, simulate and package the whole chip
+	$(MAKE) lint-verilog
 	$(MAKE) build-all
 # Magic stops on the foundry cells of the chip, so its DRC stays out until they are clean
 #	$(MAKE) magic-drc CELL=$(TOP)
@@ -697,6 +721,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(IP_DIR)/sg13g2_ip__bondpad_70x70 magic-drc
 	$(MAKE) build-rfpad
 	$(MAKE) -C $(IP_DIR)/sg13g2_ip__jku all
+	$(MAKE) lint-verilog
 # 	librelane-nodrc: full RTL-to-GDS. DRC is skipped for runtime.
 	$(MAKE) librelane-nodrc
 # 	gdscheck and KLayout DRC of the chip GDS this run built, so that a PDK or tool update that breaks the routing, the fill or a rule deck fails the regression.
