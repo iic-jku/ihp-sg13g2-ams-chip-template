@@ -636,7 +636,6 @@ MACRO_GDS := \
 	sg13g2_ip__template_name:$(IP_DIR)/sg13g2_ip__template_name/final/gds/sg13g2_ip__template_name.gds \
 	sg13g2_ip__bondpad_70x70:$(IP_DIR)/sg13g2_ip__bondpad_70x70/final/gds/sg13g2_ip__bondpad_70x70.gds
 
-# Each cell flat against its own GDS, so that a copy the flow changed or took from a stale view fails. A difference is written to verification/xor/<cell>.xor.gds
 check-macro-xor: ## XOR each macro and IP block in the TOP cell with logo and filler against the GDS it comes from, fails on a geometry difference
 	mkdir -p $(XOR_RPT_DIR)
 	@status=0; for m in $(MACRO_GDS); do \
