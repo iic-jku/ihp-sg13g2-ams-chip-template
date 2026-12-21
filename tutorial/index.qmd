@@ -255,6 +255,7 @@ The [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template
 | `make help`         | Print the help banner and list every target with its description.                                     |
 | `make open`         | Open the design files of this folder in the `sak-open.py` file browser (needs the VNC/X11 desktop).    |
 | `make init-submodules` | Initialise and update git submodules (for example the ArtistIC logo flow).                         |
+| `make lint-verilog` | Lint the chip RTL with Verilator against the IO cells, the SRAM model and the macro stubs. |
 | `make sim-rtl-cocotb` / `sim-gl-cocotb` | Run the RTL / gate-level (GL) cocotb testbench for the top-level.                       |
 | `make sim-gl-power-cocotb` | Estimate the power of the chip with OpenSTA from the switching activity of the GL cocotb simulation. |
 | `make sim-gl-xschem` | Run the gate-level Xschem testbench in batch mode (`TB` defaults to `<CELL>_tb_tran`). Part of `sim-all`, but it may take a long time depending on the hardware used. |
