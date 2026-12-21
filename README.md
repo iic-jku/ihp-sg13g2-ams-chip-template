@@ -387,14 +387,14 @@ The whole flow is driven by Makefiles. The top-level `Makefile` builds the chip,
   <em>Overview of the Makefile targets.</em>
 </p>
 
-Every coloured branch corresponds to one deliverable (top chip, bondpad, RF pad, logos, digital macro, analog macro, packaging). The grey targets connect `make all` to those branches.
+Every coloured branch corresponds to one deliverable (top chip, bondpad, RF pad, logos, digital macro, analog macro, packaging). The grey targets connect `make all` to those branches or check and simulate the chip.
 
-Solid arrows are direct `$(MAKE) <target>` calls within a single Makefile. Dashed arrows descend into a subdirectory, either as a recursive `$(MAKE) -C <dir> all` call into a sub-Makefile or as the Python bondplan flow in `packaging/`. The numbers on the second level give the execution order of `make all`, and the vertical order inside the coloured boxes gives the execution order of each sub-Makefile.
+Solid arrows are direct `$(MAKE) <target>` calls within a single Makefile. Dashed arrows descend into a subdirectory, either as a recursive `$(MAKE) -C <dir> all` call into a sub-Makefile or as the Python bondplan flow in `packaging/`. The numbers give the execution order of `make all`: `sim-all` and `build-all`, which call further targets, sit under `make all`, the other steps form the column on the right. The vertical order inside the coloured boxes gives the execution order of each sub-Makefile.
 
 At the top level, `make all` runs nine steps in this order:
 
 1. `lint-verilog` lints the chip RTL with Verilator (see [Lint the Chip RTL](#lint-the-chip-rtl)).
-2. `build-all` initialises the submodules and builds every component by calling its own `all` target: bondpad, RF pad, logos, digital macro, analog macro, and finally the chip assembly with `build-top` (LibreLane, copy-back of all artifacts, logo and fill insertion, final GDS render).
+2. `build-all` initialises the submodules and builds every component by calling its own `all` target: bondpad, RF pad, logos, digital macro, analog macro, and finally the chip assembly with `build-top` (LibreLane with logo and fill insertion, copy-back of all artifacts, the manifest, final GDS render, run summary).
 3. `lec` proves the chip netlist of this build equivalent to the RTL (see [Logic Equivalence Check (LEC)](#logic-equivalence-check-lec)).
 4. `check-macro-xor` compares each macro and IP block in the chip GDS with the GDS it comes from (see [Check the Macros in the Chip GDS](#check-the-macros-in-the-chip-gds)).
 5. `klayout-drc-regular` (the sign-off deck) and `gdscheck-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS. A violation stops `make all`, and gdscheck flags IHP's own cells until the fix is in the container (see [Design Rule Check (DRC)](#design-rule-check-drc)). `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
@@ -407,8 +407,8 @@ Every component follows the same principle. The simulations always run last, so 
 
 | Makefile | `all` flow |
 | --- | --- |
-| [`macros/counter/`](macros/counter/) (digital) | lint -> build (FPGA and LibreLane, including the XSPICE model) -> extract (PEX of the hardened GDS) -> simulate -> via redundancy, current view and current density. DRC and LVS run inside the LibreLane flow. |
-| [`macros/inverter/`](macros/inverter/) (analog) | verify (DRC, LVS, PEX) -> build (LEF, LIB, Verilog stub, GDS, render) -> simulate -> via redundancy, current view and current density |
+| [`macros/counter/`](macros/counter/) (digital) | lint -> build (FPGA and LibreLane, including the XSPICE model) -> LEC (against the RTL, with its mutant check) -> extract (PEX of the hardened GDS) -> simulate -> via redundancy, current view and current density. DRC and LVS run inside the LibreLane flow. |
+| [`macros/inverter/`](macros/inverter/) (analog) | layouts (KLayout Python scripts) -> verify (DRC, LVS, PEX) -> build (LEF, LIB, Verilog stub, GDS, render) -> simulate -> via redundancy, current view and current density |
 | [`macros/vco/`](macros/vco/) (RF) | layouts (KLayout Python scripts) -> coil EM (Palace) -> lumped-element model (snp2le) -> verify (DRC, LVS, PEX) -> build (LEF, LIB, Verilog stub, GDS, render) -> simulate (ngspice and VACASK) -> via redundancy, current view and current density. Not part of the chip build yet. |
 | [`ip/*`](ip/) (bondpad, RF pad, logos) | build -> verify (DRC, and LVS on the RF pad) |
 | top level | lint -> build -> verify (LEC, macro XOR, DRC, via redundancy, current density) -> simulate -> package |
