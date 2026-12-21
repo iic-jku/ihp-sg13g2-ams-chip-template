@@ -719,6 +719,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter lec
 	$(MAKE) -C $(MACROS_DIR)/counter lec-mutant
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-cocotb
+	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb-overclock
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-power-cocotb
 # 	Via redundancy, and the current view and current density of the final GDS, whose view the chip check below reads.
