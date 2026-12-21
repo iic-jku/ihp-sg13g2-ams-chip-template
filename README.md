@@ -1031,7 +1031,7 @@ To check that each analog net that `RSZ_DONT_TOUCH_LIST` in `flow/librelane/conf
 make check-analog-nets
 ```
 
-A digital flow treats an analog net like any other net: the resizer buffers it, the antenna repair puts a diode on it, and a net that synthesis renamed is no longer protected by its name. The flow's own LVS compares the layout with the flow's netlist, buffers included, so it passes. `sak-check-analog-nets.py` fails a listed net that the netlist does not have, that reaches a cell of the standard cell library (read from the Liberty file of `STD_CELL_LIBRARY`) or a gate primitive, that enters a module of the netlist (LibreLane writes a flat one), that is tied to a constant or that has fewer than two connections, and prints the connections of each net. An entry of the list that names an instance is skipped. `make all` runs it after `build-all`.
+A digital flow treats an analog net like any other net: the resizer buffers it, the antenna repair puts a diode on it, and a net that synthesis renamed is no longer protected by its name. The flow's own LVS compares the layout with the flow's netlist, buffers included, so it passes. `sak-check-analog-nets.py` fails a listed net that the netlist does not have, that reaches a cell of the standard cell library (read from the Liberty file of `STD_CELL_LIBRARY`) or a gate primitive, that enters a module of the netlist (LibreLane writes a flat one), that is tied to a constant or that has fewer than two connections, and prints the connections of each net. An entry of the list that names an instance is skipped. `make all` runs it after `check-macro-xor`.
 
 
 ### Build Xschem PEX Symbol
