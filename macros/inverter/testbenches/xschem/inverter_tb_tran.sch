@@ -70,31 +70,40 @@ N 1100 -800 1100 -740 {lab=GND}
 C {devices/code_shown.sym} 80 -1370 0 0 {name=NGSPICE
 only_toplevel=true 
 value="
-.include ../../../netlist/pex/inverter_magic_pex_3.spice
+* \{% set NL_raw %\}
+
+* \{% endset %\}
+* \{% set NL = NL_raw | replace('*', '') %\}
+* \{\{ NL \}\}.param VDD=\{\{ VDD \}\}
+* \{\{ NL \}\}.temp \{\{ temp \}\}
+* \{\{ NL \}\}.param Cload=\{\{ Cload \}\}
+* \{\{ NL \}\}.options seed=\{\{ seed \}\}
+* \{% if False %\}
 .param VDD=1.5
-.csparam VDD=VDD
-.param Vcm=VDD/2
 .temp 27
 .param Cload=10p
+* \{% endif %\}
+.csparam VDD=VDD
+.param Vcm=VDD/2
 .param Rload=1k
 .options savecurrents klu method=gear reltol=1e-4 abstol=1e-15 gmin=1e-15
 .control
 
 save all
 
+* \{% if False %\}
 * Operating Point Analysis
 op
 remzerovec
 write @schname\\\\.raw
 set appendwrite
+* \{% endif %\}
 
 * Transient Analysis
 tran 1u 5m
+* \{% if False %\}
 write @schname\\\\.raw
-
-* Plotting
-plot vin vout
-plot i(VDD)
+* \{% endif %\}
 
 * Measurements
 meas tran vin_peak MAX v(vin)
@@ -109,25 +118,31 @@ meas tran vout_pp_min MIN v(vout)
 let vout_pp = vout_pp_max - vout_pp_min
 print vout_pp
 
+* \{% if False %\}
+* Plotting
+plot vin vout
+plot i(VDD)
+
 * Write Data
 unset appendwrite
 set wr_vecnames
 set wr_singlescale
 wrdata ../plot_simulations/data/@schname\\\\.txt v(vin) v(vout)
+* \{% endif %\}
 
 *quit
 .endc
 "}
-C {devices/launcher.sym} 1700 -1410 0 0 {name=h2
+C {devices/launcher.sym} 2210 -1460 0 0 {name=h2
 descr="Simulate" 
 tclcommand="xschem save; xschem netlist; file mkdir $netlist_dir; write_data [save_params] $netlist_dir/[file rootname [file tail [xschem get current_name]]].save; xschem simulate"
 }
 C {title-3.sym} 0 0 0 0 {name=l2 author="Simon Dorrer" rev=1.0 lock=true}
-C {devices/launcher.sym} 1700 -1290 0 0 {name=h1
+C {devices/launcher.sym} 2210 -1340 0 0 {name=h1
 descr="Load waves" 
 tclcommand="xschem raw_read $netlist_dir/[file rootname [file tail [xschem get current_name]]].raw tran"
 }
-C {devices/launcher.sym} 1700 -1350 0 0 {name=h3
+C {devices/launcher.sym} 2210 -1400 0 0 {name=h3
 descr="Annotate OP" 
 tclcommand="set show_hidden_texts 1; xschem annotate_op"
 }
@@ -139,15 +154,20 @@ C {devices/vsource.sym} 980 -790 0 1 {name=vsine spice_ignore=False value="sin(\
 }
 C {devices/lab_pin.sym} 920 -840 0 0 {name=l22 sig_type=std_logic lab=vin}
 C {devices/gnd.sym} 980 -740 0 0 {name=l26 lab=GND}
-C {devices/code_shown.sym} 1960 -1410 0 0 {name=MODEL only_toplevel=true
+C {devices/code_shown.sym} 1640 -1500 0 0 {name=MODEL only_toplevel=true
 format="tcleval( @value )"
 value="
+* \{% if False %\}
 .lib cornerMOSlv.lib mos_tt
 .lib cornerMOShv.lib mos_tt
+* \{% endif %\}
+* \{\{ NL \}\}.lib cornerMOSlv.lib mos_\{\{ corner_mos \}\}
+* \{\{ NL \}\}.lib cornerMOShv.lib mos_\{\{ corner_mos \}\}
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
 .lib cornerDIO.lib dio_tt
+.include [xschem get current_dirname]/../../netlist/pex/inverter_magic_pex_3.spice
 "}
 C {devices/gnd.sym} 1100 -740 0 0 {name=l1 lab=GND}
 C {vdd.sym} 1100 -940 0 0 {name=l4 lab=VDD}
@@ -166,10 +186,12 @@ spice_ignore=true}
 C {devices/gnd.sym} 1260 -740 0 0 {name=l5 lab=GND}
 C {devices/gnd.sym} 1380 -740 0 0 {name=l6 lab=GND}
 C {inverter.sym} 1100 -840 0 0 {name=x1}
-C {devices/code_shown.sym} 1630 -1510 0 0 {name=SAVE only_toplevel=true
+C {devices/code_shown.sym} 1640 -1630 0 0 {name=SAVE only_toplevel=true
 format="tcleval( @value )"
 value="
+* \{% if False %\}
 .include [file rootname [file tail [xschem get schname]]].save
+* \{% endif %\}
 "}
 C {inverter.sym} 1100 -1260 0 0 {name=x2
 spice_ignore=true}
