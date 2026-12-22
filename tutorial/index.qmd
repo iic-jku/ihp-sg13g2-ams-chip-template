@@ -2528,7 +2528,7 @@ prep-ic doc/prep-ic/chip_top.json          # open this chip in the GUI, blocks u
 prep-ic check doc/prep-ic/chip_top.json    # print the findings, exit code 1 if there are any
 ```
 
-The GUI needs the container desktop. This section describes version 0.2.2, which `pip install --upgrade prep-ic` installs over an older one. The GUI does not follow the file on disk, so reopen a project you changed from outside.
+The GUI needs the container desktop. This section describes version 0.2.3, which `pip install --upgrade prep-ic` installs over an older one, such as the 0.2.2 of the container tag `2026.12`. The GUI does not follow the file on disk, so reopen a project you changed from outside.
 
 ### What It Can Do
 
@@ -2538,12 +2538,12 @@ The GUI needs the container desktop. This section describes version 0.2.2, which
 | ------------------------------ | ---------------------------------------------------------------------- |
 | `clk [in]` | digital input |
 | `dout[0] [out] [4mA]` | digital output with its drive strength, `[tri]` and `[io]` alike |
-| `ain [analog]` | analog pad |
+| `ain [analog]` | analog pad with the core on `padres`, behind the secondary ESD resistor, `aout [analog] [padbare]` with the core on `padbare` |
 | `RF [analog] [rfpad]` | the RF pad [`ip/sg13g2_ip__rfpad_70x70`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__rfpad_70x70) of this template instead of `IOPadAnalog`, `RFIN [gsg] [rfpad]` for the signal pad of a group |
 | `VDD [vdd]` | core supply, `[vss]`, `[iovdd]` and `[iovss]` alike |
 | `RFIN [gsg]`, `LO [gsgsg]` | an RF pad between two grounds, a differential pair with three grounds |
 | empty line | a free slot of one pitch |
-| `=== NAME` | a power split that cuts the ring and starts the domain `NAME`. Its empty gap cuts all four rails, unlike the power cuts of the PDK (@sec-top-split, [iic-jku/prep-ic#62](https://github.com/iic-jku/prep-ic/issues/62)) |
+| `=== NAME` | a power split that starts the domain `NAME` with a 10 µm power cut of the PDK, which cuts `vdd` and `iovdd`. `[vdd]` or `[iovdd]` cuts that supply only, `[vdd=VDDA]` also names the net it starts, and `@5` picks the 5 µm cut (@sec-top-split) |
 
 Tag every pad: without a tag, PREP-IC guesses the function from the name, and the guess can be wrong without a message. The PDK, the package, the pad pitch and whether the die size is fixed are in the *Settings* tab, and a die that is not fixed follows the pads.
 
@@ -2569,7 +2569,7 @@ The folder receives `pad_cfg.tcl` and `padring_config.yaml` (pad positions and d
 
 ### From the Plan to This Flow
 
-This chip keeps its own [`rtl/chip_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_top.sv) and the `PAD_*` lists instead of the export, because the export connects `IOPadAnalog` through `padres`, behind the secondary ESD resistor, which the analog outputs of this chip avoid. Only the RF pad of `[rfpad]` reaches the core through `padbare`. The export also writes no PDN and no timing constraints, which stay in [`pdn_cfg.tcl`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/pdn_cfg.tcl) and [`chip_top.sdc`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/chip_top.sdc). So use the plan to settle the pad order and the positions, then carry them over by hand:
+This chip keeps its own [`rtl/chip_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_top.sv) and the `PAD_*` lists instead of the export, because it brings both `padres` and `padbare` of each analog pad to the core, where the export connects one of them: `padres`, or `padbare` for a pad with `[padbare]` and for the RF pad of `[rfpad]`. The plan tags its analog pads `[analog]` only, so its export connects the outputs of `inverter2` through `padres` as well, where this chip uses `padbare`. The export also writes no PDN and no timing constraints, which stay in [`pdn_cfg.tcl`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/pdn_cfg.tcl) and [`chip_top.sdc`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/chip_top.sdc). So use the plan to settle the pad order and the positions, then carry them over by hand:
 
 | In the plan | In this repository |
 | ------------------------- | --------------------------------------------------------------------------- |
@@ -3126,7 +3126,9 @@ async def enable_power(dut):
     dut.VDDA.value  = 1
 ```
 
-**The other files** change as for any new pad: the pin and pad tables in `doc/`, the PREP-IC project, `packaging/config.yaml` of the bondplan, and the chip schematic, its symbol and the Xschem testbenches in `schematic/xschem/` and `testbenches/xschem/`. The copy did not update these. The top-level LVS needs no change, as `scripts/lvs_top.py` takes `VDDA` from the powered netlist like every other port. PREP-IC writes a split `=== NAME` as an empty gap that cuts all four rails instead of placing a power cut ([iic-jku/prep-ic#62](https://github.com/iic-jku/prep-ic/issues/62)), so carry a split into `chip_top.sv` and `config.yaml` by hand, as above.
+**The other files** change as for any new pad: the pin and pad tables in `doc/`, the PREP-IC project, `packaging/config.yaml` of the bondplan, and the chip schematic, its symbol and the Xschem testbenches in `schematic/xschem/` and `testbenches/xschem/`. The copy did not update these. The top-level LVS needs no change, as `scripts/lvs_top.py` takes `VDDA` from the powered netlist like every other port.
+
+**The PREP-IC project** plans the same split from version 0.2.3 on. In the right editor of the *Pads* tab for [`doc/prep-ic/chip_top.json`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/prep-ic/chip_top.json), which lists the side from top to bottom, add `=== MAIN [vdd=VDD] @5` above `inverter2_vout2`, a pad `VDDA [vdd]` between `inverter2_vout1` and `vin2`, and `=== ANA [vdd=VDDA] @5` below `vin1` as the last line, since a split starts its domain in pin order, upward on this side. With the domain `ANA` for `inverter2` in the *Macros* tab, the export has the two `sg13g2_PowercutVdd1000` and `PAD_EAST` in the order above, and the `VDD_NETS`, `GND_NETS` and the line of `inverter2` in `PDN_MACRO_CONNECTIONS` above as comments in `padring_config.yaml`. At the 114 µm of the plan the nine pads of the right side take 1036 µm of the 960 µm, so set a pad pitch of at most 105 µm in the *Settings* tab, which applies to all four sides. This chip keeps its own `chip_top.sv` and `config.yaml` (@sec-prep-ic), so the split goes into them by hand, as above.
 
 ### Checking the Split {#sec-top-split-check}
 
