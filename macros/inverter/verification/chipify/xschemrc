@@ -1,0 +1,2 @@
+# Source the xschemrc of the inverter schematics
+source [file normalize [file join [file dirname [info script]] ../../schematic/xschem/xschemrc]]
