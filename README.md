@@ -43,7 +43,7 @@ This Makefile-driven repository simulates, builds, and fully verifies (DRC, LVS,
 
 - [**LibreLane**](https://github.com/librelane/librelane) for digital macro hardening, padframe generation, top-level assembly, filler and logo insertion
 - [**Xschem**](https://github.com/StefanSchippers/xschem) for schematic entry
-- [**Ngspice**](https://github.com/danchitnis/ngspice-sf-mirror), [**VACASK**](https://codeberg.org/arpadbuermen/VACASK) and [**CACE**](https://github.com/fossi-foundation/cace) for analog simulation
+- [**Ngspice**](https://github.com/danchitnis/ngspice-sf-mirror), [**VACASK**](https://codeberg.org/arpadbuermen/VACASK), [**CACE**](https://github.com/fossi-foundation/cace) and [**Chipify**](https://github.com/iic-jku/chipify) for analog simulation
 - [**KLayout**](https://github.com/KLayout/klayout) for viewing and routing of the layout
 - [**Magic**](https://github.com/rtimothyedwards/magic) + [**Netgen**](https://github.com/rtimothyedwards/netgen) and [**KLayout**](https://github.com/KLayout/klayout) for DRC, LVS and PEX verification
 - [**gdscheck**](https://github.com/aesc-silicon/gdscheck) as a third, standalone DRC engine with its own rule decks
@@ -314,6 +314,7 @@ Xschem reads exactly one `xschemrc` at start-up, and that file decides which sym
 | [`macros/inverter/schematic/xschem/xschemrc`](macros/inverter/schematic/xschem/xschemrc) | inverter schematics |
 | [`macros/inverter/testbenches/xschem/xschemrc`](macros/inverter/testbenches/xschem/xschemrc) | inverter testbenches |
 | [`macros/inverter/verification/cace/templates/xschemrc`](macros/inverter/verification/cace/templates/xschemrc) | CACE testbench templates |
+| [`macros/inverter/verification/chipify/xschemrc`](macros/inverter/verification/chipify/xschemrc) | inverter testbenches netlisted by Chipify |
 | [`macros/counter/schematic/xschem/xschemrc`](macros/counter/schematic/xschem/xschemrc) | counter schematics |
 | [`macros/counter/testbenches/xschem/xschemrc`](macros/counter/testbenches/xschem/xschemrc) | counter testbenches |
 | [`macros/vco/schematic/xschem/xschemrc`](macros/vco/schematic/xschem/xschemrc) | VCO schematics |
@@ -322,7 +323,7 @@ Xschem reads exactly one `xschemrc` at start-up, and that file decides which sym
 
 ### What Every File Does
 
-All of them run the same four steps, in this order:
+All of them run the same four steps, in this order (the one of Chipify through the file it sources):
 
 1. **Pick the PDK.** `PDK_ROOT` is probed in the usual install locations if the environment does not set it, and `PDK` falls back to `ihp-sg13g2`. The container already exports `PDK_ROOT`, and [`.designinit`](.designinit) exports `PDK`, so this step is only a safety net for an Xschem started outside that environment.
 2. **Source the PDK `xschemrc`.** `$PDK_ROOT/$PDK/libs.tech/xschem/xschemrc` brings in the IHP device symbols, the ngspice model paths and the IHP menu. It is guarded by `[info exists PDK]` so it is read once even when several project files are chained.
@@ -344,6 +345,9 @@ testbenches/xschem/xschemrc
 
 macros/inverter/verification/cace/templates/xschemrc
 └─ source macros/inverter/schematic/xschem/xschemrc
+
+macros/inverter/verification/chipify/xschemrc
+└─ source macros/inverter/schematic/xschem/xschemrc
 ```
 
 Each schematic folder puts itself and its sibling testbenches folder on the library path, and each testbenches folder does the reverse. The chip top-level therefore sees all six schematic and testbench folders, which is what lets `chip_top.sch` instantiate `inverter_top.sym` and `counter_top.sym`, and what lets you open a macro testbench from a chip top-level session. The macro files do not source each other, so a macro can be opened and simulated on its own without the top level being present.
@@ -360,9 +364,9 @@ Each schematic folder puts itself and its sibling testbenches folder on the libr
 | `.../cace/templates` | `.../cace/templates/simulations` |
 | anywhere else (a PDK example) | left at the value the `xschemrc` pinned |
 
-It runs twice: once while the `xschemrc` is read, using that file's own folder, and again through Xschem's `load_file_postprocess` hook for every schematic that is opened afterwards. The second call is the important one. Because the chip top-level puts the macro folders on the library path, a macro testbench can be opened from a chip top-level session, and without the hook its netlist would land in `testbenches/xschem/simulations/`. Its relative includes such as `.include ../../../netlist/pex/inverter_magic_pex_3.spice` are resolved by ngspice relative to the netlist file, so they would then point at the wrong tree and the simulation would abort. With the hook, the netlist always lands next to its own schematic and the includes resolve. The hook acts only on a schematic loaded at the top of the hierarchy (`xschem get currsch` is 0), so descending into a macro, by hand or through `save_params` when a testbench writes its `.save` file, keeps the `netlist_dir` of the testbench.
+It runs twice: once while the `xschemrc` is read, using that file's own folder, and again through Xschem's `load_file_postprocess` hook for every schematic that is opened afterwards. The second call is the important one. Because the chip top-level puts the macro folders on the library path, a macro testbench can be opened from a chip top-level session, and without the hook its netlist would land in `testbenches/xschem/simulations/`. Its relative includes such as `.include ../../../netlist/pex/inverter_top_magic_pex_3.spice` are resolved by ngspice relative to the netlist file, so they would then point at the wrong tree and the simulation would abort. With the hook, the netlist always lands next to its own schematic and the includes resolve. The hook acts only on a schematic loaded at the top of the hierarchy (`xschem get currsch` is 0), so descending into a macro, by hand or through `save_params` when a testbench writes its `.save` file, keeps the `netlist_dir` of the testbench.
 
-A `set netlist_dir` passed on the Xschem command line still wins, because `--command` runs after the file is loaded. The LVS netlist targets rely on this to write into `netlist/schematic/` instead.
+A `set netlist_dir` passed on the Xschem command line still wins, because `--command` runs after the file is loaded. The LVS netlist targets rely on this to write into `netlist/schematic/` instead. The command line option `-o` wins as well, and Chipify uses it to keep its netlists in a scratch folder.
 
 All `simulations/` folders are generated and git-ignored.
 
@@ -1296,6 +1300,7 @@ To keep the runtime low while still covering the full toolchain, the regression 
 - Magic DRC (`sak-drc.sh -m`) runs once, as `magic-drc` of the bondpad, which passes it, so a broken Magic fails the regression. gdscheck DRC (`sak-drc.sh -g`) runs in the bondpad, RF pad and logo IP builds and on the chip GDS (`gdscheck-drc-regular`).
 - Only **one** logo IP (`sg13g2_ip__jku`) is regenerated. It is the only step that exercises the PNG to GDS script of the logo IPs. The other two logos (`sg13g2_ip__jku_names`, `sg13g2_ip__template_name`) use an identical toolchain and reuse their committed views.
 - Exactly **one** CACE parameter set is run (the AC VDD sweep `ac_params`, no Monte Carlo). Swap `ac_params` for `ac_mc_params` / `ac_mm_params` in the target to also exercise the Monte Carlo flow.
+- Exactly **one** Chipify case is run, the nominal corner of `inverter_corners.yaml` through its three testbenches (`--case 0`). It fails on a simulation error, not on a missed limit.
 - The vco runs only its layout scripts (`klayout-script-all`), which catch a PDK update that breaks one of them. The chip does not build the vco yet.
 - The via redundancy, current view and current density run on the inverter and the counter, and the via redundancy and current density on the chip GDS the run built, from the current views written by the same run. The chip current density check refuses a GDS whose copy of the counter or the inverter differs from the macro the same run built, which the chip of the regression always matches, since it integrates those macros.
 - The top-level LVS runs last, on the chip the run built, as in `make all`: `copy-netlist` copies the netlists of the chip run into `netlist/`, and KLayout and Magic + Netgen check `chip_top_logo_fill`. Run locally, `copy-netlist` overwrites the committed chip netlists. The run times are in [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs).
@@ -1313,6 +1318,7 @@ The following tools and flows are checked:
 | PNG to GDS logo generation, KLayout DRC, gdscheck DRC | `sg13g2_ip__jku all` (single logo) |
 | Xschem + ngspice (analog simulation) | inverter `sim-xschem` (`inverter_tb_dc_vout`) |
 | CACE (+ ngspice) | inverter CACE, single parameter set (`ac_params`) |
+| Chipify (+ Xschem + ngspice) | inverter Chipify, single case (`inverter_corners.yaml --case 0`) |
 | KLayout layout scripts with the PDK PCells (`klayout -b`) | inverter and vco `klayout-script-all` |
 | KLayout DRC (`sak-drc.sh`) + KLayout LVS (`sak-lvs.sh`) + KLayout PEX (`kpex`) | inverter `klayout-verify CELL=inverter_top` |
 | Magic extract + Netgen LVS (`sak-lvs.sh`) + Magic PEX (`sak-pex.sh`) | inverter `magic-verify CELL=inverter_top` |

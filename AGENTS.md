@@ -13,7 +13,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 - `flow/lvs/`: `config.yaml` with the inputs and the reference fixes of the top-level LVS, read by `scripts/lvs_top.py`, and `netgen_setup.tcl` with the Netgen lines of `magic-lvs`.
 - `macros/<name>/`: one hard macro per folder with its own `Makefile` (`help`, `all`, `clean`, PDK guard) and `README.md`. The chip reads the committed views in `macros/<name>/final/`.
 - `macros/counter/` (template, digital): `rtl/`, `flow/librelane/`, `flow/eqy/`, `fpga/`, `testbenches/{verilog,cocotb,xschem}/`, hardened with LibreLane.
-- `macros/inverter/` (template, analog): `schematic/xschem/`, `layout/`, `scripts/layout/` (the layout scripts), `testbenches/xschem/`, `verification/cace/`, verified with KLayout and Magic.
+- `macros/inverter/` (template, analog): `schematic/xschem/`, `layout/`, `scripts/layout/` (the layout scripts), `testbenches/xschem/`, `verification/cace/`, `verification/chipify/`, verified with KLayout and Magic. Chipify netlists the same testbenches as `sim-xschem`: its template code sits in their `* {{ ... }}` and `* {% ... %}` comment lines, so keep those when you edit a testbench.
 - `macros/vco/` (template, RF): `schematic/xschem/`, `testbenches/xschem/` with ngspice and VACASK benches (a `_vacask` in the testbench name selects VACASK), the KLayout Python scripts in `scripts/layout/` that write every layout (`make klayout-script-all`, edit the script, never the GDS), the Palace EM simulation of the coil in `verification/em/` (`make sim-em`, about three hours at third order, so on a compute host), and its snp2le model in `netlist/spice/` and `netlist/spectre/` (`make snp2le`). `make sim-corners` runs the start-up transient over corners, and `vco_top_tb_tran_lpe` is the post-layout bench, on one KPEX netlist of the macro without the coil and the varactor array (`make klayout-pex-leads`). `make sim-powerup`, `make sim-trannoise`, `make sim-trannoise-lpe` and `make sim-pss-lpe` (the post-layout PSS, which needs VACASK `f29d2b0` or later) run for hours, so on a compute host. One supply, `VDD`, which needs a quiet pad of its own: the coil's center tap hangs on a resistor from it. Not built by the chip yet.
 - `macros/Makefile`: one job, `make macro FROM=<macro> NAME=<name>` starts a new macro as a renamed copy of an existing one.
 - `ip/`: bondpad `sg13g2_ip__bondpad_70x70`, RF pad `sg13g2_ip__rfpad_70x70` and the logos `sg13g2_ip__jku`, `sg13g2_ip__jku_names` and `sg13g2_ip__template_name` (template), each with a `Makefile`.
@@ -30,7 +30,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 - The PDK is `ihp-sg13g2`, which is also the PDK a fresh container starts on.
 - `sak-pdk ihp-sg13g2` selects it for the current shell only. `.designinit` exports the same variables (`PDK`, `PDKPATH`, `STD_CELL_LIBRARY`, `SPICE_USERINIT_DIR`, `KLAYOUT_PATH`), and copied into the container's `designs/` folder it selects the PDK at every start. In a shell that does not keep state between commands, select the PDK in the same command line as `make`.
 - PDK guard: the top-level, `macros/`, macro and IP Makefiles compare `$PDK` with `REQUIRED_PDK` (default `ihp-sg13g2`) when parsed and stop with an error that names the `sak-pdk` call to run. Exempt goals are `help` and `clean` (`macros/Makefile`: `help` only), plus `clean-all` at the top level and `run-summary` at the top level and in the counter. Fix the PDK instead of passing `REQUIRED_PDK=`: a wrong PDK runs the wrong rule decks, LEFs and cells, and the results still look valid.
-- `open`, `sim-view-cocotb`, `librelane-openroad` and `librelane-klayout` open a GUI and block until it closes, so they need the container desktop. `sim-view-xschem` opens windows only when a display is available, headless it just writes the figures.
+- `open`, `sim-view-cocotb`, `sim-view-chipify`, `librelane-openroad` and `librelane-klayout` open a GUI and block until it closes, so they need the container desktop. `sim-view-xschem` opens windows only when a display is available, headless it just writes the figures.
 
 ## Build, simulate, verify
 
@@ -63,7 +63,8 @@ make -C macros/counter lec                  # prove the final netlist equivalent
 make -C macros/counter sim-gl-power-cocotb  # OpenSTA power of the final netlist from the gate-level cocotb waveform
 make -C macros/counter all                  # lint, FPGA build, LibreLane, LEC, Magic PEX, simulations
 make -C macros/inverter sim-xschem TB=<tb>  # one Xschem testbench in batch mode (template macro)
-make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC, Magic LVS/PEX, LEF/LIB/Verilog stub, simulations, CACE
+make -C macros/inverter sim-chipify         # Chipify corner and mismatch sweeps, fails on a missed limit (template macro)
+make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC, Magic LVS/PEX, LEF/LIB/Verilog stub, simulations, CACE, Chipify
 ```
 
 - Start with the narrowest target: lint and RTL simulation before any LibreLane run. CI allows `make regression` up to 360 minutes.

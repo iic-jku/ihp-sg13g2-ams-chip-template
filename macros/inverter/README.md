@@ -89,6 +89,13 @@
 │  │  ├─ 📁 scripts/
 │  │  ├─ 📁 templates/
 │  │  └─ inverter.yaml
+│  ├─ 📁 chipify/
+│  │  ├─ 📁 datasheets/
+│  │  │  ├─ inverter_corners.yaml
+│  │  │  └─ inverter_mismatch.yaml
+│  │  ├─ project.yaml
+│  │  ├─ settings.json
+│  │  └─ xschemrc
 │  ├─ 📁 drc/
 │  │  ├─ 📁 *.klayout.drc/
 │  │  ├─ 📁 *.magic.drc/
@@ -316,6 +323,49 @@ Results are saved to:
 > To size a circuit across corners, the container ships [PyOPUS](https://codeberg.org/arpadbuermen/PyOPUS) with an `ihp-sg13g2` example, a Miller OTA simulated with VACASK, in `$TOOLS/pyopus/demo/design/miller-vacask-ihp/`. Copy that folder with `cp -r` to a folder of its own and run `mpirun -n 4 python3 02-nominal-design.py` there, which sizes the OTA in the typical corner in minutes, or `03-corner-based-design.py`, which sizes it in 17 corners and takes about an hour or longer on a laptop.
 
 
+### Chipify Simulations
+
+Runs the [Chipify](https://github.com/iic-jku/chipify) datasheets in `verification/chipify/datasheets/` on the testbenches in `testbenches/xschem/`:
+
+| Datasheet | Cases | Testbenches |
+| --- | --- | --- |
+| `inverter_corners.yaml` | 45: 5 MOS corners x 3 supply voltages (1.4 V, 1.5 V, 1.6 V) x 3 temperatures (-40 °C, 27 °C, 100 °C) | `inverter_tb_ac_ol`, `inverter_tb_dc_vout`, `inverter_tb_tran` |
+| `inverter_mismatch.yaml` | 200 seeds of the `tt_mismatch` corner at 1.5 V and 27 °C | `inverter_tb_ac_ol`, `inverter_tb_dc_vout` |
+
+Run with:
+
+```sh
+make sim-chipify
+```
+
+The limits are the ones of the CACE datasheet, an open-loop gain of at least 3 dB and a cut-off frequency of at least 1 MHz. The target fails when a case misses a limit or ends with an error (`--strict`).
+
+Results are saved to `verification/chipify/out/`, which git ignores:
+- `<datasheet>/simulation_results.csv`: one row per case with its parameters, measurements, and verdicts
+- `<datasheet>/analysis_data/`: the waveforms of every case
+- `<datasheet>/reports/<timestamp>/`: the plots (SVG) and the PDF report that the `reports:` block of the datasheet asks for
+- `reports/<timestamp>/`: one PDF report over both datasheets
+
+To look at the waveforms and results interactively, open the project in the Chipify GUI, which needs the container's X/VNC session:
+
+```sh
+make sim-view-chipify
+```
+
+To run a part of the sweep, call Chipify in its folder:
+
+```sh
+cd verification/chipify
+chipify-cli --batch datasheets --only inverter_corners   # one datasheet
+chipify-cli -c inverter_corners.yaml --case 0            # one case, keeps its netlists and logs in out/debug/
+```
+
+The three testbenches serve both `sim-xschem` and Chipify. Chipify renders the netlist as a Jinja2 template, and the template code sits in ngspice comments, so it does nothing in an interactive run:
+- A line that starts with `* {{ NL }}` becomes active only under Chipify. These lines take the supply, temperature, load, seed, and MOS corner of the case.
+- Everything between `* {% if False %}` and `* {% endif %}` is removed under Chipify: the fixed values, the `.save` file, the raw files, the plots, and the data export.
+- The PEX `.include` in the `MODEL` block gets its absolute path from Xschem. Chipify simulates in a scratch folder and resolves a relative include against the folder of the testbench, not against `simulations/`.
+
+
 ### Simulate All
 
 Runs all simulation steps in sequence:
@@ -324,6 +374,7 @@ Runs all simulation steps in sequence:
 - `make sim-xschem TB=inverter_tb_dc_vout`
 - `make sim-xschem TB=inverter_top_tb_tran`
 - `make sim-cace`
+- `make sim-chipify`
 
 Invoke with:
 
@@ -332,8 +383,8 @@ make sim-all
 ```
 
 > [!NOTE]
-> The `sim-view-xschem` target is intentionally **not** called by `sim-all`.
-> It opens the generated Python figures, which blocks the shell until the window is closed.
+> The `sim-view-xschem` and `sim-view-chipify` targets are intentionally **not** called by `sim-all`.
+> They open the generated Python figures and the Chipify GUI, which block the shell until the window is closed.
 > They are designed for interactive use and must be called manually after the simulation has completed.
 
 
@@ -695,7 +746,7 @@ The layout scripts run first, so every later step sees what they write, and they
 
 ### Clean
 
-`make clean` deletes all generated files and folders. The sources stay untouched: the schematics, symbols and testbenches, the layout in `layout/`, the scripts, the CACE configuration and templates, and `render/blender/`. Deleted are:
+`make clean` deletes all generated files and folders. The sources stay untouched: the schematics, symbols and testbenches, the layout in `layout/`, the scripts, the CACE configuration and templates, the Chipify datasheets and settings, and `render/blender/`. Deleted are:
 
 - `final/` (GDS, LEF, Liberty, Verilog stub and current view deliverables)
 - `netlist/` (schematic, layout and PEX netlists)
@@ -703,6 +754,7 @@ The layout scripts run first, so every later step sees what they write, and they
 - `verification/drc/`, `verification/lvs/`, `verification/via_redundancy/` and `verification/current_density/` (DRC, LVS, via redundancy and current density reports)
 - `schematic/xschem/simulations/`, `testbenches/xschem/simulations/` and the `plot_simulations/` outputs (`data/`, `figures/`, `__pycache__/`)
 - the CACE outputs under `verification/cace/` (`_runs/`, `_docs/`, `netlist/`, `results/`, `templates/simulations/`)
+- the Chipify outputs in `verification/chipify/out/`
 
 Every target recreates the folders it writes to, so a clean rebuild is:
 
@@ -720,4 +772,4 @@ make all
 
 ## Start a New Analog Macro from This Template
 
-The inverter is meant to be the starting point for a new analog macro. It already carries the full analog flow: Xschem schematic and symbol, four testbenches, the KLayout layout, DRC, LVS and PEX, the LEF, Liberty and Verilog stub export, CACE characterization, and the plotting scripts. `make macro FROM=inverter NAME=<name>` in [`macros/`](../) copies and renames it, including the cells inside the GDS files and the `.klib` library map. See [Start a New Macro from an Existing One](../README.md#start-a-new-macro-from-an-existing-one) for what the target does, what is left to do afterwards, and where to register the macro at the chip top-level.
+The inverter is meant to be the starting point for a new analog macro. It already carries the full analog flow: Xschem schematic and symbol, four testbenches, the KLayout layout, DRC, LVS and PEX, the LEF, Liberty and Verilog stub export, CACE characterization, the Chipify corner and mismatch sweeps, and the plotting scripts. `make macro FROM=inverter NAME=<name>` in [`macros/`](../) copies and renames it, including the cells inside the GDS files and the `.klib` library map. See [Start a New Macro from an Existing One](../README.md#start-a-new-macro-from-an-existing-one) for what the target does, what is left to do afterwards, and where to register the macro at the chip top-level.

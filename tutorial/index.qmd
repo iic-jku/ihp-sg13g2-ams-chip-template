@@ -46,6 +46,7 @@ This tutorial is a step-by-step walk-through of the open-source analog mixed-sig
   - Schematic entry in [Xschem](https://github.com/StefanSchippers/xschem)
   - Simulation with [Ngspice](https://github.com/danchitnis/ngspice-sf-mirror) and [VACASK](https://codeberg.org/arpadbuermen/VACASK)
   - Monte Carlo / mismatch characterisation with [CACE](https://github.com/fossi-foundation/cace)
+  - Corner and mismatch sweeps of the Xschem testbenches with [Chipify](https://github.com/iic-jku/chipify)
   - Layout in [KLayout](https://github.com/KLayout/klayout)
   - Verification with DRC, LVS, PEX using [KLayout](https://github.com/KLayout/klayout), [Magic](https://github.com/rtimothyedwards/magic) + [Netgen](https://github.com/rtimothyedwards/netgen), plus [gdscheck](https://github.com/aesc-silicon/gdscheck) as a third DRC engine
 - [RF macro design](#sec-rf)
@@ -97,7 +98,7 @@ Numerous open-source chip design tools cover the entire development workflow for
 ## IIC-OSIC-TOOLS Overview
 
 @fig-tools-overview shows a rough overview of the most important tools in the IIC-OSIC-TOOLS container. Additional tools are also included, which are documented on the associated [GitHub page](https://github.com/iic-jku/IIC-OSIC-TOOLS).
-The open-source AMS flow used in this tutorial relies on several tools, namely [Xschem](https://github.com/StefanSchippers/xschem), [Magic](https://github.com/rtimothyedwards/magic), [Netgen](https://github.com/rtimothyedwards/netgen), [KLayout](https://github.com/KLayout/klayout), [Ngspice](https://github.com/danchitnis/ngspice-sf-mirror), [VACASK](https://codeberg.org/arpadbuermen/VACASK), [CACE](https://github.com/fossi-foundation/cace), [LibreLane](https://github.com/librelane/librelane), [Yosys](https://github.com/YosysHQ/yosys), [EQY](https://github.com/YosysHQ/eqy), [OpenROAD](https://github.com/The-OpenROAD-Project/OpenROAD), [Verilator](https://github.com/verilator/verilator), [cocotb](https://github.com/cocotb/cocotb), [GTKWave](https://github.com/gtkwave/gtkwave), and [Surfer](https://gitlab.com/surfer-project/surfer).
+The open-source AMS flow used in this tutorial relies on several tools, namely [Xschem](https://github.com/StefanSchippers/xschem), [Magic](https://github.com/rtimothyedwards/magic), [Netgen](https://github.com/rtimothyedwards/netgen), [KLayout](https://github.com/KLayout/klayout), [Ngspice](https://github.com/danchitnis/ngspice-sf-mirror), [VACASK](https://codeberg.org/arpadbuermen/VACASK), [CACE](https://github.com/fossi-foundation/cace), [Chipify](https://github.com/iic-jku/chipify), [LibreLane](https://github.com/librelane/librelane), [Yosys](https://github.com/YosysHQ/yosys), [EQY](https://github.com/YosysHQ/eqy), [OpenROAD](https://github.com/The-OpenROAD-Project/OpenROAD), [Verilator](https://github.com/verilator/verilator), [cocotb](https://github.com/cocotb/cocotb), [GTKWave](https://github.com/gtkwave/gtkwave), and [Surfer](https://gitlab.com/surfer-project/surfer).
 The container also ships with four PDKs: [SkyWater sky130A](https://github.com/rtimothyedwards/open_pdks), [GlobalFoundries gf180mcuD](https://github.com/rtimothyedwards/open_pdks), [IHP ihp-sg13cmos5l](https://github.com/IHP-GmbH/ihp-sg13cmos5l) and [IHP ihp-sg13g2](https://github.com/IHP-GmbH/IHP-Open-PDK) used by this template.
 
 ![Overview of the most important open-source tools and PDKs shipped with the IIC-OSIC-TOOLS container.](fig/tools_overview/tools_overview.svg){#fig-tools-overview}
@@ -168,7 +169,7 @@ This Makefile-driven repository simulates, builds, and fully verifies (DRC, LVS,
 
 - [**LibreLane**](https://github.com/librelane/librelane) for digital macro hardening, padframe generation and top-level assembly
 - [**Xschem**](https://github.com/StefanSchippers/xschem) for schematic entry
-- [**Ngspice**](https://github.com/danchitnis/ngspice-sf-mirror), [**VACASK**](https://codeberg.org/arpadbuermen/VACASK) and [**CACE**](https://github.com/fossi-foundation/cace) for analog simulation
+- [**Ngspice**](https://github.com/danchitnis/ngspice-sf-mirror), [**VACASK**](https://codeberg.org/arpadbuermen/VACASK), [**CACE**](https://github.com/fossi-foundation/cace) and [**Chipify**](https://github.com/iic-jku/chipify) for analog simulation
 - [**KLayout**](https://github.com/KLayout/klayout) for viewing and routing of the layout
 - [**Magic**](https://github.com/rtimothyedwards/magic) + [**Netgen**](https://github.com/rtimothyedwards/netgen) and [**KLayout**](https://github.com/KLayout/klayout) for DRC, LVS and PEX verification
 - [**gdscheck**](https://github.com/aesc-silicon/gdscheck) as a third, standalone DRC engine with its own rule decks
@@ -328,6 +329,7 @@ The [inverter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/
 | `make open`                                       | Open the design files of this folder in the `sak-open.py` file browser.     |
 | `make sim-xschem` / `make sim-view-xschem`        | Run an Xschem testbench (batch mode) and plot its results with Python. `TB` defaults to `<CELL>_tb_tran` and `SCRIPT` to `plot_<CELL>`, override with `TB=<tb>` / `SCRIPT=<script>`. |
 | `make sim-cace`                                   | Run [CACE](https://github.com/fossi-foundation/cace) Monte Carlo / mismatch characterisations. |
+| `make sim-chipify` / `make sim-view-chipify`      | Run the [Chipify](https://github.com/iic-jku/chipify) corner and mismatch sweeps, or open their results in the Chipify GUI. |
 | `make klayout-script` / `klayout-script-all`      | Write `layout/<CELL>.gds` with the KLayout Python script `scripts/layout/<CELL>.py`, or both layouts, the unit cell first. Both skip with `LAYOUT_SOURCE=manual`. |
 | `make klayout-drc` / `magic-drc` (`DRC_LEVEL=<precheck|macro|regular>`) | Run DRC using KLayout or Magic.                       |
 | `make gdscheck-drc` / `gdscheck-drc-all` (`GDSCHECK_SUITE=<suite>` or `GDSCHECK_DECKS=<decks>`) | Run the standalone gdscheck DRC for a given cell, or for `inverter` and `inverter_top`. |
@@ -341,13 +343,13 @@ The [inverter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/
 | `make check-via-redundancy`                       | Report the single cuts whose failure opens a net of a cell, with a room test for a second cut. |
 | `make current-view` / `check-current-density`     | Write the current view `final/current/<CELL>.yaml` from the testbench `<CELL>_tb_current`, and check the cell against the PDK limits from it. |
 | `make all`                                        | Write the layouts from their scripts (unless `LAYOUT_SOURCE=manual`), then run the KLayout, gdscheck and Magic verification, the analog macro build flow, all simulations, and the via redundancy and current density checks. |
-| `make clean`                                      | Delete all generated files and folders of the macro, including the CACE outputs. |
+| `make clean`                                      | Delete all generated files and folders of the macro, including the CACE and Chipify outputs. |
 
 See the [inverter README](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/README.md) for more details and how to use the Makefile targets.
 
 ### RF macro targets
 
-The [vco Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/vco/Makefile) provides every target of the inverter except `sim-cace`, plus:
+The [vco Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/vco/Makefile) provides every target of the inverter except `sim-cace`, `sim-chipify` and `sim-view-chipify`, plus:
 
 | Target                                            | What it does                                                                |
 | --------------------------------------------- | ------------------------------------------------------- |
@@ -1023,7 +1025,8 @@ The [`inverter`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/ma
 - Layout vs. Schematic ([LVS](https://en.wikipedia.org/wiki/Layout_versus_schematic)) with KLayout or Magic + Netgen,
 - Design Rule Checking ([DRC](https://en.wikipedia.org/wiki/Design_rule_checking)) with KLayout or Magic,
 - Parasitic Extraction ([PEX](https://en.wikipedia.org/wiki/Parasitic_extraction)) with KLayout or Magic,
-- [Monte Carlo](https://en.wikipedia.org/wiki/Monte_Carlo_method) simulation of process and mismatch variations with CACE.
+- [Monte Carlo](https://en.wikipedia.org/wiki/Monte_Carlo_method) simulation of process and mismatch variations with CACE,
+- Process, supply and temperature corners and mismatch with Chipify.
 
 Two instances are used in the chip core. One is used as a 4-channel digital inverter (`inverter1`), and the other as a 2-channel analog inverter (`inverter2`). See the [chip specifications](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/specifications.md) for the full picture.
 
@@ -1046,7 +1049,7 @@ The inverter design files are located in [`macros/inverter/`](https://github.com
 | [`testbenches/xschem/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/testbenches/xschem/) | Transient, ac open-loop, dc input sweep, and top-level transient testbenches.      |
 | [`netlist/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/)       | `schematic/` (CDL for KLayout LVS / SPICE for Magic + Netgen LVS), `layout/` (extracted for LVS), `pex/` (SPICE).           |
 | [`scripts/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/scripts/)       | Sizing notebooks (`sizing/`), the layout scripts (`layout/`), the PR boundary check (`check_boundary.py`), and the PEX port check (`check_pex_ports.py`). |
-| [`verification/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/verification/) | `drc/`, `lvs/`, and `cace/` (process, mismatch, supply sweeps).                       |
+| [`verification/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/verification/) | `drc/`, `lvs/`, `cace/` (process, mismatch, supply sweeps), and `chipify/` (process, supply and temperature corners, mismatch).                       |
 | [`final/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/final/)           | Build deliverables for the top-level integration (LEF, LIB, Verilog stub, GDS).          |
 | [`render/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/render/)         | Macro renders for documentation.                                                         |
 
@@ -1148,18 +1151,24 @@ The `dc {Vcm}` part biases the input at the switching threshold $V_\mathrm{cm} =
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
 .lib cornerDIO.lib dio_tt
+.include [xschem get current_dirname]/../../netlist/pex/inverter_magic_pex_3.spice
 ```
 
 The bare file names work because the container points Ngspice at the `.spiceinit` of the active PDK (`$PDK_ROOT/$PDK/libs.tech/ngspice/.spiceinit`), which adds the PDK model directory to the Ngspice source path and loads the compiled PSP OSDI models. To simulate a different process corner, replace `mos_tt` with, for example, `mos_ss` or `mos_ff`.
 
+The `.include` line loads the extracted PEX netlist from [`netlist/pex/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/pex/), which defines the subcircuit `inverter_pex`. Xschem replaces the Tcl expression with the folder of the testbench when it writes the netlist, so the path holds in whichever folder Ngspice runs. The subcircuit is not used while `x1` is active, but it must be present for the post-layout swap in @sec-postlayout. The extracted netlists are tracked in the repository, so a fresh clone simulates right away, and `make magic-pex CELL=inverter` refreshes them (see @sec-pex).
+
+::: {.callout-note}
+The code blocks also contain comment lines such as `* {% if False %}` and `* {{ NL }}.temp {{ temp }}`. They are for the corner sweeps with Chipify and have no effect in an interactive run. The listings in this section leave them out, @sec-chipify-testbench explains them.
+:::
+
 **5. The control block.** A second `code_shown.sym` block named `NGSPICE` contains the parameters, simulator options, and the `.control` section:
 
 ```spice
-.include ../../../netlist/pex/inverter_magic_pex_3.spice
 .param VDD=1.5
-.param Vcm=VDD/2
 .temp 27
 .param Cload=10p
+.param Vcm=VDD/2
 .param Rload=1k
 .options savecurrents klu method=gear reltol=1e-4 abstol=1e-15 gmin=1e-15
 .control
@@ -1186,7 +1195,6 @@ write @schname.raw
 
 Read it top to bottom:
 
-- The `.include` line loads the extracted PEX netlist from [`netlist/pex/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/pex/), which defines the subcircuit `inverter_pex`. It is not used while `x1` is active, but it must be present for the post-layout swap in @sec-postlayout. The extracted netlists are tracked in the repository, so a fresh clone simulates right away, and `make magic-pex CELL=inverter` refreshes them (see @sec-pex).
 - The `.param` lines define the supply, the input bias, and the load as parameters, so one edit changes the whole testbench. The `.temp` line sets the simulation temperature in °C. It is an Ngspice directive of its own, not a parameter.
 - The `.options` line selects the KLU sparse solver and tightens the tolerances for a clean ac result.
 - Inside `.control`, first an operating point analysis (`op`) runs and its result is written to the `.raw` file. This is what **Annotate OP** reads.
@@ -1257,7 +1265,7 @@ The Makefile target `sim-view-xschem` calls the Python plotters in [`testbenches
 Every testbench also writes its results to `testbenches/xschem/simulations/<testbench_name>.raw`, the file that **Load waves** reads. To inspect them outside Xschem, a standalone viewer for Ngspice `.raw` files such as [SPICE Station AI](https://github.com/omranh/spice-station-ai-releases) can be used. It is free to download for Linux and Windows, but closed-source and not part of the IIC-OSIC-TOOLS container.
 
 ::: {.callout-tip}
-The full simulation suite, including all four testbenches plus the CACE flow (see @sec-cace), is triggered with `make sim-all`.
+The full simulation suite, including all four testbenches plus the CACE flow (see @sec-cace) and the Chipify sweeps (see @sec-chipify), is triggered with `make sim-all`.
 :::
 
 ## Schematic-Level Drawing
@@ -1273,7 +1281,7 @@ To inspect or modify the underlying circuit of a symbol, mark the symbol and pre
 To draw this schematic from scratch, start Xschem in `macros/inverter/schematic/xschem/` and go through the following steps. The reference is [`inverter.sch`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/schematic/xschem/inverter.sch), and the device geometry comes from the sizing in @sec-sizing (see @tbl-inverter-sizing-geom).
 
 1. **Place the transistors.** Press `Ins`, and pick `sg13_lv_nmos.sym` and `sg13_lv_pmos.sym` from the `sg13g2_pr` PDK library. Place the NMOS $M_1$ at the bottom and the PMOS $M_2$ at the top.
-2. **Set the device parameters.** Select a transistor and press `q`. Enter the values from @tbl-inverter-sizing-geom, for example for $M_1$: `l=1.0u`, `w=20.0u`, `ng=20`, `m=1`. Note that `w` is the total width and `ng` is the number of fingers. Keep `spiceprefix=X`, because the PSP transistor models of the PDK are SPICE subcircuits and must be instantiated with an `X` prefix. Keep `mm_ok=1` as well, it is the per-instance switch of the PDK's mismatch models, which the CACE mismatch runs in @sec-cace rely on.
+2. **Set the device parameters.** Select a transistor and press `q`. Enter the values from @tbl-inverter-sizing-geom, for example for $M_1$: `l=1.0u`, `w=20.0u`, `ng=20`, `m=1`. Note that `w` is the total width and `ng` is the number of fingers. Keep `spiceprefix=X`, because the PSP transistor models of the PDK are SPICE subcircuits and must be instantiated with an `X` prefix. Keep `mm_ok=1` as well, it is the per-instance switch of the PDK's mismatch models, which the mismatch runs in @sec-cace and @sec-chipify rely on.
 3. **Place the dummy transistors.** Copy each device with `c` and change the properties to the dummy sizing (`w=2.0u`, `ng=2` for the NMOS and `w=12.0u`, `ng=2` for the PMOS). Wire all four terminals of each dummy to its supply rail (gate, source, drain, and bulk of $M_\mathrm{dummy1}$ to `VSS`, those of $M_\mathrm{dummy2}$ to `VDD`), so the dummies are off and only their geometry matters.
 4. **Wire the circuit.** Press `w` and connect the gates of $M_1$ and $M_2$ to the input net, the drains to the output net, the NMOS source and bulk to `VSS`, and the PMOS source and bulk to `VDD`.
 5. **Add the pins.** Press `Ins` and place `ipin.sym` for the input `vin`, `iopin.sym` for the output `vout`, and `iopin.sym` for `VDD` and `VSS`. The pin names define the port names of the subcircuit later used for LVS, so name them exactly `vin`, `vout`, `VDD`, and `VSS`.
@@ -1374,6 +1382,126 @@ The example copies the files and folders of the folder it starts in to each MPI 
 :::
 
 The inverter of this template has no PyOPUS setup: with its input biased at a fixed `VDD/2`, its operating point and gain move with the corner (see the first note of @sec-cace), which makes it a poor example for sizing across corners.
+
+## Corner and Mismatch Sweeps (Chipify) {#sec-chipify}
+
+[Chipify](https://github.com/iic-jku/chipify) sweeps the Xschem testbenches of @sec-tb-ac over a grid of parameters, runs the cases in parallel on all CPU cores, checks the measurements against limits, and keeps the waveforms of every case. A YAML file, the *datasheet*, lists the parameters, the testbenches and the limits.
+
+```sh
+cd macros/inverter
+make sim-chipify        # run both datasheets, fails on a missed limit
+make sim-view-chipify   # open the results in the Chipify GUI
+```
+
+The project folder is [`verification/chipify/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/verification/chipify/):
+
+| File                                              | Content                                                                                  |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [`datasheets/inverter_corners.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/verification/chipify/datasheets/inverter_corners.yaml) | 45 process, supply and temperature corners over the ac, dc and transient testbenches. |
+| [`datasheets/inverter_mismatch.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/verification/chipify/datasheets/inverter_mismatch.yaml) | 200 mismatch seeds in the typical corner over the ac and dc testbenches. |
+| `project.yaml`                                    | Project name and the order of the datasheets.                                            |
+| `settings.json`                                   | Path to the testbenches (`tb_dir`) and the time limit of a case in seconds.              |
+| `xschemrc`                                        | Read when Chipify netlists a testbench. It sources the `xschemrc` of `schematic/xschem/`, so `inverter.sym` is found. |
+| `out/`                                            | All results, git-ignored.                                                                |
+
+### The Datasheet {#sec-chipify-datasheet}
+
+This is the main part of `inverter_corners.yaml`:
+
+```yaml
+parameters:
+  corner_mos: [tt, ss, ff, sf, fs]
+  VDD: [1.5, 1.4, 1.6]
+  temp: [27, -40, 100]
+  Cload: ['10p']
+  seed: [1]  # only used by the mismatch corners
+
+tests:
+  inverter_tb_ac_ol:
+    Adc_ol_dB: {min: 3, unit: dB}
+    fc: {min: 1000000, unit: Hz}
+    UGB: {unit: Hz}
+    PM: {unit: deg}
+    ac_signals: [vout]
+  inverter_tb_dc_vout:
+    Vgsp_at_Vcm: {unit: V}
+    dc_signals: [vin, vout]
+  inverter_tb_tran:
+    vout_pp: {unit: V}
+    transient_signals: [vin, vout]
+```
+
+- `parameters` is the grid. Chipify simulates every combination, here $5 \cdot 3 \cdot 3 = 45$ cases. The first value of each list is the nominal one, so case 0 is the nominal case.
+- Each entry below `tests` is a testbench in `testbenches/xschem/`, named without `.sch`.
+- A measurement such as `Adc_ol_dB` is an Ngspice vector that the testbench computes with `meas` or `let`. With `min` or `max` it is a specification, without them it is only recorded. The two limits are those of the CACE datasheet.
+- `ac_signals`, `dc_signals` and `transient_signals` are the waveforms to keep.
+
+The mismatch datasheet sets `corner_mos: [tt_mismatch]` and `seed: range(1, 201)`, and leaves the transient testbench out. Both datasheets end with a `reports:` block that lists the plots and the PDF report.
+
+### One Testbench for Both Uses {#sec-chipify-testbench}
+
+Chipify renders the netlist of a testbench as a [Jinja2](https://jinja.palletsprojects.com/) template, once per case. The testbenches also have to run from the **Simulate** button, so all template code sits in Ngspice comments. These are the first lines of the `NGSPICE` block in `inverter_tb_ac_ol.sch`:
+
+```spice
+* {% set NL_raw %}
+
+* {% endset %}
+* {% set NL = NL_raw | replace('*', '') %}
+* {{ NL }}.param VDD={{ VDD }}
+* {{ NL }}.temp {{ temp }}
+* {{ NL }}.param Cload={{ Cload }}
+* {{ NL }}.options seed={{ seed }}
+* {% if False %}
+.param VDD=1.5
+.temp 27
+.param Cload=10p
+* {% endif %}
+```
+
+- **Lines only for Chipify** start with `* {{ NL }}`. `NL` holds a line break, so `* {{ NL }}.param VDD={{ VDD }}` renders to a lone `*` and, on the next line, `.param VDD=1.4`. For Ngspice alone the whole line stays a comment.
+- **Lines only for interactive runs** sit between `* {% if False %}` and `* {% endif %}`, which Jinja2 removes. Besides the fixed values these are the typical corner in the `MODEL` block, the `SAVE` block, the raw files, the plots and the `wrdata` export.
+- **All other lines** are shared, above all the analysis and the measurements, so both uses give the same numbers.
+
+In the `.sch` file every brace is written as `\{` or `\}`, because Xschem delimits its attributes with braces. Type them that way when you edit the block.
+
+Chipify adds the lines that read out the measurements and waveforms to the first `.control` block. Three rules follow for a testbench of your own:
+
+1. Use one analysis per testbench and keep `op` in an interactive-only part, since Chipify reads the waveforms from the plots `ac1`, `dc1` and `tran1`.
+2. Every measurement in the datasheet has to exist as a vector at the end of the `.control` block. One that is missing turns the case into an error.
+3. Leave relative paths with a folder out of the `.include` lines. Chipify simulates in a scratch folder and resolves such a path against the folder of the testbench, even in an interactive-only part. The `MODEL` block shows the way around it, see @sec-tb-ac.
+
+### Results {#sec-chipify-results}
+
+`make sim-chipify` writes one folder per datasheet, `out/inverter_corners/` and `out/inverter_mismatch/`:
+
+| Path                                    | Content                                                                                 |
+| --------------------------------------- | --------------------------------------------------------------------------------------- |
+| `simulation_results.csv`                | One row per case: parameters, measurements, and a verdict per limit and testbench.      |
+| `analysis_data/`                        | The waveforms of every case as CSV files.                                               |
+| `reports/<timestamp>/`                  | The plots and the PDF report of the datasheet.                                          |
+| `history/`                              | Earlier runs with their netlist templates.                                              |
+
+Every case meets both limits. @fig-inverter-chipify-vout shows the transfer curves of the 45 corners. The three groups at the left edge are the three supply voltages, and within a group the threshold moves with the process corner and the temperature. The input voltage at which `vout` crosses $V_\mathrm{DD}/2$ (`Vgsp_at_Vcm`) lies between $0.656\,\mathrm{V}$ (`fs`, 1.4 V, -40 °C) and $0.853\,\mathrm{V}$ (`sf`, 1.6 V, 100 °C).
+
+![Transfer curves of the inverter over 45 process, supply and temperature corners, from the Chipify report.](fig/inverter_top/chipify_vout_corners.svg){#fig-inverter-chipify-vout width=80%}
+
+The ac testbench biases the input at $V_\mathrm{DD}/2$, so the shifted threshold costs gain. The nominal case reaches $31.3\,\mathrm{dB}$, the 45 corners span $5.8\,\mathrm{dB}$ (`sf`, 1.6 V, 100 °C) to $34.0\,\mathrm{dB}$ (`ss`, 1.6 V, 27 °C). The cut-off frequency spans $2.1\,\mathrm{MHz}$ to $42.5\,\mathrm{MHz}$. Mismatch matters much less: over the 200 seeds the gain stays between $29.8\,\mathrm{dB}$ and $32.2\,\mathrm{dB}$ (see @fig-inverter-chipify-mm).
+
+![Distribution of $A_\mathrm{ol}$ over 200 mismatch seeds, from the Chipify report.](fig/inverter_top/chipify_Adc_ol_dB_mm.svg){#fig-inverter-chipify-mm width=75%}
+
+To find out what happened in one case, run it alone. Chipify then keeps its netlists, logs and waveforms in `out/debug/`:
+
+```sh
+cd macros/inverter/verification/chipify
+chipify-cli -c inverter_corners.yaml --case 0
+```
+
+### Chipify or CACE? {#sec-chipify-cace}
+
+Both tools run Ngspice on Xschem testbenches and check limits. The mismatch sweep is part of both on purpose, so you can compare them: with the seeds of CACE, Chipify gives the same gain range as CACE, $29.97\,\mathrm{dB}$ to $32.10\,\mathrm{dB}$.
+
+- **CACE** has testbench templates of its own in `verification/cace/templates/`, adds a Monte Carlo sweep of the process, and writes the summary table that is tracked in the repository.
+- **Chipify** uses the testbenches you simulate interactively, sweeps the temperature and the supply together with the process corners, and keeps the waveforms of every case for the plots and the GUI.
 
 ## Transistor Sizing {#sec-sizing}
 
@@ -1747,8 +1875,10 @@ Now we close the loop and simulate the extracted layout in the same testbenches.
 1. Open a testbench, for example `inverter_tb_ac_ol.sch`.
 2. Select the active instance `x1` (`inverter.sym`) and press `Shift + T` to set its `spice_ignore` flag. It is now excluded from the netlist.
 3. Select the spare instance `x3` (`inverter_pex.sym`), move it with `m` onto the position of `x1`, and press `Shift + T` to activate it. Its pins land on the same wires, so nothing else changes.
-4. The `.include ../../../netlist/pex/inverter_magic_pex_3.spice` line at the top of the control block now supplies the subcircuit definition. If you extracted with a different `EXT_MODE` or with KLayout, adapt the file name (for example `inverter_klayout_pex_3.spice`).
+4. The `.include` line at the end of the `MODEL` block, which names `inverter_magic_pex_3.spice`, now supplies the subcircuit definition. If you extracted with a different `EXT_MODE` or with KLayout, adapt the file name (for example `inverter_klayout_pex_3.spice`).
 5. Re-run the simulation with `Ctrl` + click on **Simulate**.
+
+Chipify reads the same testbenches, so `make sim-chipify` (see @sec-chipify) sweeps the extracted view as well while `x3` is active.
 
 The same swap works in `inverter_top_tb_tran.sch` with `inverter_top_pex.sym` and `inverter_top_magic_pex_3.spice`, which is the post-layout view that `make all` refreshes before it simulates (see @sec-full-analog-flow).
 
@@ -1791,7 +1921,7 @@ The full verification, build, and simulation chain is run with the following com
 make all
 ```
 
-This calls `klayout-script-all`, `klayout-verify-all`, `gdscheck-drc-all`, `magic-verify-all`, `build-top`, `sim-all` (Xschem + CACE), `check-via-redundancy`, `current-view` and `check-current-density` in sequence (@sec-top-reliability explains the last three). The layouts come first, so the verification checks what the scripts write (@sec-layout-scripts), and the build follows the verification, because the Verilog stub reads its pins from a PEX netlist. With `LAYOUT_SOURCE=manual` the first step keeps a hand-drawn layout. The simulations run last, so the `inverter_top` testbench includes the PEX netlist produced by this run. Depending on the hardware used, a full pass can take a few minutes, especially the CACE simulation step.
+This calls `klayout-script-all`, `klayout-verify-all`, `gdscheck-drc-all`, `magic-verify-all`, `build-top`, `sim-all` (Xschem + CACE + Chipify), `check-via-redundancy`, `current-view` and `check-current-density` in sequence (@sec-top-reliability explains the last three). The layouts come first, so the verification checks what the scripts write (@sec-layout-scripts), and the build follows the verification, because the Verilog stub reads its pins from a PEX netlist. With `LAYOUT_SOURCE=manual` the first step keeps a hand-drawn layout. The simulations run last, so the `inverter_top` testbench includes the PEX netlist produced by this run. Depending on the hardware used, a full pass can take a few minutes, especially the CACE simulation step.
 
 
 # RF Macro Implementation {#sec-rf}
