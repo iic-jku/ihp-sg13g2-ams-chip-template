@@ -617,7 +617,7 @@ klayout-pex-leads: ## Run KPEX on TOP without the coil and the varactor array, f
 		$(foreach p,$(LEADS_PROBES),--probe $(subst :, ,$(p))) \
 		$(if $(LEADS_CUT),--cut $(LEADS_CUT) $(if $(LEADS_CUT_GEOS),--cut-only $(LEADS_CUT_GEOS)) --cut-json $(NET_PEX_DIR)/$(TOP)_leads_cut.json)
 	for mode in CC RC; do \
-		kpex extract --pdk $$PDK --cell $(TOP)_leads --gds $(NET_PEX_DIR)/$(TOP)_leads.gds --magic --magic-mode $$mode \
+		kpex extract --pdk $$PDK --cell $(TOP)_leads --layout $(NET_PEX_DIR)/$(TOP)_leads.gds --magic --magic-mode $$mode \
 		--magic-cthresh $(CTHRESH) --magic-thresh $(THRESHOLD) --magic-minres $(MINRES) --magic-mindel $(MINDELAY) \
 		--out-dir $(NET_PEX_DIR) --out-netlist $(NET_PEX_DIR)/$(TOP)_leads_$$mode.spice || exit 1; \
 	done
