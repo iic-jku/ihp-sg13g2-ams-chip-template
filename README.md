@@ -1386,7 +1386,7 @@ prep-ic check doc/prep-ic/chip_top.json              # print the findings, exit 
 prep-ic export doc/prep-ic/chip_top.json --csv pins.csv --svg padframe.svg --librelane <folder>
 ```
 
-The export writes all files or none but overwrites existing ones, so do not point it at `flow/librelane/`. This chip keeps its own `chip_top.sv` and `PAD_*` lists, because the export connects `IOPadAnalog` through `padres` and writes no PDN and no timing constraints. `[rfpad]` plans the RF pad of `ip/sg13g2_ip__rfpad_70x70`. A moved macro or a changed pad list therefore goes into the project, `flow/librelane/config.yaml` and `doc/` by hand.
+The export writes all files or none but overwrites existing ones, so do not point it at `flow/librelane/`. This chip keeps its own `chip_top.sv` and `PAD_*` lists, because it brings both `padres` and `padbare` of each analog pad to the core, where the export connects one of them, and the export writes no PDN and no timing constraints. `[rfpad]` plans the RF pad of `ip/sg13g2_ip__rfpad_70x70`. A moved macro or a changed pad list therefore goes into the project, `flow/librelane/config.yaml` and `doc/` by hand.
 
 <!-- template-only -->
 The [tutorial](https://iic-jku.github.io/ihp-sg13g2-ams-chip-template/index.html#sec-prep-ic) shows how to use it, what it can do, and how to read the plan of this chip.
