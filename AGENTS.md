@@ -36,7 +36,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 
 ```sh
 make help                          # targets and variables
-make all                           # build-all, lint-verilog, lec, check-macro-xor, minimum KLayout and regular gdscheck DRC of chip_top_logo_fill, via redundancy, current density, top-level LVS, sim-all, bondplan
+make all                           # build-all, lint-verilog, lec, check-macro-xor, regular KLayout, gdscheck and DaVinci DRC of chip_top_logo_fill, via redundancy, current density, top-level LVS, sim-all, bondplan
 make build-all                     # submodules, bondpad, RF pad, logos, macros, build-top
 make build-top                     # librelane-nodrc with logo and fill, copy reports, manifest, copy both GDS/netlists/render, render-gds, run-summary
 make add-logo-fill FILLER=gdsfill  # redo only logo and fill on the last LibreLane run (FILLER: klayout, magic or gdsfill)
@@ -51,6 +51,7 @@ make magic-lvs CELL=<cell>         # the same with Magic + Netgen
 make klayout-verify CELL=<cell>    # KLayout DRC, LVS and PEX of layout/<cell>.gds.gz
 make magic-verify CELL=<cell>      # Magic/Netgen LVS and Magic PEX, its DRC is commented out
 make gdscheck-drc CELL=<cell>      # gdscheck DRC of layout/<cell>.gds.gz
+make davinci-drc CELL=<cell>       # DaVinci DRC of layout/<cell>.gds.gz
 make check-macro-xor               # XOR of each macro and IP block in the chip GDS against its own GDS
 make check-via-redundancy          # single cuts that open a net in the chip's wiring, a report that never fails
 make check-current-density         # DC current of every wire and cut against the PDK limits, from the current budget
@@ -63,7 +64,7 @@ make -C macros/counter lec                  # prove the final netlist equivalent
 make -C macros/counter sim-gl-power-cocotb  # OpenSTA power of the final netlist from the gate-level cocotb waveform
 make -C macros/counter all                  # lint, FPGA build, LibreLane, LEC, Magic PEX, simulations
 make -C macros/inverter sim-xschem TB=<tb>  # one Xschem testbench in batch mode (template macro)
-make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC, Magic LVS/PEX, LEF/LIB/Verilog stub, simulations, CACE
+make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck and DaVinci DRC, Magic LVS/PEX, LEF/LIB/Verilog stub, simulations, CACE
 ```
 
 - Start with the narrowest target: lint and RTL simulation before any LibreLane run. CI allows `make regression` up to 360 minutes.
@@ -72,8 +73,8 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 - The top-level `sim-gl-xschem` includes `macros/counter/netlist/xspice/counter_top.xspice` (template), which `clean-all` deletes. Run `make build-counter` before it.
 - `klayout-pex` runs the 2.5D engine of `kpex` through `sak-pex.sh -k`, which the image ships from `2026.11` on (with kpex 0.10.0). A full-RC extraction of the small `inverter_top` takes about 2 min where Magic takes seconds, so use `magic-pex` for a quick netlist. `klayout-pex-leads` of the `vco` (template) stays on the Magic engine of kpex.
 - `check-current-density` reads the current views `macros/<name>/final/current/<top>.yaml` (`make current-view` in the macro). A view records a digest of the macro's GDS, so after a layout change the chip check stops on it as stale until the macro's `current-view` runs again. A macro checked on its own runs only the floor and the screen, since the currents of its devices are not known, so a net that needs a solve stays unresolved there.
-- `build-top` runs `librelane-nodrc` on purpose: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring (IHP-Open-PDK#683). The flow also leaves out its density check, since its own GDS carries no fill. Run DRC separately with `magic-drc`, `klayout-drc-minimum`, `klayout-drc-regular` or the matching `gdscheck-drc-*` targets. `DRC_JOBS=<n>` caps the KLayout processes and sets the gdscheck threads (default 4 and every CPU). More than 4 only pays off for the full chip on a server.
-- KLayout is the sign-off DRC. `magic-drc` flattens the IO and SRAM subcells the PDK lists (`sak-drc.sh -p`), since Magic flags them read hierarchically. Magic flags IHP's own cells (the nBuLay ring of the `pmos` guard ring PCell, IHP-Open-PDK#954, and `Cnt.c` in the SRAM) and takes about a day on the chip, so the flows leave the Magic DRC out: its lines are commented out in `magic-verify`, in the IP `all` and in `make all`. Fix such a report upstream, not with make's `-` prefix in a flow. Keep `-f` patterns for Magic away from the top cell: `sak-drc.sh` refuses one that matches it, because Magic would check an empty cell.
+- `build-top` runs `librelane-nodrc` on purpose: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring (IHP-Open-PDK#683). The flow also leaves out its density check, since its own GDS carries no fill. Run DRC separately with `magic-drc`, `klayout-drc-minimum`, `klayout-drc-regular` or the matching `gdscheck-drc-*` and `davinci-drc-*` targets. `DRC_JOBS=<n>` caps the KLayout processes and sets the gdscheck threads and the DaVinci CPUs (default 4 and every CPU). More than 4 only pays off for the full chip on a server.
+- KLayout is the sign-off DRC. `magic-drc` flattens the IO and SRAM subcells the PDK lists (`sak-drc.sh -p`), since Magic flags them read hierarchically. Magic and gdscheck flag IHP's own cells (the nBuLay ring of the `pmos` guard ring PCell, IHP-Open-PDK#954, fixed in gdscheck after 0.2.0), so until a gdscheck release with that fix is in the image `make build-all` and `make all` stop at gdscheck. Magic also flags `Cnt.c` in the SRAM and takes about a day on the chip, so the flows leave the Magic DRC out: its lines are commented out in `magic-verify`, in the IP `all` and in `make all`. Fix such a report upstream, not with make's `-` prefix in a flow. Keep `-f` patterns for Magic away from the top cell: `sak-drc.sh` refuses one that matches it, because Magic would check an empty cell. `make all` runs DaVinci at `regular`, where it reports the 169 `Pad.fR_*` in IHP's IO cells that KLayout reports too, and `make regression` at `precheck`, which the chip passes. `sak-drc.sh -i` needs DaVinci, which the IIC-OSIC-TOOLS image ships from `2027.01` on.
 - At the top level, `klayout-lvs` and `magic-lvs` are the top-level LVS: `scripts/lvs_top.py` builds the reference netlist from the netlists in `flow/lvs/config.yaml`, `sak-lvs.sh -k` gives the KLayout verdict with `-J` for the `join` nets (`lvs_top.py sak-args`), since the deck's own verdict also fails on that port mismatch, `sak-lvs.sh -m -H` gives the Netgen verdict with the options of `config.yaml` and `flow/lvs/netgen_setup.tcl`, and `lvs_top.py check` records both in the summaries. A failing circuit turns its parents `Skipped`, so read the summary in `verification/lvs/<CELL>.<engine>.lvs/`. Change `config.yaml`, never the reference netlist, and give each new entry its reason in a comment. KLayout compares the SRAM at device level, Netgen by its pins only (`black_box`).
 
 ## Conventions
@@ -108,7 +109,7 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 <!-- template-only -->
 - The `project-check` job of `license-check.yml` runs `make project NAME=demo FORCE=1` on the checkout and `reuse lint` on the result, so that a change to the template that breaks the target fails in CI.
 <!-- /template-only -->
-- `.github/workflows/regression.yml`: `make regression` in `hpretl/iic-osic-tools:latest` with `PDK=ihp-sg13g2`, on every push to `main` and on manual dispatch. It is a tool and flow smoke test, not a sign-off: DRC is skipped in the chip LibreLane run, and `gdscheck-drc-regular` and `klayout-drc-minimum` check the chip GDS of the run instead, after `copy-gds`. The top-level LVS checks the same chip last, after `copy-netlist`. Logs go to the `regression-logs` artifact.
+- `.github/workflows/regression.yml`: `make regression` in `hpretl/iic-osic-tools:latest` with `PDK=ihp-sg13g2`, on every push to `main` and on manual dispatch. It is a tool and flow smoke test, not a sign-off: DRC is skipped in the chip LibreLane run, and `gdscheck-drc-regular`, `klayout-drc-minimum` and `davinci-drc-minimum` check the chip GDS of the run instead, after `copy-gds`. The top-level LVS checks the same chip last, after `copy-netlist`. Logs go to the `regression-logs` artifact.
 <!-- template-only -->
 - `.github/workflows/quarto-publish.yml` (template): renders `tutorial/` and publishes it to `gh-pages` on every push to `main`. It installs `tutorial/requirements.txt`, so keep that file while the workflow exists.
 <!-- /template-only -->

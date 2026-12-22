@@ -60,7 +60,7 @@ MINRES ?= 1000
 # Override with: make <target> MINDELAY=<ps>
 MINDELAY ?= 1
 
-# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc and gdscheck-drc; default: macro)
+# KLayout/gdscheck/DaVinci DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc, gdscheck-drc and davinci-drc; default: macro)
 # Override with: make <target> DRC_LEVEL=<precheck|macro|regular>
 DRC_LEVEL ?= macro
 
@@ -72,7 +72,7 @@ GDSCHECK_SUITE ?=
 # Override with: make <target> GDSCHECK_DECKS=<deck>[,<deck>...]
 GDSCHECK_DECKS ?=
 
-# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh -j, used by the klayout-drc* and gdscheck-drc* targets; default: empty = 4 KLayout processes or fewer, gdscheck on every CPU)
+# Parallel DRC jobs, the KLayout processes, gdscheck threads and DaVinci CPUs (sak-drc.sh -j, used by the klayout-drc*, gdscheck-drc* and davinci-drc* targets; default: empty = 4 KLayout processes or fewer, gdscheck and DaVinci on every CPU)
 # Override with: make <target> DRC_JOBS=<n>
 DRC_JOBS ?=
 
@@ -176,10 +176,10 @@ help: ## Show this help message
 	@echo 'EXT_MODE defaults to 1 (C-decoupled). 2=C-coupled, 3=full-RC.'
 	@echo 'CTHRESH is the capacitance threshold of magic-pex in fF in every EXT_MODE, smaller capacitors are left out of the netlist (default 0.01 = 10 aF).'
 	@echo 'THRESHOLD/MINRES/MINDELAY are full-RC (EXT_MODE=3) extresist settings for magic-pex (defaults 10000 mOhm / 1000 mOhm / 1 ps).'
-	@echo 'DRC_LEVEL defaults to macro. Sets the DRC level for klayout-drc and gdscheck-drc (precheck|macro|regular).'
+	@echo 'DRC_LEVEL defaults to macro. Sets the DRC level for klayout-drc, gdscheck-drc and davinci-drc (precheck|macro|regular).'
 	@echo 'GDSCHECK_SUITE replaces the gdscheck suite of DRC_LEVEL for gdscheck-drc (precheck|core|main|density|antenna|recommended).'
 	@echo 'GDSCHECK_DECKS runs gdscheck rule decks instead of a suite, comma-separated (e.g. activ,gatpoly).'
-	@echo 'DRC_JOBS caps the KLayout DRC processes and sets the gdscheck threads (default: 4 KLayout processes or fewer, gdscheck on every CPU).'
+	@echo 'DRC_JOBS caps the KLayout DRC processes and sets the gdscheck threads and DaVinci CPUs (default: 4 KLayout processes or fewer, gdscheck and DaVinci on every CPU).'
 	@echo 'PEX_MERGED_PINS defaults to IOVSS. Lists the supply pins that the flat extraction merges, they are dropped from the generated PEX symbol.'
 	@echo 'PEX_SUB_NET defaults to VSS. The port net that klayout-pex ties the substrate port sub! of the kpex 2.5D netlist to (empty keeps sub! as a port).'
 	@echo 'KPEX_REDUCE defaults to ticer. Sets the RC network reduction of klayout-pex in EXT_MODE=3 (none|floating|ticer).'
@@ -520,6 +520,21 @@ gdscheck-drc: ## Run gdscheck DRC of the CELL cell (usage: make gdscheck-drc [CE
 	mkdir -p $(DRC_RPT_DIR)
 	sak-drc.sh -d -g -l $(DRC_LEVEL) $(_GDSCHECK_SUITE_OPT) $(_GDSCHECK_DECKS_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds.gz
 .PHONY: gdscheck-drc
+
+davinci-drc-minimum: ## Run minimum pre-check DaVinci DRC of the TOP cell with logo and filler (usage: make davinci-drc-minimum [DRC_JOBS=<n>])
+	mkdir -p $(DRC_RPT_DIR)
+	sak-drc.sh -d -i -l precheck $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
+.PHONY: davinci-drc-minimum
+
+davinci-drc-regular: ## Run regular DaVinci DRC of the TOP cell with logo and filler (usage: make davinci-drc-regular [DRC_JOBS=<n>])
+	mkdir -p $(DRC_RPT_DIR)
+	sak-drc.sh -d -i -l regular $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
+.PHONY: davinci-drc-regular
+
+davinci-drc: ## Run DaVinci DRC of the CELL cell (usage: make davinci-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>])
+	mkdir -p $(DRC_RPT_DIR)
+	sak-drc.sh -d -i -l $(DRC_LEVEL) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds.gz
+.PHONY: davinci-drc
 # ================================================================================================
 
 
@@ -701,6 +716,7 @@ all: ## Build, lint, verify, simulate and package the whole chip
 # Not regular: it also runs the advisory recommended rules, which the chip fails where IHP's bondpad PCell meets its IO cells
 	$(MAKE) klayout-drc-minimum
 	$(MAKE) gdscheck-drc-regular
+	$(MAKE) davinci-drc-regular
 	$(MAKE) check-via-redundancy
 	$(MAKE) check-current-density
 	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
@@ -786,11 +802,12 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) lint-verilog
 # 	librelane-nodrc: full RTL-to-GDS. DRC is skipped for runtime.
 	$(MAKE) librelane-nodrc
-# 	gdscheck and KLayout DRC of the chip GDS this run built, so that a PDK or tool update that breaks the routing, the fill or a rule deck fails the regression.
+# 	gdscheck, KLayout and DaVinci DRC of the chip GDS this run built, so that a PDK or tool update that breaks the routing, the fill or a rule deck fails the regression.
 	$(MAKE) copy-gds
 	$(MAKE) check-macro-xor
 	$(MAKE) gdscheck-drc-regular
 	$(MAKE) klayout-drc-minimum
+	$(MAKE) davinci-drc-minimum
 # 	Via redundancy and current density of the same chip GDS, the latter from the current views the macros wrote above.
 # 	The current density check refuses the chip when its copy of the counter or the inverter differs from the macro built above.
 	$(MAKE) check-via-redundancy

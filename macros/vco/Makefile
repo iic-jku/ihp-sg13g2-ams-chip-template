@@ -59,7 +59,7 @@ MINRES ?= 100
 # Override with: make <target> MINDELAY=<ps>
 MINDELAY ?= 0
 
-# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc and gdscheck-drc; default: macro)
+# KLayout/gdscheck/DaVinci DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc, gdscheck-drc and davinci-drc; default: macro)
 # Override with: make <target> DRC_LEVEL=<precheck|macro|regular>
 DRC_LEVEL ?= macro
 
@@ -71,7 +71,7 @@ GDSCHECK_SUITE ?=
 # Override with: make <target> GDSCHECK_DECKS=<deck>[,<deck>...]
 GDSCHECK_DECKS ?=
 
-# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh -j, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, gdscheck on every CPU)
+# Parallel DRC jobs, the KLayout processes, gdscheck threads and DaVinci CPUs (sak-drc.sh -j, only used by klayout-drc, gdscheck-drc and davinci-drc; default: empty = 4 KLayout processes or fewer, gdscheck and DaVinci on every CPU)
 # Override with: make <target> DRC_JOBS=<n>
 DRC_JOBS ?=
 
@@ -189,10 +189,10 @@ help: ## Show this help message
 	@echo 'THRESHOLD/MINRES/MINDELAY are full-RC (EXT_MODE=3) extresist settings for magic-pex and klayout-pex-leads (defaults 1000 mOhm / 100 mOhm / 0 ps).'
 	@echo 'PEX_SUB_NET defaults to VSS. The port net that klayout-pex ties the substrate port sub! of the kpex 2.5D netlist to (empty keeps sub! as a port).'
 	@echo 'KPEX_REDUCE defaults to ticer. Sets the RC network reduction of klayout-pex in EXT_MODE=3 (none|floating|ticer).'
-	@echo 'DRC_LEVEL defaults to macro. Sets the DRC level for klayout-drc and gdscheck-drc (precheck|macro|regular).'
+	@echo 'DRC_LEVEL defaults to macro. Sets the DRC level for klayout-drc, gdscheck-drc and davinci-drc (precheck|macro|regular).'
 	@echo 'GDSCHECK_SUITE replaces the gdscheck suite of DRC_LEVEL for gdscheck-drc (precheck|core|main|density|antenna|recommended).'
 	@echo 'GDSCHECK_DECKS runs gdscheck rule decks instead of a suite, comma-separated (e.g. activ,gatpoly).'
-	@echo 'DRC_JOBS caps the KLayout DRC processes and sets the gdscheck threads (default: 4 KLayout processes or fewer, gdscheck on every CPU).'
+	@echo 'DRC_JOBS caps the KLayout DRC processes and sets the gdscheck threads and DaVinci CPUs (default: 4 KLayout processes or fewer, gdscheck and DaVinci on every CPU).'
 	@echo 'EV_PRECISION defaults to 5 significant digits for xschem ev function.'
 	@echo 'TB selects the Xschem testbench for sim-xschem (default: <CELL>_tb_tran). A name containing _vacask runs VACASK, any other ngspice.'
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
@@ -508,6 +508,21 @@ gdscheck-drc-all: ## Run gdscheck DRC of all main subcells
 	$(MAKE) gdscheck-drc CELL=vco_core
 	$(MAKE) gdscheck-drc CELL=vco_top
 .PHONY: gdscheck-drc-all
+
+davinci-drc: ## Run DaVinci DRC of the CELL cell (usage: make davinci-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>])
+	mkdir -p $(DRC_RPT_DIR)
+	sak-drc.sh -d -i -l $(DRC_LEVEL) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
+.PHONY: davinci-drc
+
+davinci-drc-all: ## Run DaVinci DRC of all main subcells
+	$(MAKE) davinci-drc CELL=vco_bias
+	$(MAKE) davinci-drc CELL=vco_buf
+	$(MAKE) davinci-drc CELL=vco_feed
+	$(MAKE) davinci-drc CELL=vco_var
+	$(MAKE) davinci-drc CELL=vco_ind
+	$(MAKE) davinci-drc CELL=vco_core
+	$(MAKE) davinci-drc CELL=vco_top
+.PHONY: davinci-drc-all
 # ================================================================================================
 
 
@@ -725,6 +740,7 @@ all: ## Generate the layouts, verify, build and simulate the TOP cell
 	$(MAKE) klayout-script-all
 	$(MAKE) klayout-verify-all
 	$(MAKE) gdscheck-drc-all
+	$(MAKE) davinci-drc-all
 	$(MAKE) magic-verify-all
 	$(MAKE) build-top
 	$(MAKE) sim-all

@@ -63,6 +63,7 @@ Every target except `help` and `clean` needs the `ihp-sg13g2` PDK. A wrong `$PDK
 | `klayout-drc` | Run KLayout DRC using `sak-drc.sh`, passes only with exactly the waived `Pad.fR_M1` markers (usage: `make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [DRC_JOBS=<n>]`) |
 | `magic-drc`   | Run Magic DRC using `sak-drc.sh` (usage: `make magic-drc [CELL=<cellname>]`), not part of `make all` |
 | `gdscheck-drc` | Run gdscheck DRC using `sak-drc.sh` (usage: `make gdscheck-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [GDSCHECK_SUITE=<suite>\|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>]`) |
+| `davinci-drc` | Run DaVinci DRC using `sak-drc.sh`, passes only with exactly the waived `Pad.fR_M1` markers (usage: `make davinci-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [DRC_JOBS=<n>]`) |
 | `klayout-lvs-netlist` | Export the CDL netlist from Xschem |
 | `klayout-lvs` | Run KLayout LVS against the schematic |
 | `open`        | Browse this folder with `sak-open.py` and open each file in its tool |
@@ -121,10 +122,11 @@ All flows use `sak-drc.sh` and `sak-lvs.sh` and write their reports into per-cel
 | `make klayout-lvs` | match |
 | `make gdscheck-drc` (`core`) | clean, the `recommended` suite reports the 3 `Pad.fR` of the same collar |
 | `make klayout-drc` (`macro`) | exactly 7 `Pad.fR_M1`, waived |
+| `make davinci-drc` (`macro`) | the same 7 `Pad.fR_M1`, waived (DaVinci 1.4.0 with its deck 1.4.0, added by hand to image `2026.12`, which does not ship it) |
 | `make klayout-drc DRC_LEVEL=regular` | fails: the 7 `Pad.fR_M1` plus `AFil.g`, `GFil.g`, `M3.k`, `M4.k` and `M5.k`, global density rules of the chip |
 | `make magic-drc` | 418 markers on the TopVia1 and TopVia2 rings of the `bondpad` PCell, which the bare PCell reports too, and 2 `Slt.c` on the Metal1 shield, because Magic does not exempt the plate under `dfpad` as KLayout does. It is not part of `make all` |
 
-`Pad.fR_M1` asks for 7 µm of Metal1 past `dfpad`. The Metal1 crossing `dfpad` is the shield's 3 µm collar, a ground plane that exits nowhere, and the 80 µm cell leaves 5 µm a side. Without the collar the rim field of the pad lands on the substrate, so the markers are waived by their exact count: one more or one less fails `make klayout-drc`.
+`Pad.fR_M1` asks for 7 µm of Metal1 past `dfpad`. The Metal1 crossing `dfpad` is the shield's 3 µm collar, a ground plane that exits nowhere, and the 80 µm cell leaves 5 µm a side. Without the collar the rim field of the pad lands on the substrate, so the markers are waived by their exact count: one more or one less fails `make klayout-drc` and `make davinci-drc`.
 
 
 ## Using the RF Pad on a Chip

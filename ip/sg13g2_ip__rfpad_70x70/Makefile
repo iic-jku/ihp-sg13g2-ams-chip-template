@@ -29,7 +29,7 @@ endif
 # Override with: make <target> CELL=<cellname>
 CELL ?= $(TOP)
 
-# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc and gdscheck-drc; default: macro)
+# KLayout/gdscheck/DaVinci DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc, gdscheck-drc and davinci-drc; default: macro)
 # Override with: make <target> DRC_LEVEL=<precheck|macro|regular>
 DRC_LEVEL ?= macro
 
@@ -41,7 +41,7 @@ GDSCHECK_SUITE ?=
 # Override with: make <target> GDSCHECK_DECKS=<deck>[,<deck>...]
 GDSCHECK_DECKS ?=
 
-# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh -j, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, gdscheck on every CPU)
+# Parallel DRC jobs, the KLayout processes, gdscheck threads and DaVinci CPUs (sak-drc.sh -j, only used by klayout-drc, gdscheck-drc and davinci-drc; default: empty = 4 KLayout processes or fewer, gdscheck and DaVinci on every CPU)
 # Override with: make <target> DRC_JOBS=<n>
 DRC_JOBS ?=
 
@@ -135,6 +135,20 @@ gdscheck-drc: ## Run gdscheck DRC of the CELL cell (usage: make gdscheck-drc [CE
 	mkdir -p $(DRC_RPT_DIR)
 	sak-drc.sh -d -g -l $(DRC_LEVEL) $(_GDSCHECK_SUITE_OPT) $(_GDSCHECK_DECKS_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(GDS_DIR)/$(CELL).gds
 .PHONY: gdscheck-drc
+
+davinci-drc: ## Run DaVinci DRC of the CELL cell, passes only with exactly the waived Pad.fR_M1 markers (usage: make davinci-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>])
+	mkdir -p $(DRC_RPT_DIR)
+	find $(DRC_RPT_DIR) -path '*/$(CELL).davinci.drc/*' -name '*.lyrdb' -delete
+# DaVinci writes several markers on one line, so they are counted with grep -o and not by line
+	@rc=0; sak-drc.sh -d -i -l $(DRC_LEVEL) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(GDS_DIR)/$(CELL).gds || rc=$$?; \
+	test "$$rc" -le 1 || { echo "davinci-drc: sak-drc.sh stopped with exit $$rc, a run that failed proves nothing"; exit 1; }; \
+	reports=$$(find $(DRC_RPT_DIR) -path '*/$(CELL).davinci.drc/*' -name '*.lyrdb'); \
+	test -n "$$reports" || { echo "davinci-drc: no report, the run failed"; exit 1; }; \
+	total=$$(cat $$reports | grep -o '<category>[^<]*</category>' | wc -l); \
+	waived=$$(cat $$reports | grep -o "<category>'Pad.fR_M1'</category>" | wc -l); \
+	echo "davinci-drc: $$total markers, $$waived of them the waived Pad.fR_M1, $(_WAIVED_MARKERS) expected at $(DRC_LEVEL)"; \
+	test "$$total" -eq $(_WAIVED_MARKERS) && test "$$waived" -eq $(_WAIVED_MARKERS)
+.PHONY: davinci-drc
 # ================================================================================================
 
 
@@ -177,6 +191,7 @@ all: ## Build and verify the RF pad
 	$(MAKE) verilog
 	$(MAKE) klayout-drc
 	$(MAKE) gdscheck-drc
+	$(MAKE) davinci-drc
 	$(MAKE) klayout-lvs
 # The flows leave the Magic DRC out until the foundry cells are clean in it, make magic-drc still runs it
 #	$(MAKE) magic-drc
