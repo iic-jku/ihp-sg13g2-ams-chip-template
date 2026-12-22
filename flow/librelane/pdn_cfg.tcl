@@ -201,7 +201,8 @@ add_pdn_connect \
 # The top-level PDN is on TopMetal1 (vertical) and TopMetal2 (horizontal).
 # Each inverter has its own power ring with the horizontal segments on Metal5 and the vertical
 # segments on TopMetal1. The top-level TopMetal2 stripes therefore cross the macro and connect to
-# the vertical ring segments, while pdngen cuts the top-level TopMetal1 stripes around the macro.
+# the vertical ring segments. A top-level TopMetal1 stripe crosses it too, unless it would touch a
+# TopMetal1 shape of the macro, where pdngen cuts it around the macro.
 define_pdn_grid \
     -macro \
     -instances "i_chip_core.inverter1 i_chip_core.inverter2" \
