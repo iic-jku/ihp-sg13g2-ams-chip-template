@@ -198,10 +198,10 @@ add_pdn_connect \
 
 
 # Custom connect for the inverter macros (inverter1, inverter2).
-# The top-level power ring is on TM1 (horizontal) and TM2 (vertical).
-# Each inverter has its own power ring on M5 (horizontal) and TM1 (vertical),
-# so the connection between the top-level power ring and the inverter power rings crosses cleanly. 
-# Note: within an inverter's power ring no top-level TM1 or TM2 power rails are routed.
+# The top-level PDN is on TopMetal1 (vertical) and TopMetal2 (horizontal).
+# Each inverter has its own power ring with the horizontal segments on Metal5 and the vertical
+# segments on TopMetal1. The top-level TopMetal2 stripes therefore cross the macro and connect to
+# the vertical ring segments, while pdngen cuts the top-level TopMetal1 stripes around the macro.
 define_pdn_grid \
     -macro \
     -instances "i_chip_core.inverter1 i_chip_core.inverter2" \
