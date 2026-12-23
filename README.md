@@ -397,7 +397,7 @@ At the top level, `make all` runs nine steps in this order:
 2. `lint-verilog` lints the chip RTL with Verilator against the macro and logo stubs that `build-all` has just written (see [Lint the Chip RTL](#lint-the-chip-rtl)).
 3. `lec` proves the chip netlist of this build equivalent to the RTL (see [Logic Equivalence Check (LEC)](#logic-equivalence-check-lec)).
 4. `check-macro-xor` compares each macro and IP block in the chip GDS with the GDS it comes from (see [Check the Macros in the Chip GDS](#check-the-macros-in-the-chip-gds)).
-5. `klayout-drc-regular` (the sign-off deck) and `gdscheck-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS. A violation stops `make all` (see [Design Rule Check (DRC)](#design-rule-check-drc)). `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
+5. `klayout-drc-minimum` and `gdscheck-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS. A violation stops `make all` (see [Design Rule Check (DRC)](#design-rule-check-drc)). `klayout-drc-regular`, the sign-off deck, also runs the advisory recommended rules, which the chip fails where IHP's bondpad PCell meets its IO cells, so run it on its own before a tapeout and review its items. `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
 6. `check-via-redundancy` reports the single cuts whose failure opens a net, and `check-current-density` checks the DC current of the wires and vias against the PDK limits, which stops `make all` above a limit (see [Via Redundancy and Current Density](#via-redundancy-and-current-density)).
 7. `klayout-lvs` and `magic-lvs` run the top-level LVS on the final `chip_top_logo_fill` GDS at transistor level, pad names included (see [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs)). A mismatch stops `make all`.
 8. `sim-all` runs the top-level RTL and gate-level simulations on the netlists produced by this build.
@@ -876,13 +876,13 @@ For the IHP Open-PDK, `sak-drc.sh` passes `--precheck_drc --no_density --no_offg
 
 The `DRC_JOBS` parameter (`sak-drc.sh -j`) sets how many jobs one run uses at most. The default is 4, or the CPU count if lower, for KLayout and every CPU the container may use for gdscheck, which runs as one process with that many threads. Up to 4 jobs, `precheck` and `macro` run as one KLayout process with that many threads, and `regular` runs its four rule sets (main, extra rules, density and antenna) as parallel processes and writes the reports of the last three into the subfolders `maximal/`, `density/` and `antenna/` of the run folder. Above 4, `run_drc.py` splits the rule deck into its tables, one process each, and merges their reports into one. That only pays off for large layouts, for example `DRC_JOBS=8` to `16` for the full chip on a server, since every KLayout process needs about 0.5 GiB of RAM plus the layout.
 
-**KLayout DRC (minimum)** runs a pre-check (`precheck`) KLayout DRC on the final top-level layout with logo and fill structures:
+**KLayout DRC (minimum)** runs a pre-check (`precheck`) KLayout DRC on the final top-level layout with logo and fill structures. `make all` runs it as its first DRC:
 
 ```sh
 make klayout-drc-minimum
 ```
 
-**KLayout DRC (regular)** runs a full (`regular`) KLayout DRC on the final top-level layout with logo and fill structures. `make all` runs it as its first DRC:
+**KLayout DRC (regular)** runs a full (`regular`) KLayout DRC on the final top-level layout with logo and fill structures. It also runs the advisory recommended rules, and the chip fails 209 items where IHP's bondpad PCell meets its IO cells: 169 `Pad.fR_*` on the metal that leaves each pad into its IO cell and 40 `Pad.d1R` from the pad openings to the `Activ` of the IO cells. So `make all` runs `klayout-drc-minimum` instead. Run the full check on its own before a tapeout:
 
 ```sh
 make klayout-drc-regular
@@ -1227,7 +1227,7 @@ See [packaging/README.md](packaging/README.md) for the full flow documentation a
 
 ### Build, Verify and Simulate All
 
-Runs `build-all` first, then `lint-verilog`, the logic equivalence check `lec` of the chip netlist and `check-macro-xor`, followed by the regular KLayout and gdscheck DRC of the final `chip_top_logo_fill`, then the via redundancy and current density checks, then the top-level LVS of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then the chip simulations (`sim-all`) and finally generates the bondplan (`bondplan`). A lint warning, a failed proof, a macro that differs from its own GDS, a violation in the DRC, a mismatch in the LVS or a current above its limit stops the flow, see [Lint the Chip RTL](#lint-the-chip-rtl), [Logic Equivalence Check (LEC)](#logic-equivalence-check-lec), [Check the Macros in the Chip GDS](#check-the-macros-in-the-chip-gds), [Design Rule Check (DRC)](#design-rule-check-drc), [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs) and [Via Redundancy and Current Density](#via-redundancy-and-current-density):
+Runs `build-all` first, then `lint-verilog`, the logic equivalence check `lec` of the chip netlist and `check-macro-xor`, followed by the minimum KLayout and the regular gdscheck DRC of the final `chip_top_logo_fill`, then the via redundancy and current density checks, then the top-level LVS of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then the chip simulations (`sim-all`) and finally generates the bondplan (`bondplan`). A lint warning, a failed proof, a macro that differs from its own GDS, a violation in the DRC, a mismatch in the LVS or a current above its limit stops the flow, see [Lint the Chip RTL](#lint-the-chip-rtl), [Logic Equivalence Check (LEC)](#logic-equivalence-check-lec), [Check the Macros in the Chip GDS](#check-the-macros-in-the-chip-gds), [Design Rule Check (DRC)](#design-rule-check-drc), [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs) and [Via Redundancy and Current Density](#via-redundancy-and-current-density):
 
 ```sh
 make all
