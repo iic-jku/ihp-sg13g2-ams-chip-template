@@ -76,10 +76,15 @@ GDSCHECK_DECKS ?=
 # Override with: make <target> DRC_JOBS=<n>
 DRC_JOBS ?=
 
-# sak-drc.sh options for the three variables above, left out when empty so that the script defaults apply
+# Recommended DRC rules, the advisory rules whose names end in R: 0 leaves them out (sak-drc.sh -R, only used by klayout-drc-regular, klayout-drc, davinci-drc-regular and davinci-drc; default: 1 = run them at macro and regular)
+# Override with: make <target> DRC_RECOMMENDED=0
+DRC_RECOMMENDED ?= 1
+
+# sak-drc.sh options for the four variables above, left out when empty, and -R unless DRC_RECOMMENDED is 0, so that the script defaults apply
 _GDSCHECK_SUITE_OPT = $(if $(GDSCHECK_SUITE),-s "$(GDSCHECK_SUITE)")
 _GDSCHECK_DECKS_OPT = $(if $(GDSCHECK_DECKS),-D "$(GDSCHECK_DECKS)")
 _DRC_JOBS_OPT = $(if $(DRC_JOBS),-j $(DRC_JOBS))
+_DRC_RECOMMENDED_OPT = $(if $(filter 0,$(DRC_RECOMMENDED)),-R)
 
 # Supply pins that the flat PEX extraction merges into one node, they are dropped from the generated <CELL>_pex.sym so it matches the extracted netlist.
 # IOVSS and VSS share the p-substrate, so a flat extraction reports one ground node named VSS and the PEX netlist carries no IOVSS port. Pads that repeat a pin name are dropped down to one pin the same way, only the pin boxes go and the labels stay.
@@ -167,7 +172,7 @@ LINT_VERILOG_FILES		:= $(SRC_DIR)/chip_top.sv $(SRC_DIR)/chip_core.sv \
 
 # Help Target
 help: ## Show this help message
-	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [PEX_MERGED_PINS="<pin> ..."] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [WAVEFORM_VIEWER=<gtkwave|surfer>] [FILLER=<klayout|magic|gdsfill>] [TB=<testbenchname>] [SCRIPT=<scriptname>] [VERSION=<version>] [OPEN_ARGS=<options>]'
+	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [DRC_RECOMMENDED=<0|1>] [PEX_MERGED_PINS="<pin> ..."] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [WAVEFORM_VIEWER=<gtkwave|surfer>] [FILLER=<klayout|magic|gdsfill>] [TB=<testbenchname>] [SCRIPT=<scriptname>] [VERSION=<version>] [OPEN_ARGS=<options>]'
 	@echo ''
 	@echo 'Available targets:'
 	@grep -E '^[a-zA-Z0-9_.-]+:.*## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-20s %s\n", $$1, $$2}'
@@ -180,6 +185,7 @@ help: ## Show this help message
 	@echo 'GDSCHECK_SUITE replaces the gdscheck suite of DRC_LEVEL for gdscheck-drc (precheck|core|main|density|antenna|recommended).'
 	@echo 'GDSCHECK_DECKS runs gdscheck rule decks instead of a suite, comma-separated (e.g. activ,gatpoly).'
 	@echo 'DRC_JOBS caps the KLayout DRC processes and sets the gdscheck threads and DaVinci CPUs (default: 4 KLayout processes or fewer, gdscheck and DaVinci on every CPU).'
+	@echo 'DRC_RECOMMENDED defaults to 1. 0 leaves the recommended rules out of klayout-drc-regular, klayout-drc, davinci-drc-regular and davinci-drc (sak-drc.sh -R), make all and make regression set it.'
 	@echo 'PEX_MERGED_PINS defaults to IOVSS. Lists the supply pins that the flat extraction merges, they are dropped from the generated PEX symbol.'
 	@echo 'PEX_SUB_NET defaults to VSS. The port net that klayout-pex ties the substrate port sub! of the kpex 2.5D netlist to (empty keeps sub! as a port).'
 	@echo 'KPEX_REDUCE defaults to ticer. Sets the RC network reduction of klayout-pex in EXT_MODE=3 (none|floating|ticer).'
@@ -491,14 +497,14 @@ klayout-drc-minimum: ## Run minimum pre-check KLayout DRC of the TOP cell with l
 	sak-drc.sh -d -k -l precheck $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
 .PHONY: klayout-drc-minimum
 
-klayout-drc-regular: ## Run regular KLayout DRC of the TOP cell with logo and filler (usage: make klayout-drc-regular [DRC_JOBS=<n>])
+klayout-drc-regular: ## Run regular KLayout DRC of the TOP cell with logo and filler (usage: make klayout-drc-regular [DRC_JOBS=<n>] [DRC_RECOMMENDED=<0|1>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -k -l regular $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
+	sak-drc.sh -d -k -l regular $(_DRC_RECOMMENDED_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
 .PHONY: klayout-drc-regular
 
-klayout-drc: ## Run KLayout DRC of the CELL cell (usage: make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>])
+klayout-drc: ## Run KLayout DRC of the CELL cell (usage: make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>] [DRC_RECOMMENDED=<0|1>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -k -l $(DRC_LEVEL) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds.gz
+	sak-drc.sh -d -k -l $(DRC_LEVEL) $(_DRC_RECOMMENDED_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds.gz
 .PHONY: klayout-drc
 
 magic-drc: ## Run Magic DRC of the CELL cell (usage: make magic-drc [CELL=<cellname>])
@@ -526,14 +532,14 @@ davinci-drc-minimum: ## Run minimum pre-check DaVinci DRC of the TOP cell with l
 	sak-drc.sh -d -i -l precheck $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
 .PHONY: davinci-drc-minimum
 
-davinci-drc-regular: ## Run regular DaVinci DRC of the TOP cell with logo and filler (usage: make davinci-drc-regular [DRC_JOBS=<n>])
+davinci-drc-regular: ## Run regular DaVinci DRC of the TOP cell with logo and filler (usage: make davinci-drc-regular [DRC_JOBS=<n>] [DRC_RECOMMENDED=<0|1>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -i -l regular $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
+	sak-drc.sh -d -i -l regular $(_DRC_RECOMMENDED_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
 .PHONY: davinci-drc-regular
 
-davinci-drc: ## Run DaVinci DRC of the CELL cell (usage: make davinci-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>])
+davinci-drc: ## Run DaVinci DRC of the CELL cell (usage: make davinci-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>] [DRC_RECOMMENDED=<0|1>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -i -l $(DRC_LEVEL) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds.gz
+	sak-drc.sh -d -i -l $(DRC_LEVEL) $(_DRC_RECOMMENDED_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds.gz
 .PHONY: davinci-drc
 # ================================================================================================
 
@@ -713,10 +719,10 @@ all: ## Build, lint, verify, simulate and package the whole chip
 # Magic stops on the foundry cells of the chip, so its DRC stays out until they are clean
 #	$(MAKE) magic-drc CELL=$(TOP)
 #	$(MAKE) magic-drc CELL=$(TOP)_logo_fill
-# Not regular: it also runs the advisory recommended rules, which the chip fails where IHP's bondpad PCell meets its IO cells
-	$(MAKE) klayout-drc-minimum
+# The recommended rules are advisory, and the chip fails them only where IHP's bondpad PCell meets its IO cells
+	$(MAKE) klayout-drc-regular DRC_RECOMMENDED=0
 	$(MAKE) gdscheck-drc-regular
-	$(MAKE) davinci-drc-regular
+	$(MAKE) davinci-drc-regular DRC_RECOMMENDED=0
 	$(MAKE) check-via-redundancy
 	$(MAKE) check-current-density
 	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
@@ -807,7 +813,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) check-macro-xor
 	$(MAKE) gdscheck-drc-regular
 	$(MAKE) klayout-drc-minimum
-	$(MAKE) davinci-drc-minimum
+	$(MAKE) davinci-drc-regular DRC_RECOMMENDED=0
 # 	Via redundancy and current density of the same chip GDS, the latter from the current views the macros wrote above.
 # 	The current density check refuses the chip when its copy of the counter or the inverter differs from the macro built above.
 	$(MAKE) check-via-redundancy

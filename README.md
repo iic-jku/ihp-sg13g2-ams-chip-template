@@ -398,7 +398,7 @@ At the top level, `make all` runs nine steps in this order:
 2. `lint-verilog` lints the chip RTL with Verilator against the macro and logo stubs that `build-all` has just written (see [Lint the Chip RTL](#lint-the-chip-rtl)).
 3. `lec` proves the chip netlist of this build equivalent to the RTL (see [Logic Equivalence Check (LEC)](#logic-equivalence-check-lec)).
 4. `check-macro-xor` compares each macro and IP block in the chip GDS with the GDS it comes from (see [Check the Macros in the Chip GDS](#check-the-macros-in-the-chip-gds)).
-5. `klayout-drc-regular` (the sign-off deck), `gdscheck-drc-regular` and `davinci-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS. A violation stops `make all`, and gdscheck flags IHP's own cells until the fix is in the container (see [Design Rule Check (DRC)](#design-rule-check-drc)). `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
+5. `klayout-drc-regular` (the sign-off deck), `gdscheck-drc-regular` and `davinci-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS, KLayout and DaVinci without the recommended rules (`DRC_RECOMMENDED=0`), which the chip fails only where IHP's bondpad PCell meets its IO cells. A violation stops `make all` (see [Design Rule Check (DRC)](#design-rule-check-drc)). `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
 6. `check-via-redundancy` reports the single cuts whose failure opens a net, and `check-current-density` checks the DC current of the wires and vias against the PDK limits, which stops `make all` above a limit (see [Via Redundancy and Current Density](#via-redundancy-and-current-density)).
 7. `klayout-lvs` and `magic-lvs` run the top-level LVS on the final `chip_top_logo_fill` GDS at transistor level, pad names included (see [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs)). A mismatch stops `make all`.
 8. `sim-all` runs the top-level RTL and gate-level simulations on the netlists produced by this build.
@@ -875,19 +875,22 @@ For the IHP Open-PDK, `sak-drc.sh` passes `--precheck_drc --no_density --no_offg
 | Density (full-chip fill) | – | – | ✓ |
 | Antenna | – | – | ✓ |
 
+The `DRC_RECOMMENDED` parameter (`sak-drc.sh -R`) set to `0` leaves the recommended rules out of `klayout-drc-regular`, `klayout-drc`, `davinci-drc-regular` and `davinci-drc` at `macro` and `regular`. They are advisory, their names end in `R` (`Pad.fR` with the metal appended, as `Pad.fR_TM1`), and `precheck` and the gdscheck levels never run them. `make all` sets it for the chip DRC, and `make regression` for its DaVinci run: on `chip_top_logo_fill`, KLayout reports nothing at `regular` but 209 recommended items where IHP's bondpad PCell meets its IO cells. The 169 `Pad.fR_*` sit on the metal that leaves each pad into its IO cell, and the 40 `Pad.d1R` measure 8.1 µm (10.9 µm at 8 corners) instead of 11.2 µm from the pad openings to the `Activ` of the IO cells, their ESD clamps and `sg13g2_Filler200`. A `Passiv` enclosure of 5.25 µm instead of the PCell's 2.1 µm would clear the `Pad.d1R` and the 128 `Pad.fR_*` on Metal3 to TopMetal1, whose rings in the PCell reach under the opening, but the bondpad IP keeps the PCell's default. `klayout-drc-regular` on its own still reports them, as the committed report in `verification/drc/` does, so run it once before a tapeout and review every item away from the pads. `sak-drc.sh -R` needs the IIC-OSIC-TOOLS image from `2027.01` on.
+
 The `DRC_JOBS` parameter (`sak-drc.sh -j`) sets how many jobs one run uses at most. The default is 4, or the CPU count if lower, for KLayout and every CPU the container may use for gdscheck, which runs as one process with that many threads, and for DaVinci, which plans its processes and threads from the CPUs it may use. Up to 4 jobs, `precheck` and `macro` run as one KLayout process with that many threads, and `regular` runs its four rule sets (main, extra rules, density and antenna) as parallel processes and writes the reports of the last three into the subfolders `maximal/`, `density/` and `antenna/` of the run folder. Above 4, `run_drc.py` splits the rule deck into its tables, one process each, and merges their reports into one. That only pays off for large layouts, for example `DRC_JOBS=8` to `16` for the full chip on a server, since every KLayout process needs about 0.5 GiB of RAM plus the layout.
 
-**KLayout DRC (minimum)** runs a pre-check (`precheck`) KLayout DRC on the final top-level layout with logo and fill structures. `make all` runs it as its first DRC:
+**KLayout DRC (minimum)** runs a pre-check (`precheck`) KLayout DRC on the final top-level layout with logo and fill structures:
 
 ```sh
 make klayout-drc-minimum
 ```
 
-**KLayout DRC (regular)** runs a full (`regular`) KLayout DRC on the final top-level layout with logo and fill structures. It also runs the advisory recommended rules, and the chip fails 209 items where IHP's bondpad PCell meets its IO cells: 169 `Pad.fR_*` on the metal that leaves each pad into its IO cell and 40 `Pad.d1R` from the pad openings to the `Activ` of the IO cells. So `make all` runs `klayout-drc-minimum` instead. Run the full check on its own before a tapeout:
+**KLayout DRC (regular)** runs a full (`regular`) KLayout DRC on the final top-level layout with logo and fill structures. `make all` runs it as its first DRC, without the recommended rules:
 
 ```sh
 make klayout-drc-regular
 make klayout-drc-regular DRC_JOBS=16
+make klayout-drc-regular DRC_RECOMMENDED=0
 ```
 
 **KLayout DRC** runs a KLayout DRC at the selected `DRC_LEVEL`:
@@ -928,18 +931,19 @@ make gdscheck-drc CELL=chip_top_logo_fill GDSCHECK_SUITE=density
 make gdscheck-drc CELL=chip_top_logo_fill GDSCHECK_DECKS=metal1,via1
 ```
 
-**DaVinci DRC** runs [DaVinci](https://github.com/IHP-GmbH/davinci), IHP's DRC engine, with its [rule deck for the IHP PDKs](https://github.com/IHP-GmbH/davinci_IHP_PDK) (`sak-drc.sh -i`, in the IIC-OSIC-TOOLS image from `2027.01` on) and the rule values of the installed PDK. The DRC levels select the same rule groups as for KLayout in the table above, `precheck` with the minimum rule set of the deck (`--minimum_drc`), but `regular` leaves out the extra rules of the deck (`--maximal`), which it does not compare with KLayout. On `chip_top_logo_fill` DaVinci reports at `regular` the same 169 `Pad.fR_*` in IHP's IO cells as KLayout, which adds the 40 `Pad.d1R` of its extra rules, in about 3.5 min on 4 CPUs. `make all` runs it at `regular`, and `make regression` at `precheck`, which the chip passes in about 1.5 min.
+**DaVinci DRC** runs [DaVinci](https://github.com/IHP-GmbH/davinci), IHP's DRC engine, with its [rule deck for the IHP PDKs](https://github.com/IHP-GmbH/davinci_IHP_PDK) (`sak-drc.sh -i`, in the IIC-OSIC-TOOLS image from `2027.01` on) and the rule values of the installed PDK. The DRC levels select the same rule groups as for KLayout in the table above, `precheck` with the minimum rule set of the deck (`--minimum_drc`), but `regular` leaves out the extra rules of the deck (`--maximal`), which it does not compare with KLayout. On `chip_top_logo_fill` DaVinci reports at `regular` the same 169 `Pad.fR_*` as KLayout, which adds the 40 `Pad.d1R` of its extra rules, in about 3.5 min on 4 CPUs. `make all` and `make regression` run it at `regular` with `DRC_RECOMMENDED=0`, which the chip passes in about 1.7 min on 4 CPUs.
 
-**DaVinci DRC (minimum)** runs the `precheck` level on the final top-level layout with logo and fill structures. `make regression` runs it after the KLayout DRC:
+**DaVinci DRC (minimum)** runs the `precheck` level on the final top-level layout with logo and fill structures:
 
 ```sh
 make davinci-drc-minimum
 ```
 
-**DaVinci DRC (regular)** runs the `regular` level on the final top-level layout with logo and fill structures. `make all` runs it after the gdscheck DRC:
+**DaVinci DRC (regular)** runs the `regular` level on the final top-level layout with logo and fill structures. `make all` runs it after the gdscheck DRC and `make regression` after the KLayout DRC, both without the recommended rules:
 
 ```sh
 make davinci-drc-regular
+make davinci-drc-regular DRC_RECOMMENDED=0
 ```
 
 **DaVinci DRC** runs DaVinci at the selected `DRC_LEVEL`:
@@ -951,7 +955,7 @@ make davinci-drc CELL=chip_top DRC_LEVEL=regular
 ```
 
 > [!NOTE]
-> KLayout is the sign-off DRC. Magic, gdscheck and DaVinci give a second, a third and a fourth opinion, and Magic and gdscheck report violations in IHP's own cells that the KLayout deck passes:
+> KLayout is the sign-off DRC. Magic, gdscheck and DaVinci give a second, a third and a fourth opinion, and Magic reports violations in IHP's own cells that the KLayout deck passes:
 >
 > - The `SG13_dev` `pmos` PCell draws an nBuLay ring under its n+ tap ring when `guardRingType` is `nwell`, as in the inverter. Magic reports `NBL.f` between that ring and the PMOS diffusion inside it and `NBL.d` against the NWell next to it. The KLayout deck checks `NBL.f` only against P+ Activ in PWell, as IHP aligned it with the commercial deck in [IHP-Open-PDK#700](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/700). Which reading is right is open in [IHP-Open-PDK#954](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/954). gdscheck reads `NBL.f` like the KLayout deck since [aesc-silicon/gdscheck#51](https://github.com/aesc-silicon/gdscheck/pull/51), so gdscheck 0.2.3 of the `2026.12` image passes the inverter and the chip.
 > - Read hierarchically, Magic reports "This layer can't abut or partially overlap between subcells" in IHP's IO pads, and overlap and `M2.d` errors in the SRAM macro. `magic-drc` flattens the subcells the PDK lists for both, which removes them ([IHP-Open-PDK#794](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/794), [iic-jku/IHP-Open-PDK#89](https://github.com/iic-jku/IHP-Open-PDK/pull/89)) and leaves `Cnt.c` in the SRAM macro ([IHP-Open-PDK#1024](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1024)).
@@ -1250,7 +1254,7 @@ See [packaging/README.md](packaging/README.md) for the full flow documentation a
 
 ### Build, Verify and Simulate All
 
-Runs `build-all` first, then `lint-verilog`, the logic equivalence check `lec` of the chip netlist and `check-macro-xor`, followed by the regular KLayout, gdscheck and DaVinci DRC of the final `chip_top_logo_fill`, then the via redundancy and current density checks, then the top-level LVS of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then the chip simulations (`sim-all`) and finally generates the bondplan (`bondplan`). A lint warning, a failed proof, a macro that differs from its own GDS, a violation in the DRC, a mismatch in the LVS or a current above its limit stops the flow, see [Lint the Chip RTL](#lint-the-chip-rtl), [Logic Equivalence Check (LEC)](#logic-equivalence-check-lec), [Check the Macros in the Chip GDS](#check-the-macros-in-the-chip-gds), [Design Rule Check (DRC)](#design-rule-check-drc), [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs) and [Via Redundancy and Current Density](#via-redundancy-and-current-density):
+Runs `build-all` first, then `lint-verilog`, the logic equivalence check `lec` of the chip netlist and `check-macro-xor`, followed by the regular KLayout, gdscheck and DaVinci DRC of the final `chip_top_logo_fill` (KLayout and DaVinci without the recommended rules), then the via redundancy and current density checks, then the top-level LVS of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then the chip simulations (`sim-all`) and finally generates the bondplan (`bondplan`). A lint warning, a failed proof, a macro that differs from its own GDS, a violation in the DRC, a mismatch in the LVS or a current above its limit stops the flow, see [Lint the Chip RTL](#lint-the-chip-rtl), [Logic Equivalence Check (LEC)](#logic-equivalence-check-lec), [Check the Macros in the Chip GDS](#check-the-macros-in-the-chip-gds), [Design Rule Check (DRC)](#design-rule-check-drc), [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs) and [Via Redundancy and Current Density](#via-redundancy-and-current-density):
 
 ```sh
 make all
@@ -1314,9 +1318,9 @@ This target also runs automatically in continuous integration: the [`regression`
 To keep the runtime low while still covering the full toolchain, the regression makes the following trade-offs:
 
 - The counter macro is hardened with `librelane-magicdrc` (only **Magic DRC** enabled, the slower KLayout DRC is skipped). Netgen LVS still runs as part of the flow.
-- The chip top-level runs `librelane-nodrc`, including the logo and the KLayout fill, so no DRC runs inside its flow, and the macros and IP blocks are DRC-checked individually beforehand. `copy-gds` then copies both GDS of the run into `layout/`, and `gdscheck-drc-regular`, `klayout-drc-minimum` and `davinci-drc-minimum` check its `layout/chip_top_logo_fill.gds.gz`, so a PDK or tool update that breaks the top-level routing, the fill or a rule deck fails the regression. Run locally, `copy-gds` overwrites the committed chip GDS, as `copy-final` overwrites the counter views. On 4 CPUs the gdscheck and KLayout runs take about 4 min each, and the DaVinci run about 1.5 min, measured on a laptop. `klayout-drc-regular` is left out: it takes about 19 min and reports 209 recommended items at the pads, 169 `Pad.fR_*` in IHP's IO cells and 40 `Pad.d1R` at the bondpads. `davinci-drc-regular` is left out for the same 169 `Pad.fR_*`.
+- The chip top-level runs `librelane-nodrc`, including the logo and the KLayout fill, so no DRC runs inside its flow, and the macros and IP blocks are DRC-checked individually beforehand. `copy-gds` then copies both GDS of the run into `layout/`, and `gdscheck-drc-regular`, `klayout-drc-minimum` and `davinci-drc-regular` with `DRC_RECOMMENDED=0` check its `layout/chip_top_logo_fill.gds.gz`, so a PDK or tool update that breaks the top-level routing, the fill or a rule deck fails the regression. Run locally, `copy-gds` overwrites the committed chip GDS, as `copy-final` overwrites the counter views. On 4 CPUs the gdscheck and KLayout runs take about 4 min each, and the DaVinci run about 1.7 min, measured on a laptop. `klayout-drc-regular` is left out for its run time, about 15 min with 4 processes on a server.
 - KLayout DRC (`sak-drc.sh`) is skipped inside the LibreLane runs, but is still exercised in the bondpad, RF pad and logo IP builds, in the inverter `klayout-verify` and on the chip GDS (`klayout-drc-minimum`).
-- Magic DRC (`sak-drc.sh -m`) runs once, as `magic-drc` of the bondpad, which passes it, so a broken Magic fails the regression. gdscheck DRC (`sak-drc.sh -g`) runs in the bondpad, RF pad and logo IP builds and on the chip GDS (`gdscheck-drc-regular`), and so does DaVinci DRC (`sak-drc.sh -i`, `davinci-drc-minimum` on the chip GDS).
+- Magic DRC (`sak-drc.sh -m`) runs once, as `magic-drc` of the bondpad, which passes it, so a broken Magic fails the regression. gdscheck DRC (`sak-drc.sh -g`) runs in the bondpad, RF pad and logo IP builds and on the chip GDS (`gdscheck-drc-regular`), and so does DaVinci DRC (`sak-drc.sh -i`, `davinci-drc-regular` on the chip GDS).
 - Only **one** logo IP (`sg13g2_ip__jku`) is regenerated. It is the only step that exercises the PNG to GDS script of the logo IPs. The other two logos (`sg13g2_ip__jku_names`, `sg13g2_ip__template_name`) use an identical toolchain and reuse their committed views.
 - Exactly **one** CACE parameter set is run (the AC VDD sweep `ac_params`, no Monte Carlo). Swap `ac_params` for `ac_mc_params` / `ac_mm_params` in the target to also exercise the Monte Carlo flow.
 - The vco runs only its layout scripts (`klayout-script-all`), which catch a PDK update that breaks one of them. The chip does not build the vco yet.
@@ -1351,7 +1355,7 @@ The following tools and flows are checked:
 | `verilog2sym.py` (Xschem symbol check) + Xschem + ngspice `d_cosim` with Icarus Verilog and Verilator (`vlnggen`), the RTL inside an analog testbench | counter `sim-rtl-xschem`, `sim-rtl-xschem SIM=verilator` |
 | Yosys + nextpnr-ice40 + icepack (FPGA) | counter `build-fpga` |
 | LibreLane (OpenROAD / Yosys / KLayout streamout / Netgen LVS) | counter `librelane-magicdrc`, chip `librelane-nodrc` |
-| gdscheck DRC (`main` suite) + KLayout and DaVinci DRC (`precheck` level) of the whole chip | `gdscheck-drc-regular`, `klayout-drc-minimum`, `davinci-drc-minimum` on the `chip_top_logo_fill.gds.gz` of the run, after `copy-gds` |
+| gdscheck DRC (`main` suite), KLayout DRC (`precheck` level) and DaVinci DRC (`regular` level without the recommended rules) of the whole chip | `gdscheck-drc-regular`, `klayout-drc-minimum`, `davinci-drc-regular DRC_RECOMMENDED=0` on the `chip_top_logo_fill.gds.gz` of the run, after `copy-gds` |
 | Magic DRC (sign-off, run inside LibreLane) | counter `librelane-magicdrc` |
 | EQY + yosys-slang (logic equivalence check of the netlist against the RTL) | counter `lec`, `lec-mutant`, chip `lec` |
 | `verilog2sym.py` (Xschem symbol check) + `spi2xspice.py` + `sak-pin-reorder.py` (XSPICE model) | counter `generate-xspice` |
