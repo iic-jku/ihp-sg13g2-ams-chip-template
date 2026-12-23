@@ -68,6 +68,7 @@ The check is a parse-time conditional at the top of the Makefile, not a prerequi
 | `klayout-drc` | Run KLayout DRC using `sak-drc.sh` (usage: `make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [DRC_JOBS=<n>]`) |
 | `magic-drc`   | Run Magic DRC using `sak-drc.sh` (usage: `make magic-drc [CELL=<cellname>]`)                                         |
 | `gdscheck-drc` | Run gdscheck DRC using `sak-drc.sh` (usage: `make gdscheck-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [GDSCHECK_SUITE=<suite>\|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>]`) |
+| `davinci-drc` | Run DaVinci DRC using `sak-drc.sh` (usage: `make davinci-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [DRC_JOBS=<n>]`) |
 | `open`        | Browse this folder with `sak-open.py` and open each file in its tool      |
 | `clean`       | Remove all generated output directories                  |
 
@@ -106,7 +107,7 @@ The `script/img2lay.py` script converts a PNG image into a GDSII layout:
 
 ## Design Rule Check (DRC)
 
-Runs DRC on the GDS layout in `final/gds/`. All three flows use `sak-drc.sh` and write their reports into per-cell run folders: `verification/drc/<CELL>.magic.drc/` (Magic), `verification/drc/<CELL>.klayout.drc/` (KLayout, `.lyrdb`) and `verification/drc/<CELL>.gdscheck.drc/` (gdscheck, `.lyrdb`).
+Runs DRC on the GDS layout in `final/gds/`. All four flows use `sak-drc.sh` and write their reports into per-cell run folders: `verification/drc/<CELL>.magic.drc/` (Magic), `verification/drc/<CELL>.klayout.drc/` (KLayout, `.lyrdb`), `verification/drc/<CELL>.gdscheck.drc/` (gdscheck, `.lyrdb`) and `verification/drc/<CELL>.davinci.drc/` (DaVinci, `.lyrdb`).
 
 **KLayout DRC** uses `sak-drc.sh` at the selected `DRC_LEVEL` (`precheck`, `macro` [default], or `regular`), with at most `DRC_JOBS` processes (default: 4, or the CPU count if lower):
 
@@ -128,4 +129,11 @@ make magic-drc CELL=sg13g2_ip__jku
 ```sh
 make gdscheck-drc
 make gdscheck-drc CELL=sg13g2_ip__jku
+```
+
+**DaVinci DRC** runs [DaVinci](https://github.com/IHP-GmbH/davinci), IHP's DRC engine, with its rule deck (`sak-drc.sh -i`) at the selected `DRC_LEVEL`, see the [top-level README](../../README.md#design-rule-check-drc). `make all` runs it:
+
+```sh
+make davinci-drc
+make davinci-drc CELL=sg13g2_ip__jku
 ```

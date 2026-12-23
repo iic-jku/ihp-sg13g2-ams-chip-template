@@ -21,7 +21,7 @@ meta:
     #KLayout.Antenna: null
     #Checker.KLayoutAntenna: null
 
-    # The GDS of the flow carries no fill, klayout-drc-regular and gdscheck-drc-regular check the density of chip_top_logo_fill
+    # The GDS of the flow carries no fill, klayout-drc-regular, gdscheck-drc-regular and davinci-drc-regular check the density of chip_top_logo_fill
     KLayout.Density: null
     Checker.KLayoutDensity: null
 
