@@ -475,7 +475,7 @@ make gdscheck-drc-all
 ```
 
 > [!NOTE]
-> KLayout is the sign-off DRC, Magic and gdscheck give a second and a third opinion. The `pmos` cell is the `SG13_dev` `pmos` PCell with `guardRingType` `nwell`, which draws an nBuLay ring under the n+ tap ring. Magic reports `NBL.f` between that ring and the PMOS diffusion inside it and `NBL.d` against the NWell next to it, and gdscheck 0.2.0 reports `NBL.f` (1 in `inverter`, 4 in `inverter_top`), while the KLayout deck passes both cells ([IHP-Open-PDK#954](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/954), fixed in gdscheck after 0.2.0 by [aesc-silicon/gdscheck#51](https://github.com/aesc-silicon/gdscheck/pull/51)). Until the fixes are in the container, `magic-drc` and `gdscheck-drc` fail on both cells. `magic-verify` and `make all` leave the Magic DRC out, and gdscheck stops `make all`. See the [top-level README](../../README.md#design-rule-check-drc) for the background.
+> KLayout is the sign-off DRC, Magic and gdscheck give a second and a third opinion. The `pmos` cell is the `SG13_dev` `pmos` PCell with `guardRingType` `nwell`, which draws an nBuLay ring under the n+ tap ring. Magic reports `NBL.f` between that ring and the PMOS diffusion inside it and `NBL.d` against the NWell next to it, while the KLayout deck and gdscheck pass both cells ([IHP-Open-PDK#954](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/954), gdscheck since [aesc-silicon/gdscheck#51](https://github.com/aesc-silicon/gdscheck/pull/51)). Until the fix is in the container, `magic-drc` fails on both cells, so `magic-verify` and `make all` leave the Magic DRC out. See the [top-level README](../../README.md#design-rule-check-drc) for the background.
 
 
 ### Export Schematic Netlist for LVS
