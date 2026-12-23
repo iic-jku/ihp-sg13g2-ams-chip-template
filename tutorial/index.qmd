@@ -773,7 +773,7 @@ With these changes `make librelane` runs through on all three libraries with 0 D
 ::: {.callout-important collapse="true"}
 ## Consequences at the chip top-level
 
-The library of a macro also has consequences at the chip top-level. The template chip runs its core at 1.5 V ([`doc/specifications.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/specifications.md)), which is outside the 1.08 V to 1.32 V of ETH LV, so a chip with an ETH LV macro has to run its core at 1.2 V. A test run of the chip with the ETH LV counter routes with 0 errors and LVS matches, where LVS at the chip top-level compares the macro by its pins and its interior is checked in its own LibreLane run. It takes two changes in the top-level [`config.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml): remove the three corners above 1.32 V from `STA_CORNERS` and from the `lib` list of `counter_top`, and set `DEFAULT_CORNER: nom_typ_1p20V_25C`. It also needs `STA_MACRO_PRIORITIZE_NL: false`, which the chip sets already and which makes STA read the timing model in `final/lib/` of the macro and not its netlist. Without that line STA finds no Liberty for the ETH LV cells and turns them into black boxes, so all paths through the counter disappear, and only the `Creating black box` lines in `sta.log` give it away. With it, the worst setup slack through a counter is +10.43 ns against +10.50 ns with IHP LV in the same mode, while the worst path of the chip starts at the SRAM and reads +2.30 ns with both. The hold slack from `rst_n_PAD` into `counter2` drops to +0.11 ns against +0.36 ns in the fast corner at 1.32 V. The full-chip DRC was not part of that test. An IHP HV macro needs a 3.3 V domain and level shifters towards the core, which the template chip does not have.
+The library of a macro also has consequences at the chip top-level. The template chip runs its core at 1.5 V ([`doc/specifications.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/specifications.md)), which is outside the 1.08 V to 1.32 V of ETH LV, so a chip with an ETH LV macro has to run its core at 1.2 V. A test run of the chip with the ETH LV counter routes with 0 errors and LVS matches, where LVS at the chip top-level compares the macro by its pins and its interior is checked in its own LibreLane run. It takes two changes in the top-level [`config.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml): remove the three corners above 1.32 V from `STA_CORNERS` and from the `lib` list of `counter_top`, and set `DEFAULT_CORNER: nom_typ_1p20V_25C`. It also needs `STA_MACRO_PRIORITIZE_NL: false`, which the chip sets already and which makes STA read the timing model in `final/lib/` of the macro and not its netlist. Without that line STA finds no Liberty for the ETH LV cells and turns them into black boxes, so all paths through the counter disappear, and only the `Creating black box` lines in `sta.log` give it away. With it, the worst setup slack through a counter is +10.43 ns against +10.50 ns with IHP LV in the same mode, while the worst path of the chip starts at the SRAM and reads +2.30 ns with both. The hold slack from `rst_n_PAD` into `counter2` drops to +0.11 ns against +0.36 ns in the fast corner at 1.32 V. The full-chip DRC was not part of that test. An IHP HV macro needs a 3.3 V domain and level shifters towards the core, which the template chip does not have (@sec-top-split).
 :::
 
 ## Viewing the Macro
@@ -1937,7 +1937,7 @@ The [`vco`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ma
 The VCO is a simple design to learn the RF flow on, not an optimized one. It goes through each step once, and the [vco README](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/vco/README.md) lists where it falls short and what a better design would change.
 
 ::: {.callout-note}
-The VCO is not part of the chip top-level yet. Its integration needs a quiet analog pad of its own for the macro's `VDD`, RF pads or a divider for the 20 GHz output, and a gap in the chip power grid, since the coil occupies both TopMetal layers. The open steps are listed under [Open Points](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/vco/README.md#open-points) in the README.
+The VCO is not part of the chip top-level yet. Its integration needs a quiet analog pad of its own for the macro's `VDD` (@sec-top-split), RF pads or a divider for the 20 GHz output, and a gap in the chip power grid, since the coil occupies both TopMetal layers. The open steps are listed under [Open Points](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/vco/README.md#open-points) in the README.
 :::
 
 ## Circuit {#sec-rf-circuit}
@@ -2658,7 +2658,7 @@ prep-ic doc/prep-ic/chip_top.json          # open this chip in the GUI, blocks u
 prep-ic check doc/prep-ic/chip_top.json    # print the findings, exit code 1 if there are any
 ```
 
-The GUI needs the container desktop. This section describes version 0.2.2, which `pip install --upgrade prep-ic` installs over an older one. The GUI does not follow the file on disk, so reopen a project you changed from outside.
+The GUI needs the container desktop. This section describes version 0.2.3, which `pip install --upgrade prep-ic` installs over an older one, such as the 0.2.2 of the container tag `2026.12`. The GUI does not follow the file on disk, so reopen a project you changed from outside.
 
 ### What It Can Do
 
@@ -2668,12 +2668,12 @@ The GUI needs the container desktop. This section describes version 0.2.2, which
 | ------------------------------ | ---------------------------------------------------------------------- |
 | `clk [in]` | digital input |
 | `dout[0] [out] [4mA]` | digital output with its drive strength, `[tri]` and `[io]` alike |
-| `ain [analog]` | analog pad |
+| `ain [analog]` | analog pad with the core on `padres`, behind the secondary ESD resistor, `aout [analog] [padbare]` with the core on `padbare` |
 | `RF [analog] [rfpad]` | the RF pad [`ip/sg13g2_ip__rfpad_70x70`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/ip/sg13g2_ip__rfpad_70x70) of this template instead of `IOPadAnalog`, `RFIN [gsg] [rfpad]` for the signal pad of a group |
 | `VDD [vdd]` | core supply, `[vss]`, `[iovdd]` and `[iovss]` alike |
 | `RFIN [gsg]`, `LO [gsgsg]` | an RF pad between two grounds, a differential pair with three grounds |
 | empty line | a free slot of one pitch |
-| `=== NAME` | a power split that cuts the ring and starts the domain `NAME` |
+| `=== NAME` | a power split that starts the domain `NAME` with a 10 µm power cut of the PDK, which cuts `vdd` and `iovdd`. `[vdd]` or `[iovdd]` cuts that supply only, `[vdd=VDDA]` also names the net it starts, and `@5` picks the 5 µm cut (@sec-top-split) |
 
 Tag every pad: without a tag, PREP-IC guesses the function from the name, and the guess can be wrong without a message. The PDK, the package, the pad pitch and whether the die size is fixed are in the *Settings* tab, and a die that is not fixed follows the pads.
 
@@ -2699,7 +2699,7 @@ The folder receives `pad_cfg.tcl` and `padring_config.yaml` (pad positions and d
 
 ### From the Plan to This Flow
 
-This chip keeps its own [`rtl/chip_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_top.sv) and the `PAD_*` lists instead of the export, because the export connects `IOPadAnalog` through `padres`, behind the secondary ESD resistor, which the analog outputs of this chip avoid. Only the RF pad of `[rfpad]` reaches the core through `padbare`. The export also writes no PDN and no timing constraints, which stay in [`pdn_cfg.tcl`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/pdn_cfg.tcl) and [`chip_top.sdc`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/chip_top.sdc). So use the plan to settle the pad order and the positions, then carry them over by hand:
+This chip keeps its own [`rtl/chip_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_top.sv) and the `PAD_*` lists instead of the export, because it brings both `padres` and `padbare` of each analog pad to the core, where the export connects one of them: `padres`, or `padbare` for a pad with `[padbare]` and for the RF pad of `[rfpad]`. The plan tags its analog pads `[analog]` only, so its export connects the outputs of `inverter2` through `padres` as well, where this chip uses `padbare`. The export also writes no PDN and no timing constraints, which stay in [`pdn_cfg.tcl`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/pdn_cfg.tcl) and [`chip_top.sdc`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/chip_top.sdc). So use the plan to settle the pad order and the positions, then carry them over by hand:
 
 | In the plan | In this repository |
 | ------------------------- | --------------------------------------------------------------------------- |
@@ -2987,17 +2987,18 @@ A new macro needs an entry here, an instance in `chip_core.sv` and, unless the d
 For macro changes, the bottom of the file is the relevant part. It defines per-instance PDN grids and macro connections. The current chip provides the following.
 
 - A default macro grid (`TopMetal2` to `TopMetal1`) used by the two counters.
-- A custom grid for `inverter1` and `inverter2` (`TopMetal2` to `TopMetal1` and `TopMetal2` to `Metal5`, because each inverter macro has its own internal `Metal5` / `TopMetal1` ring).
+- A custom grid for `inverter1` and `inverter2` (`TopMetal2` to `TopMetal1` and `TopMetal1` to `Metal5`, because each inverter macro has its own internal `Metal5` / `TopMetal1` ring).
 - A custom grid for `sram_0` (`Metal5` stripes bridged to `Metal4` and `TopMetal1`, because the SRAM exposes its supplies on `Metal4` and `Metal5`).
 
 When new macros are added, the matching `define_pdn_grid` plus `add_pdn_connect` block at the bottom must be extended (or the default grid is used if the macro layers line up with the top-level grid). The custom grid for the inverters is shown below as an example. The comments explain the reasoning behind the layer choices and the connection structure.
 
 ```{.tcl filename="flow/librelane/pdn_cfg.tcl (code snippet)"}
 # Custom connect for the inverter macros (inverter1, inverter2).
-# The top-level power ring is on TM1 (horizontal) and TM2 (vertical).
-# Each inverter has its own power ring on M5 (horizontal) and TM1 (vertical),
-# so the connection between the top-level power ring and the inverter power rings crosses cleanly.
-# Note: within an inverter's power ring no top-level TM1 or TM2 power rails are routed.
+# The top-level PDN is on TopMetal1 (vertical) and TopMetal2 (horizontal).
+# Each inverter has its own power ring with the horizontal segments on Metal5 and the vertical
+# segments on TopMetal1. The top-level TopMetal2 stripes therefore cross the macro and connect to
+# the vertical ring segments. A top-level TopMetal1 stripe crosses it too, unless it would touch a
+# TopMetal1 shape of the macro, where pdngen cuts it around the macro.
 define_pdn_grid \
     -macro \
     -instances "i_chip_core.inverter1 i_chip_core.inverter2" \
@@ -3048,6 +3049,257 @@ The lower part of the file belongs to this chip. It sorts the digital pad ports 
 `clk_PAD` carries the clock and the `analog_PAD` ports carry no digital signal, so neither is in a group. Every other pad port has to be in one. A port that is in no group, or a pattern that matches no port, does not stop the flow, and STA leaves that pad untimed. A pattern without a match leaves a `[STA-0366] port ... not found` warning in `warning.log`, while a port in no group shows up only in the `check_setup` report of @sec-top-checklist. Extend the groups whenever a digital pad is added, and name whole ports: synthesis writes a one-bit bus as a scalar port, which a pattern such as `input_PAD[*]` does not match.
 
 The base SDC constrains only the first clock in `CLOCK_PORT`. A second clock needs its own `create_clock` in this file, together with the relation between the two clocks, either `set_clock_groups` or constraints on the paths that cross between them.
+
+## Pad Ring Cells and Split Supply Domains {#sec-top-split}
+
+This chip runs its core and all of its macros on one supply `VDD` and its IO cells on `IOVDD`. A block that needs a supply of its own, a quiet one for an analog circuit or another voltage, gets a supply domain: the pad ring is cut into segments, and each segment has its own `vdd` rail and its own supply pads. The template keeps a single domain, since all of its macros run on the 1.5 V of `VDD`. This section explains the cells of the ring and every change a split needs, on a copy of this chip with a second domain `VDDA`. The copy was built with `make build-top` in the IIC-OSIC-TOOLS container, tag `2026.12`, and checked as @sec-top-split-check lists, but it is not part of the repository.
+
+### The Cells of the Pad Ring
+
+Every cell of the IHP pad ring is 180 µm deep, and four supply rails run through the pads, corners and fillers at the same positions: `vss`, `vdd`, `iovss` and `iovdd`. Nothing routes these rails. They close by abutment, so the cell between two pads decides whether a rail continues there. @tbl-top-ring-cells lists the cells of `sg13g2_io`.
+
+| Cell | Width | Rails that run through | Placed by |
+| :---------------------- | :--------- | :------------------ | :-------------------- |
+| `sg13g2_IOPad*` | 80 µm | all four | instance in `chip_top.sv`, entry in `PAD_*` |
+| `sg13g2_Corner` | 180 µm × 180 µm | all four | `OpenROAD.PadRing`, `PAD_CORNER` |
+| `sg13g2_Filler200` to `sg13g2_Filler10000` | 1, 2, 5, 10, 20, 50 µm | all four | `OpenROAD.PadRing` in every gap, `PAD_FILLERS` |
+| `sg13g2_PowercutVdd<w>` | 5, 10, 20, 50 µm | `vss`, `iovss`, `iovdd` | instance in `chip_top.sv`, entry in `PAD_*` |
+| `sg13g2_PowercutIOVdd<w>` | 5, 10, 20, 50 µm | `vss`, `iovss`, `vdd` | instance in `chip_top.sv`, entry in `PAD_*` |
+| `sg13g2_Powercut<w>` | 5, 10, 20, 50 µm | `vss`, `iovss` | instance in `chip_top.sv`, entry in `PAD_*` |
+
+: The cells of the IHP SG13G2 pad ring. The number in the name of a filler or power cut is its width in units of 5 nm, and `<w>` stands for 1000, 2000, 4000 or 10000. {#tbl-top-ring-cells}
+
+A filler continues the ring where no pad sits. A power cut, the breaker cell of other IO libraries, is the filler of the same width with the cut rail removed on every layer, its N-well included, so the rail on its left and the rail on its right become two nets. The narrowest cut is 5 µm, because the N-wells of the two neighbours, now on different nets, need the 1.8 µm of rule `NW.b1` between them. The cuts ship with the PDK in IIC-OSIC-TOOLS from tag `2026.12` on ([iic-jku/IHP-Open-PDK#86](https://github.com/iic-jku/IHP-Open-PDK/pull/86)), and IHP's repository gets them with [IHP-GmbH/IHP-Open-PDK#1422](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1422).
+
+`vss` and `iovss` run through every cut, because the IO cells discharge an ESD event into `iovss`: `IOPadVdd` clamps `vdd` to `iovss`, and `IOPadIOVdd` clamps `iovdd` to `iovss`. Every `vdd` domain therefore needs at least one `IOPadVdd` and every `iovdd` domain at least one `IOPadIOVdd`, since these pads hold the clamps of their supply. The [IO README of the PDK](https://github.com/iic-jku/IHP-Open-PDK/blob/dev/ihp-sg13g2/libs.ref/sg13g2_io/doc/README.md) describes the cells, and [IHP-Open-PDK#1247](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1247) explains why `VSS` and `IOVSS` are best joined in the package as well.
+
+Before you split, weigh one alternative and three consequences:
+
+- **A supply on an analog pad.** `sg13g2_IOPadAnalog` carries a supply on `padbare` without a cut, from 0 V to 3.3 V and up to 27 mA, the rating its Verilog model states. Use `padbare`, not `padres`: `padres` passes the 587 Ω resistor of the secondary protection, which drops 0.59 V at 1 mA. The pad has the ESD devices of a signal pad on `pad`, but not the RC-triggered supply clamp of an `IOPadVdd`. This suits a small test block. LibreLane routes no power net, so such a supply needs Tcl of its own: the branch `IHP-TO-2026-11` of the SG13CMOS5L template feeds three macros this way, and its [`pdn_cfg.tcl`](https://github.com/iic-jku/ihp-sg13cmos5l-ams-chip-template/blob/IHP-TO-2026-11/flow/librelane/pdn_cfg.tcl) moves each `padbare` onto the supply net of its macro and draws the straps after `pdngen`. A domain with that clamp and the current of a ring rail needs the cuts.
+- **A domain is a stretch of the ring.** All pads between two cuts share their `vdd`, so two domains cannot alternate pad by pad.
+- **Digital pads follow their segment.** The level shifters of the input, output and bidirectional pads run between `iovdd` and the `vdd` rail of their segment, so a digital pad in a `VDDA` segment talks to logic on `VDDA`.
+- **Logic on a second domain is a macro.** LibreLane puts every standard cell on the first net of `VDD_NETS`, so logic on `VDDA` has to be a hard macro with its own line in `PDN_MACRO_CONNECTIONS`. None of the three standard cell libraries of @sec-hardening-libraries has a level shifter, so a signal between two domains at different voltages needs one of your own. The copy below has no such signal, since `inverter2` has analog pins only.
+
+### How LibreLane Builds the Ring
+
+`OpenROAD.PadRing` builds the ring in four steps:
+
+1. It places the instances of each `PAD_*` list in their order and spreads them evenly along the side. The gap between two neighbours is the free length of the side divided by the number of entries plus one, floored to `PAD_SPACING_MULTIPLE` (@sec-top-sizing).
+2. It places an `sg13g2_Corner` in each corner.
+3. It fills every gap with the fillers of `PAD_FILLERS`, widest first.
+4. `connect_by_abutment` gives every corner and filler the nets of its neighbours, rail by rail. The nets come from the supply pins of the pads in `chip_top.sv`, so a rail is one net from one cut to the next.
+
+Two rules follow from these steps. A power cut is never placed in step 3, since `PAD_FILLERS` lists only fillers. It is an instance of `chip_top.sv` with `(* keep *)` and an entry of a `PAD_*` list, like a pad, and its width enters the spacing of step 1. And the ring is closed, so one cut separates nothing: a second domain takes two cuts, one at each end of its segment.
+
+### Splitting This Chip, File by File
+
+The copy puts `inverter2` and its four analog pads on a supply `VDDA` of their own. Two `sg13g2_PowercutVdd1000` cut the `vdd` rail of the east side, below `analog_PAD[0]` and above `analog_PAD[3]`, and one more `IOPadVdd` between `analog_PAD[1]` and `analog_PAD[2]` brings `VDDA` onto the chip (@fig-top-split). `IOVDD`, `VSS` and `IOVSS` stay one net each.
+
+![The copy of this chip with the supply domain `VDDA` on the east side: `chip_top_logo_fill` in grey, with the nets `VDD` and `VDDA` in colour on `TopMetal1` and `TopMetal2`. Between the two power cuts the `vdd` rail of the pad ring is on `VDDA`, and `VDDA` has a core ring and stripes of its own across the whole core. The inset shows the 5 µm gap of the north cut in the `vdd` rail.](fig/chip_top/chip_top_split_black.png){#fig-top-split width=75%}
+
+**`rtl/chip_top.sv`** gets a port `VDDA`, the `VDDA` pad, the two cuts, `VDDA` on the `vdd` pins of the four analog pads, and `VDDA` on its way to the core. A cut has no pin for the rail it cuts, so `sg13g2_PowercutVdd1000` has `vss`, `iovss` and `iovdd` only.
+
+<details>
+<summary>The Changes in `rtl/chip_top.sv`</summary>
+
+```{.systemverilog filename="rtl/chip_top.sv (code snippet)"}
+module chip_top #(
+    ...
+    // Power pads of the analog domain VDDA
+    parameter int unsigned NUM_VDDA_PADS   = 1,
+    ...
+) (
+    `ifdef USE_POWER_PINS
+    inout wire IOVDD,
+    inout wire IOVSS,
+    inout wire VDD,
+    inout wire VSS,
+    inout wire VDDA,
+    `endif
+    ...
+);
+    ...
+    // ======================================================
+    // VDDA - PAD INSTANCES
+    // ======================================================
+    generate
+        for (genvar i = 0; i < NUM_VDDA_PADS; i++) begin : g_vdda_pads
+            (* keep *)
+            sg13g2_IOPadVdd vdda_pad (
+                `ifdef USE_POWER_PINS
+                .iovdd (IOVDD),
+                .iovss (IOVSS),
+                .vdd   (VDDA),
+                .vss   (VSS)
+                `endif
+            );
+        end
+    endgenerate
+    // ======================================================
+
+    // ======================================================
+    // POWER CUTS - the ring's vdd rail is VDDA between them
+    // ======================================================
+    (* keep *)
+    sg13g2_PowercutVdd1000 vdd_cut_south (
+        `ifdef USE_POWER_PINS
+        .iovdd (IOVDD),
+        .iovss (IOVSS),
+        .vss   (VSS)
+        `endif
+    );
+
+    (* keep *)
+    sg13g2_PowercutVdd1000 vdd_cut_north (
+        `ifdef USE_POWER_PINS
+        .iovdd (IOVDD),
+        .iovss (IOVSS),
+        .vss   (VSS)
+        `endif
+    );
+    // ======================================================
+    ...
+            sg13g2_IOPadAnalog analog_pad (
+                `ifdef USE_POWER_PINS
+                .iovdd   (IOVDD),
+                .iovss   (IOVSS),
+                .vdd     (VDDA),
+                .vss     (VSS),
+                `endif
+    ...
+    ) i_chip_core (
+        `ifdef USE_POWER_PINS
+        .VDD            (VDD),
+        .VSS            (VSS),
+        .VDDA           (VDDA),
+        `endif
+    ...
+```
+
+</details>
+
+**`rtl/chip_core.sv`** gets a port `VDDA`, and `inverter2` takes its `VDD` pin from it:
+
+```{.systemverilog filename="rtl/chip_core.sv (code snippet)"}
+    `ifdef USE_POWER_PINS
+    inout  wire VDD,
+    inout  wire VSS,
+    inout  wire VDDA,
+    `endif
+    ...
+    inverter_top inverter2 (
+        `ifdef USE_POWER_PINS
+        .VDD  (VDDA),
+        .VSS  (VSS),
+        `endif
+```
+
+**`flow/librelane/config.yaml`** changes in four places:
+
+```{.yaml filename="flow/librelane/config.yaml (code snippet)"}
+PAD_EAST: [
+    vdd_cut_south,                      # sg13g2_PowercutVdd1000, the ring's vdd is VDDA from here
+    "g_analogs\\[0\\].analog_pad",      # analog_PAD[0]  = inverter2.vin1  (via padres)
+    "g_analogs\\[1\\].analog_pad",      # analog_PAD[1]  = inverter2.vin2  (via padres)
+    "g_vdda_pads\\[0\\].vdda_pad",      # VDDA (1.5 V analog supply)
+    "g_analogs\\[2\\].analog_pad",      # analog_PAD[2]  = inverter2.vout1 (via padbare)
+    "g_analogs\\[3\\].analog_pad",      # analog_PAD[3]  = inverter2.vout2 (via padbare)
+    vdd_cut_north,                      # sg13g2_PowercutVdd1000, the ring's vdd is VDD again from here
+    "g_outputs\\[12\\].output_pad",     # output_PAD[12] = inv1_dout1
+    "g_outputs\\[13\\].output_pad",     # output_PAD[13] = inv1_dout2
+    "g_outputs\\[14\\].output_pad",     # output_PAD[14] = inv1_dout3
+    "g_outputs\\[15\\].output_pad"      # output_PAD[15] = inv1_dout4
+]
+
+VDD_NETS: ["VDD", "VDDA"]
+GND_NETS: ["VSS", "VSS"]
+
+PDN_CORE_RING_VWIDTH: 10
+PDN_CORE_RING_HWIDTH: 10
+PDN_CORE_RING_VSPACING: 4
+PDN_CORE_RING_HSPACING: 4
+
+PDN_MACRO_CONNECTIONS:
+- "i_chip_core.sram_0 VDD VSS VDDARRAY! VSS!"
+- "i_chip_core.sram_0 VDD VSS VDD! VSS!"
+- "i_chip_core.inverter2 VDDA VSS VDD VSS"
+```
+
+- **The pad list.** `PAD_EAST` names the two cuts at the ends of the `VDDA` segment. The east side now holds 9 pads and 2 cuts in its 960 µm, and `OpenROAD.PadRing` leaves 18 µm between neighbours: the pads sit at a pitch of 98 µm, and of 121 µm across a cut, where the other sides have 114 µm. The copy has 33 pads for the 32 leads of the template's QFN32 in `packaging/config.yaml`, so a real chip frees a lead for the extra supply pad or takes a larger package, and `make bondplan` checks the new pitch (@sec-packaging), which the copy did not run. The widths also have to put the ends of the row on the 1 µm IO site grid. With one 5 µm cut on this side instead of two, the step stops with `The remaining area for the pads on the side (27.5) is not divisible by the minimum site width`, and one 10 µm cut puts the ends back on the grid.
+- **The supply nets.** `pdn_cfg.tcl` reads `VDD_NETS` and `GND_NETS` in pairs, so `VSS` stands twice. With `VSS` only once, `OpenROAD.GeneratePDN` does not stop: it draws stripes of a ground net without a name across the core, and only the warnings `PDN-0110` and `PDN-0200` hint at it. Each net after the first becomes a secondary net of the core, and `pdngen` gives it a core ring of its own and a stripe next to every `VDD` and `VSS` stripe across the whole core. The stripes of `VDD` and `VDDA` cross each other, the vertical ones on `TopMetal1` and the horizontal ones on `TopMetal2`, but `pdngen` sets a via only where two shapes of the same net cross, so the two grids stay apart (@fig-top-split). `PDN_CORE_RING_CONNECT_TO_PADS` then joins each ring with spurs to the `vdd` rail of its own segment (@fig-top-split-cut).
+- **The core ring.** Three rings of 15 µm with 5 µm between them take 59.5 µm together with the ring offset of 4.5 µm, more than the 45 µm between the IO cells and the core (@tbl-top-margin). The copy uses rings of 10 µm with 4 µm between them, which take 42.5 µm. A chip that needs wider rings moves `CORE_AREA` inwards instead.
+- **The macro supply.** LibreLane applies its global connection rules each time an OpenROAD step writes its views, and again in the pad ring and PDN scripts. The lines of `PDN_MACRO_CONNECTIONS` come first, then the rule for the standard cells, which ties every pin named `VDD` (`SCL_POWER_PINS`) to the first net of `VDD_NETS`, the pins of the macros included. Without its own line, `inverter2/VDD` ends up on `VDD`, and `Odb.SetPowerConnections` stops with `add_global_connections failed to make any connections for 'i_chip_core.inverter2/VDD' to VDDA`.
+
+![The north power cut of @fig-top-split on `TopMetal1` and `TopMetal2`, coloured as there, with the core rings on the left and the rails of the pad ring on the right. The cut cell is as deep as the ring, but only the `vdd` rail stops for 5 µm, while `vss`, `iovss` and `iovdd` run through. The spurs of `PDN_CORE_RING_CONNECT_TO_PADS` join the `VDD` ring to the rail above the cut and the `VDDA` ring to the rail below it.](fig/chip_top/chip_top_split_cut.png){#fig-top-split-cut width=100%}
+
+**`flow/librelane/pdn_cfg.tcl`** stays as it is. `VDDA` reaches `inverter2` through the macro grid `inverter_top`, which connects the stripes of the chip to the ring of the macro by net. This spreads `VDDA` over the whole core. A domain kept local, for example with straps from its pads to its macro only, needs Tcl of its own in `pdn_cfg.tcl` (@sec-top-split-local).
+
+**`flow/current_density/chip_top.yaml`**, the current budget of `make check-current-density` (@sec-top-reliability), gets an IR drop limit for `VDDA`. The check finds the current of `inverter2` on `VDDA` by itself, from the current view of the macro, but it holds the IR drop only against the limits the budget names:
+
+```{.yaml filename="flow/current_density/chip_top.yaml (code snippet)"}
+ir_drop:
+  - {supply: VDD, ground: VSS, max_mv: 75, source: "doc/specifications.md: 5 % of the 1.5 V core supply"}
+  - {supply: VDDA, ground: VSS, cells: ["inverter_top"], max_mv: 75, source: "5 % of the 1.5 V analog supply"}
+```
+
+`cells` limits the new entry to the inverters. Both inverters are instances of `inverter_top`, so each entry warns that one `inverter_top/VSS` sits on only one of its two nets: the inverter on the other supply, whose `VSS` the entry then judges alone.
+
+**`testbenches/cocotb/chip_top_tb.py`** drives every supply port for the gate-level simulation in `enable_power()`, so it drives `VDDA` as well:
+
+```{.python filename="testbenches/cocotb/chip_top_tb.py (code snippet)"}
+async def enable_power(dut):
+    """Drive supplies for gate-level simulation (USE_POWER_PINS)."""
+    dut.VDD.value   = 1
+    dut.VSS.value   = 0
+    dut.IOVDD.value = 1
+    dut.IOVSS.value = 0
+    dut.VDDA.value  = 1
+```
+
+**The other files** change as for any new pad: the pin and pad tables in `doc/`, the PREP-IC project, `packaging/config.yaml` of the bondplan, and the chip schematic, its symbol and the Xschem testbenches in `schematic/xschem/` and `testbenches/xschem/`. The copy did not update these. The top-level LVS needs no change, as `scripts/lvs_top.py` takes `VDDA` from the powered netlist like every other port.
+
+**The PREP-IC project** plans the same split from version 0.2.3 on. In the right editor of the *Pads* tab for [`doc/prep-ic/chip_top.json`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/prep-ic/chip_top.json), which lists the side from top to bottom, add `=== MAIN [vdd=VDD] @5` above `inverter2_vout2`, a pad `VDDA [vdd]` between `inverter2_vout1` and `vin2`, and `=== ANA [vdd=VDDA] @5` below `vin1` as the last line, since a split starts its domain in pin order, upward on this side. With the domain `ANA` for `inverter2` in the *Macros* tab, the export has the two `sg13g2_PowercutVdd1000` and `PAD_EAST` in the order above, and the `VDD_NETS`, `GND_NETS` and the line of `inverter2` in `PDN_MACRO_CONNECTIONS` above as comments in `padring_config.yaml`. At the 114 µm of the plan the nine pads of the right side take 1036 µm of the 960 µm, so set a pad pitch of at most 105 µm in the *Settings* tab, which applies to all four sides. This chip keeps its own `chip_top.sv` and `config.yaml` (@sec-prep-ic), so the split goes into them by hand, as above.
+
+### Checking the Split {#sec-top-split-check}
+
+The copy gives the same result as this chip in each check below, and two of them fail on a wrong split:
+
+- **The run.** `irdrop.rpt` reports `All shapes on net VDDA are connected`, `lvs.netgen.rpt` ends with `Circuits match uniquely`, and the worst setup and hold slack are 2.29 ns and 0.146 ns, against 2.30 ns and 0.146 ns of this chip. `make sim-gl-cocotb` passes its 6 tests.
+- **A cut that is missing.** With a filler in place of `vdd_cut_north`, `connect_by_abutment` meets two nets on one rail and `OpenROAD.PadRing` stops: `[PAD-0002] IO_FILL_IO_EAST_7_10/vdd (VDDA) and IO_FILL_IO_EAST_7_15/vdd (VDD) are touching, but are connected to different nets`.
+- **The top-level LVS.** `make klayout-lvs CELL=chip_top_logo_fill` and `make magic-lvs CELL=chip_top_logo_fill` pass, with `VDDA` as a net and port of its own. With a filler in place of `vdd_cut_north` in the GDS, KLayout fails: `Net VDD,VDDA is not matching any net from reference netlist`.
+- **DRC and reliability.** `make gdscheck-drc-regular`, `make klayout-drc-minimum` and `make check-current-density` pass. `make klayout-drc-regular` stops on 210 items of the same six recommended `Pad.*` rules at the bond pads that it reports on this chip (209), so no deck flags the cuts or the third ring, 2.8 µm from the IO cells. `VDDA` carries 4.2 mA, its worst element is a `TopVia2` at 0.21 of its limit, and the IR drop at `inverter2` is 23.85 mV of 75 mV.
+
+None of these checks knows which block belongs to which domain. They prove that the layout matches the netlist, so read the supply pins of the macros and pads in `chip_top.sv` and `chip_core.sv` against your plan.
+
+### A Domain Without a Ring of Its Own {#sec-top-split-local}
+
+The copy above gives `VDDA` a core ring and a stripe next to every `VDD` and `VSS` stripe, which suits a supply the whole core needs. Each further domain would take one more ring, though, and the 45 µm between the IO cells and the core hold three. A second copy of the chip brings `VDDA` to `inverter2` on one strap along the `VDDA` pads and three straps across the macro, and keeps the two rings of this chip at 15 µm (@fig-top-split-local). Its RTL, pad list, supply nets, `PDN_MACRO_CONNECTIONS` and bench are those of the first copy, the ring widths and spacings go back to 15 µm and 5 µm, and `pdn_cfg.tcl` changes in three places:
+
+```tcl
+# 1. The core stripes and the core ring carry VDD and VSS only: this option goes
+#    into both add_pdn_stripe calls of stdcell_grid and into add_pdn_ring
+        -nets "$::env(VDD_NET) $::env(GND_NET)" \
+
+# 2. VDDA, after the two add_pdn_stripe calls of stdcell_grid: one vertical strap
+#    near the east pads and three horizontal ones across inverter2
+    add_pdn_stripe -grid stdcell_grid -layer TopMetal1 -width 5 -pitch 10 \
+        -spacing 4 -offset 820 -number_of_straps 1 -nets VDDA
+    add_pdn_stripe -grid stdcell_grid -layer TopMetal2 -width 5 -pitch 15 \
+        -spacing 4 -offset 335 -number_of_straps 3 -nets VDDA
+
+# 3. After the core ring: a grid without shapes of its own that connects the pads
+define_pdn_grid -name pad_connect -voltage_domain CORE -connect_to_pads
+add_pdn_connect -grid pad_connect \
+    -layers "$::env(PDN_VERTICAL_LAYER) $::env(PDN_HORIZONTAL_LAYER)"
+```
+
+![The copy without a ring for `VDDA`, coloured as in @fig-top-split, and its east side from x 1040 µm to 1340 µm and y 380 µm to 840 µm on `TopMetal1` and `TopMetal2`. `VDDA` runs from the `vdd` rail of three analog pads over one strap to `inverter2`, and the core keeps the two rings of this chip.](fig/chip_top/chip_top_split_local.png){#fig-top-split-local width=100%}
+
+- **The straps.** `-offset` counts from the lower left corner of the core to the centre of a strap, so the vertical strap lies at x 1185 µm, between the last two `VDD` stripes, and the horizontal ones at y 702, 717 and 732 µm, where they cross the `VDD` pins of `inverter2` between the core stripes at y 690 µm and 757 µm. `pdngen` trims every strap back to its last connection: the vertical one keeps y 430 µm to 787 µm, and the horizontal ones end at x 1084 µm on `inverter2`. With `-offset 858`, 12 µm from the east edge of the core, `pdngen` built no strap and gave no message of its own: only the grid check failed (`PSM-0069`), because `VDDA` fell apart without it. A lost strap that leaves the net connected shows nowhere, so check that each strap exists in the run's DEF or render.
+- **The pad connections.** On the east side `pdngen` connects a pad only to a vertical shape that spans the strap it draws over the pad, which the vertical `VDDA` strap does. Two details of the OpenROAD build in LibreLane decide which grid may draw that connection. `add_pdn_ring -connect_to_pads`, which `PDN_CORE_RING_CONNECT_TO_PADS` sets, lets every pad connection of the core grid land on a ring only. And a grid builds its pad connections before its own stripes, so `-connect_to_pads` on `stdcell_grid` found no `VDDA` stripe to land on. The grid `pad_connect` comes after both, has no shapes of its own, and lands on rings and stripes alike. It joined the strap to the `vdd` rail at `analog_PAD[0]`, `[1]` and `[3]` with 13 µm wide connections on `TopMetal2`, and added 1 `VDD` and 5 `VSS` connections to the rings beside the 16 and 22 of the ring itself. The `VDDA` pad gets no connection of its own: the `vdd` pin of `IOPadVdd` has a shape on `TopMetal2`, the layer `pdngen` draws the connection on, so `pdngen` skips the pin, and the `vdd` rail carries the current to the analog pads, as in the first copy.
+- **Several domains.** Each further domain needs its cuts and supply pad as above, plus one strap along its segment and straps to its macros, all in `stdcell_grid` with their own `-nets`. A segment on the north or south side needs a horizontal strap instead, since its pads connect vertically. The rings and the margin to the IO cells stay as they are, and `pad_connect` serves every domain. Neither a north or south segment nor more than one extra domain was built here.
+- **What else was tried.** A ring around `inverter2` in its macro grid: OpenROAD lets no pad connection land on a macro grid, on purpose since [The-OpenROAD-Project/OpenROAD#10490](https://github.com/The-OpenROAD-Project/OpenROAD/issues/10490). A voltage domain with a region around `inverter2` (`create_voltage_domain` and `set_voltage_domain -region`): its own small ring connected to the `vdd` rail of one analog pad, but `pdngen` cuts the core grid around a region and joins the two grids nowhere, so the `VSS` ring of the region and the `VSS` pins of `inverter2` stayed unconnected.
+- **The checks.** The run reports `All shapes on net VDDA are connected` and `Circuits match uniquely` like the first copy, with a worst setup and hold slack of 2.30 ns and 0.146 ns. `make klayout-lvs CELL=chip_top_logo_fill`, `make gdscheck-drc-regular`, `make klayout-drc-minimum` and `make check-current-density` pass. `make magic-lvs` and the full KLayout DRC were not repeated. The worst element of the 4.2 mA of `VDDA` is a `TopVia2` at 0.04 of its limit, against 0.21 in the first copy, and the IR drop at `inverter2` is 19.75 mV against 23.85 mV of 75 mV.
 
 ## Top-Level Simulation
 
