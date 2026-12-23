@@ -29,26 +29,26 @@ endif
 # Override with: make <target> CELL=<cellname>
 CELL ?= $(TOP)
 
-# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc and gdscheck-drc; default: macro)
+# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh --level, only used by klayout-drc and gdscheck-drc; default: macro)
 # Override with: make <target> DRC_LEVEL=<precheck|macro|regular>
 DRC_LEVEL ?= macro
 
-# gdscheck suite, replaces the one DRC_LEVEL selects (sak-drc.sh -s, only used by gdscheck-drc; default: empty = precheck runs precheck, macro core, regular main)
+# gdscheck suite, replaces the one DRC_LEVEL selects (sak-drc.sh --suite, only used by gdscheck-drc; default: empty = precheck runs precheck, macro core, regular main)
 # Override with: make <target> GDSCHECK_SUITE=<precheck|core|main|density|antenna|recommended>
 GDSCHECK_SUITE ?=
 
-# gdscheck rule decks instead of a suite, comma-separated (sak-drc.sh -D, only used by gdscheck-drc, not together with GDSCHECK_SUITE; default: empty = run the suite)
+# gdscheck rule decks instead of a suite, comma-separated (sak-drc.sh --decks, only used by gdscheck-drc, not together with GDSCHECK_SUITE; default: empty = run the suite)
 # Override with: make <target> GDSCHECK_DECKS=<deck>[,<deck>...]
 GDSCHECK_DECKS ?=
 
-# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh -j, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, gdscheck on every CPU)
+# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh --jobs, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, gdscheck on every CPU)
 # Override with: make <target> DRC_JOBS=<n>
 DRC_JOBS ?=
 
 # sak-drc.sh options for the three variables above, left out when empty so that the script defaults apply
-_GDSCHECK_SUITE_OPT = $(if $(GDSCHECK_SUITE),-s "$(GDSCHECK_SUITE)")
-_GDSCHECK_DECKS_OPT = $(if $(GDSCHECK_DECKS),-D "$(GDSCHECK_DECKS)")
-_DRC_JOBS_OPT = $(if $(DRC_JOBS),-j $(DRC_JOBS))
+_GDSCHECK_SUITE_OPT = $(if $(GDSCHECK_SUITE),--suite "$(GDSCHECK_SUITE)")
+_GDSCHECK_DECKS_OPT = $(if $(GDSCHECK_DECKS),--decks "$(GDSCHECK_DECKS)")
+_DRC_JOBS_OPT = $(if $(DRC_JOBS),--jobs $(DRC_JOBS))
 
 # Extra options for the sak-open.py file browser (e.g. --all to include build outputs)
 # Override with: make open OPEN_ARGS=<options>
@@ -116,7 +116,7 @@ _WAIVED_MARKERS = $(if $(filter precheck,$(DRC_LEVEL)),0,7)
 klayout-drc: ## Run KLayout DRC of the CELL cell, passes only with exactly the waived Pad.fR_M1 markers (usage: make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>])
 	mkdir -p $(DRC_RPT_DIR)
 	find $(DRC_RPT_DIR) -path '*/$(CELL).klayout.drc/*' -name '*.lyrdb' -delete
-	@rc=0; sak-drc.sh -d -k -l $(DRC_LEVEL) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(GDS_DIR)/$(CELL).gds || rc=$$?; \
+	@rc=0; sak-drc.sh --debug --engine klayout --level $(DRC_LEVEL) $(_DRC_JOBS_OPT) --workdir $(DRC_RPT_DIR) $(GDS_DIR)/$(CELL).gds || rc=$$?; \
 	test "$$rc" -le 1 || { echo "klayout-drc: sak-drc.sh stopped with exit $$rc, a run that failed proves nothing"; exit 1; }; \
 	reports=$$(find $(DRC_RPT_DIR) -path '*/$(CELL).klayout.drc/*' -name '*.lyrdb'); \
 	test -n "$$reports" || { echo "klayout-drc: no report, the run failed"; exit 1; }; \
@@ -128,12 +128,12 @@ klayout-drc: ## Run KLayout DRC of the CELL cell, passes only with exactly the w
 
 magic-drc: ## Run Magic DRC of the CELL cell (usage: make magic-drc [CELL=<cellname>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -m -w $(DRC_RPT_DIR) $(GDS_DIR)/$(CELL).gds
+	sak-drc.sh --debug --engine magic --workdir $(DRC_RPT_DIR) $(GDS_DIR)/$(CELL).gds
 .PHONY: magic-drc
 
 gdscheck-drc: ## Run gdscheck DRC of the CELL cell (usage: make gdscheck-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -g -l $(DRC_LEVEL) $(_GDSCHECK_SUITE_OPT) $(_GDSCHECK_DECKS_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(GDS_DIR)/$(CELL).gds
+	sak-drc.sh --debug --engine gdscheck --level $(DRC_LEVEL) $(_GDSCHECK_SUITE_OPT) $(_GDSCHECK_DECKS_OPT) $(_DRC_JOBS_OPT) --workdir $(DRC_RPT_DIR) $(GDS_DIR)/$(CELL).gds
 .PHONY: gdscheck-drc
 # ================================================================================================
 
@@ -156,7 +156,7 @@ klayout-lvs: ## Run KLayout LVS of the CELL cell (usage: make klayout-lvs [CELL=
 	$(MAKE) klayout-lvs-netlist CELL=$(CELL)
 	mkdir -p $(LVS_RPT_DIR)
 	mkdir -p $(NET_LAY_DIR)
-	sak-lvs.sh -d -k -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(GDS_DIR)/$(CELL).gds -c $(CELL)
+	sak-lvs.sh --debug --engine klayout --workdir $(LVS_RPT_DIR) --schematic $(NET_SCH_DIR)/$(CELL)_klayout.cdl --layout $(GDS_DIR)/$(CELL).gds --cell $(CELL)
 	mv $(LVS_RPT_DIR)/$(CELL).klayout.lvs/$(CELL)_extracted.cir $(NET_LAY_DIR)/$(CELL)_klayout.cir
 .PHONY: klayout-lvs
 # ================================================================================================

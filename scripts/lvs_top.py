@@ -827,20 +827,22 @@ def flat_devices(blocks, top):
 # --- verdict -------------------------------------------------------------------------------------------------------
 def sak_args(engine):
     """The sak-lvs.sh options of config.yaml.
-    KLayout: -J per joined group (the net the reference keeps first).
-    Magic + Netgen: -H, -F magic_flatten, -B the black boxes, -D diode_wl, and -N flow/lvs/netgen_setup.tcl."""
+    KLayout: --join-nets per joined group (the net the reference keeps first).
+    Magic + Netgen: --hierarchical, --flatten magic_flatten, --black-box the black boxes, --diode-models diode_wl,
+    and --netgen-setup flow/lvs/netgen_setup.tcl."""
     cfg, args = load_config(), []
     if engine == "klayout":
         for group in cfg.get("join", []) or []:
-            args += ["-J", ",".join(group)]
+            args += ["--join-nets", ",".join(group)]
         return args
-    args.append("-H")
-    for opt, names in (("-F", cfg.get("magic_flatten", [])), ("-B", (cfg.get("black_box", {}) or {}).get("magic", [])),
-                       ("-D", cfg.get("diode_wl", []))):
+    args.append("--hierarchical")
+    for opt, names in (("--flatten", cfg.get("magic_flatten", [])),
+                       ("--black-box", (cfg.get("black_box", {}) or {}).get("magic", [])),
+                       ("--diode-models", cfg.get("diode_wl", []))):
         if names:
             args += [opt, ",".join(names)]
     if os.path.isfile(NETGEN_SETUP):
-        args += ["-N", os.path.relpath(NETGEN_SETUP)]
+        args += ["--netgen-setup", os.path.relpath(NETGEN_SETUP)]
     return args
 
 
@@ -849,7 +851,7 @@ def check(args):
     work = args.work or os.path.join(ROOT, "verification", "lvs", "%s.%s.lvs" % (args.cell, engine))
     rows, ok = [], True
     if engine == "klayout":
-        # sak-lvs.sh -k judges the .lvsdb with the options of sak_args, this records its verdict with the counts of the report
+        # sak-lvs.sh --engine klayout judges the .lvsdb with the options of sak_args, this records its verdict with the counts of the report
         lvsdb = os.path.join(work, args.cell + ".lvsdb")
         status, ports, bad = collections.Counter(), 0, []
         # the circuit pairs of the cross-reference section, X(<layout> <reference> <status> [B('<reason>')]), () for none
@@ -872,7 +874,7 @@ def check(args):
                             ports += 1
         # exit code 0 next to a pair that did not match, or no pairs at all, contradicts the report
         ok = args.rc == 0 and bool(status) and not bad
-        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-k"] + sak_args(engine)), args.rc))
+        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["--engine", "klayout"] + sak_args(engine)), args.rc))
         if not os.path.isfile(lvsdb):
             rows.append("no %s, the run stopped before KLayout wrote it" % rel(lvsdb))
         elif args.rc == 0 and not ok:
@@ -886,7 +888,7 @@ def check(args):
             # the deck simplifies the layout netlist before it writes it, so a flat count of that file is no comparison
             rows.append("devices in the reference, counted flat: %d" % flat_devices(spice_blocks(ref), args.cell))
     else:
-        # sak-lvs.sh -m judges the Netgen report with the options of sak_args, this records its verdict with the counts of the report
+        # sak-lvs.sh --engine magic judges the Netgen report with the options of sak_args, this records its verdict with the counts of the report
         report = os.path.join(work, args.cell + ".lvs.out")
         text = ""
         if os.path.isfile(report):
@@ -902,7 +904,7 @@ def check(args):
         stubs = re.search(r"^The following subcircuits were treated as black boxes", text, flags=re.M)
         # exit code 0 next to a report that does not match, or no report, contradicts it
         ok = args.rc == 0 and bool(final) and final[-1] == "Circuits match uniquely." and not prop and not pins and not stubs
-        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["-m"] + sak_args(engine)), args.rc))
+        rows.append("verdict of sak-lvs.sh %s: exit code %d" % (" ".join(["--engine", "magic"] + sak_args(engine)), args.rc))
         if not text:
             rows.append("no %s, the run stopped before Netgen wrote it" % rel(report))
         else:

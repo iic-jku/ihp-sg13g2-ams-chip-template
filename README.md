@@ -859,7 +859,7 @@ PYTHONPATH=flow/librelane/plugins librelane flow/librelane/config.yaml --pdk ${P
 
 Runs DRC on the GDS layout in `layout/`. All three flows use `sak-drc.sh` and write their reports into per-cell run folders: `verification/drc/<CELL>.magic.drc/` (Magic), `verification/drc/<CELL>.klayout.drc/` (KLayout, `.lyrdb`) and `verification/drc/<CELL>.gdscheck.drc/` (gdscheck, `.lyrdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only.
 
-The `DRC_LEVEL` parameter selects the KLayout DRC level and the gdscheck suite (`sak-drc.sh -l`). It is ignored by `magic-drc`, since Magic has no selectable rule decks and always runs the full rule set compiled into the PDK's Magic tech file:
+The `DRC_LEVEL` parameter selects the KLayout DRC level and the gdscheck suite (`sak-drc.sh --level`). It is ignored by `magic-drc`, since Magic has no selectable rule decks and always runs the full rule set compiled into the PDK's Magic tech file:
 
 - `precheck` = the foundry precheck rule set and the pin checks (fast iteration)
 - `macro` = block-in-isolation sign-off: the full FEOL and BEOL rules with off-grid, angle, recommended and pin checks, without chip-level density, the extra rules and antenna (default)
@@ -878,7 +878,7 @@ For the IHP Open-PDK, `sak-drc.sh` passes `--precheck_drc --no_density --no_offg
 | Density (full-chip fill) | – | – | ✓ |
 | Antenna | – | – | ✓ |
 
-The `DRC_JOBS` parameter (`sak-drc.sh -j`) sets how many jobs one run uses at most. The default is 4, or the CPU count if lower, for KLayout and every CPU the container may use for gdscheck, which runs as one process with that many threads. Up to 4 jobs, `precheck` and `macro` run as one KLayout process with that many threads, and `regular` runs its four rule sets (main, extra rules, density and antenna) as parallel processes and writes the reports of the last three into the subfolders `maximal/`, `density/` and `antenna/` of the run folder. Above 4, `run_drc.py` splits the rule deck into its tables, one process each, and merges their reports into one. That only pays off for large layouts, for example `DRC_JOBS=8` to `16` for the full chip on a server, since every KLayout process needs about 0.5 GiB of RAM plus the layout.
+The `DRC_JOBS` parameter (`sak-drc.sh --jobs`) sets how many jobs one run uses at most. The default is 4, or the CPU count if lower, for KLayout and every CPU the container may use for gdscheck, which runs as one process with that many threads. Up to 4 jobs, `precheck` and `macro` run as one KLayout process with that many threads, and `regular` runs its four rule sets (main, extra rules, density and antenna) as parallel processes and writes the reports of the last three into the subfolders `maximal/`, `density/` and `antenna/` of the run folder. Above 4, `run_drc.py` splits the rule deck into its tables, one process each, and merges their reports into one. That only pays off for large layouts, for example `DRC_JOBS=8` to `16` for the full chip on a server, since every KLayout process needs about 0.5 GiB of RAM plus the layout.
 
 **KLayout DRC (minimum)** runs a pre-check (`precheck`) KLayout DRC on the final top-level layout with logo and fill structures. `make all` runs it as its first DRC:
 
@@ -901,14 +901,14 @@ make klayout-drc CELL=chip_top
 make klayout-drc CELL=chip_top DRC_LEVEL=regular
 ```
 
-**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh -m -p`), hierarchically except for the cells whose names match the IO and SRAM lists of the PDK (`libs.tech/magic/read_*_gds.tcl`). Read hierarchically, those cells report false errors, so Magic flattens them, as LibreLane's `Magic.DRC` does with `MAGIC_GDS_FLATGLOB`:
+**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh --engine magic --flatten-pdk`), hierarchically except for the cells whose names match the IO and SRAM lists of the PDK (`libs.tech/magic/read_*_gds.tcl`). Read hierarchically, those cells report false errors, so Magic flattens them, as LibreLane's `Magic.DRC` does with `MAGIC_GDS_FLATGLOB`:
 
 ```sh
 make magic-drc
 make magic-drc CELL=chip_top
 ```
 
-**gdscheck DRC** runs [gdscheck](https://github.com/aesc-silicon/gdscheck) (`sak-drc.sh -g`), a standalone DRC engine with its own IHP rule decks built into the binary. The DRC levels map onto its suites: `precheck` runs `precheck` (IHP's open-source precheck subset, which includes the density rules, so a single macro fails it), `macro` runs `core` (all geometric rules without density and antenna) and `regular` runs `main` (all rules, density and antenna included). The `GDSCHECK_SUITE` parameter (`sak-drc.sh -s`) replaces this mapping and also reaches the suites `density`, `antenna` and `recommended` (the advisory rules whose names end in `R`, not part of `main`). `gdscheck list-suites --process ihp-sg13g2` lists them. The `GDSCHECK_DECKS` parameter (`sak-drc.sh -D`) runs single rule decks instead of a suite, comma-separated, for example `activ,gatpoly` while working on those layers, and `gdscheck list-decks --process ihp-sg13g2` lists them. It cannot be combined with `GDSCHECK_SUITE`. The IHP layer decks include their fill and density rules, so a single cell can fail a deck run on a rule that `macro` does not check, for example the JKU logo on `M5.j` and `M5Fil.h` with `GDSCHECK_DECKS=metal5`.
+**gdscheck DRC** runs [gdscheck](https://github.com/aesc-silicon/gdscheck) (`sak-drc.sh --engine gdscheck`), a standalone DRC engine with its own IHP rule decks built into the binary. The DRC levels map onto its suites: `precheck` runs `precheck` (IHP's open-source precheck subset, which includes the density rules, so a single macro fails it), `macro` runs `core` (all geometric rules without density and antenna) and `regular` runs `main` (all rules, density and antenna included). The `GDSCHECK_SUITE` parameter (`sak-drc.sh --suite`) replaces this mapping and also reaches the suites `density`, `antenna` and `recommended` (the advisory rules whose names end in `R`, not part of `main`). `gdscheck list-suites --process ihp-sg13g2` lists them. The `GDSCHECK_DECKS` parameter (`sak-drc.sh --decks`) runs single rule decks instead of a suite, comma-separated, for example `activ,gatpoly` while working on those layers, and `gdscheck list-decks --process ihp-sg13g2` lists them. It cannot be combined with `GDSCHECK_SUITE`. The IHP layer decks include their fill and density rules, so a single cell can fail a deck run on a rule that `macro` does not check, for example the JKU logo on `M5.j` and `M5Fil.h` with `GDSCHECK_DECKS=metal5`.
 
 **gdscheck DRC (minimum)** runs the `precheck` suite on the final top-level layout with logo and fill structures:
 
@@ -973,9 +973,9 @@ The script turns the Verilog into subcircuit calls with the pins mapped by name 
 - `flatten`: the IO clamps, diodes and three pad types split a net into pieces that only their parent joins, and the SRAM GDS draws small cells flat or puts their devices into the parent. These cells are expanded into their callers, so that the comparer flattens their layout twins too.
 - `rename`: the SRAM CDL comes from another version of IHP's generator than its GDS, so its cells are renamed to the GDS names. Without them the comparer flattens all 32768 bit cells into one circuit and does not finish.
 - `card_edit`: the SRAM bit cell draws its LVS-only metal separators 0.20 µm wide, its CDL writes them 0.26 µm wide.
-- `black_box`: Magic cannot extract the SRAM, so Netgen compares it by its pin names only (`sak-lvs.sh -B`). KLayout compares it at device level.
-- `magic_flatten`, Netgen only: five small cells inside the IO cells get the implant of a shared diffusion from a neighboring cell. Magic extracts each cell on its own and would short the output enable of the bidir pads to `vdd`, so it reads these cells flat (`sak-lvs.sh -F`).
-- `diode_wl`, Netgen only: Magic writes W and L of a diode in the order of its orientation, so both netlists get the longer side as W (`sak-lvs.sh -D`).
+- `black_box`: Magic cannot extract the SRAM, so Netgen compares it by its pin names only (`sak-lvs.sh --black-box`). KLayout compares it at device level.
+- `magic_flatten`, Netgen only: five small cells inside the IO cells get the implant of a shared diffusion from a neighboring cell. Magic extracts each cell on its own and would short the output enable of the bidir pads to `vdd`, so it reads these cells flat (`sak-lvs.sh --flatten`).
+- `diode_wl`, Netgen only: Magic writes W and L of a diode in the order of its orientation, so both netlists get the longer side as W (`sak-lvs.sh --diode-models`).
 - The counter macro's GDS carries its own copy of each standard cell, renamed to `sg13g2_inv_1$1` and so on when LibreLane merged the GDS. Inside `counter_top` the reference calls these names.
 - KLayout gives a layout cell a pin only for a net that leaves the cell. A port that no instance connects, such as the output of the clock tree's load inverter, is therefore left out of that cell for KLayout.
 
@@ -983,17 +983,17 @@ The header of each reference netlist lists every change and the MD5 of every inp
 
 **Reference and schematic.** The reference is digital on top: it starts from the netlist LibreLane placed and routed, so it holds every cell of the layout. The Xschem schematic [`schematic/xschem/chip_top.sch`](schematic/xschem/chip_top.sch) is drawn by hand for the simulations (`sim-gl-xschem`) and the documentation and is no LVS reference. It holds the pads and the four macro instances, but not the corner and filler cells of the pad ring, the SRAM, the glue logic of `chip_core` (the XOR of the SRAM output on `output_PAD[16]`) or the cells LibreLane adds: tie cells, buffers, the load inverter of the clock tree, delay cells of the hold repair, antenna diodes, decaps and fillers. Only `make check-ports` compares it with the chip, and only the pins of its symbol, so a change of the top-level connections starts in `rtl/chip_top.sv` and `rtl/chip_core.sv`, and the schematic follows by hand.
 
-**KLayout** runs `sak-lvs.sh -k`, the PDK's `run_lvs.py` in deep mode with `--disable_tap_extraction`, with `-J VSS,IOVSS` for the joined grounds. **Magic + Netgen** runs `sak-lvs.sh -m -H`: Magic extracts the GDS hierarchically, because a flat comparison of the chip does not finish, and Netgen compares it with the PDK setup, `mm_ok` deleted and the lines of [`flow/lvs/netgen_setup.tcl`](flow/lvs/netgen_setup.tcl) (`-N`), where the IO SPICE writes `R` next to W and L of a poly resistor and Magic does not. `lvs_top.py sak-args` takes the options of both engines from `flow/lvs/`. KLayout compares every cell at device level, the SRAM included. Netgen does the same except for the SRAM, which it compares by its pins (`black_box`).
+**KLayout** runs `sak-lvs.sh --engine klayout`, the PDK's `run_lvs.py` in deep mode with `--disable_tap_extraction`, with `--join-nets VSS,IOVSS` for the joined grounds. **Magic + Netgen** runs `sak-lvs.sh --engine magic --hierarchical`: Magic extracts the GDS hierarchically, because a flat comparison of the chip does not finish, and Netgen compares it with the PDK setup, `mm_ok` deleted and the lines of [`flow/lvs/netgen_setup.tcl`](flow/lvs/netgen_setup.tcl) (`--netgen-setup`), where the IO SPICE writes `R` next to W and L of a poly resistor and Magic does not. `lvs_top.py sak-args` takes the options of both engines from `flow/lvs/`. KLayout compares every cell at device level, the SRAM included. Netgen does the same except for the SRAM, which it compares by its pins (`black_box`).
 
 **Delivery GDS.** Both engines compare pin names only on the top cell. `ChipFinish.Logo` therefore merges the top cell of `chip_top`, with its routing, pin shapes and labels, into the new top cell `chip_top_logo_fill`, which also holds the logo and the fill cells (see [Add Logo and Fill](#add-logo-and-fill)). The run on the delivery GDS checks every pad name as the run on `chip_top` does, and both references write the chip under the name `chip_top_logo_fill`. `lvs_top.py` stops on a delivery GDS that still holds `chip_top` as a cell of its own: there the pad labels sit below the top cell, Netgen pairs the pins of `chip_top` by their connections, and two swapped pad labels would pass.
 
-**Verdict.** For KLayout, `sak-lvs.sh` decides. With `-J` it judges the `.lvsdb` instead of taking the deck's verdict: every circuit pair has to match (a child that fails turns all its parents `Skipped` without naming a mismatch there), the pair of the checked cell has to be among them, and a report cut off while KLayout writes it fails. Every error KLayout records inside a matched pair fails the run as well, except the port mismatch that follows from `join`: the net of the joined `VSS` and `IOVSS` keeps both labels where the reference has one port (`-J`). The deck counts it as a failed comparison, which is why its own verdict is not used. Without `-J`, as on a chip without `join`, `sak-lvs.sh` takes the deck's verdict, which fails on any port mismatch. `lvs_top.py check` records the exit code of `sak-lvs.sh` with the circuit pairs of the report and each pair that did not match, and fails if the report contradicts an exit code of 0. For Netgen, `sak-lvs.sh` decides too: the report has to end with `Circuits match uniquely.` without property errors, and a cell that is empty in one netlist only, which Netgen then compares by its pins, fails. `lvs_top.py check` records that exit code in the same way, with the final result of the report. The result goes to `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary` and `verification/lvs/<CELL>.magic.lvs/<CELL>.lvs.summary`. The KLayout database (`<CELL>.lvsdb`, 130 to 270 MB), both extracted netlists, the copy of the reference that Netgen reads and the Netgen setup that `sak-lvs.sh` writes stay in the run folders and are not committed. To see a mismatch, open the `.lvsdb` in KLayout (`Tools > Netlist Browser`, `File > Open`) together with the GDS.
+**Verdict.** For KLayout, `sak-lvs.sh` decides. With `--join-nets` it judges the `.lvsdb` instead of taking the deck's verdict: every circuit pair has to match (a child that fails turns all its parents `Skipped` without naming a mismatch there), the pair of the checked cell has to be among them, and a report cut off while KLayout writes it fails. Every error KLayout records inside a matched pair fails the run as well, except the port mismatch that follows from `join`: the net of the joined `VSS` and `IOVSS` keeps both labels where the reference has one port (`--join-nets`). The deck counts it as a failed comparison, which is why its own verdict is not used. Without `--join-nets`, as on a chip without `join`, `sak-lvs.sh` takes the deck's verdict, which fails on any port mismatch. `lvs_top.py check` records the exit code of `sak-lvs.sh` with the circuit pairs of the report and each pair that did not match, and fails if the report contradicts an exit code of 0. For Netgen, `sak-lvs.sh` decides too: the report has to end with `Circuits match uniquely.` without property errors, and a cell that is empty in one netlist only, which Netgen then compares by its pins, fails. `lvs_top.py check` records that exit code in the same way, with the final result of the report. The result goes to `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary` and `verification/lvs/<CELL>.magic.lvs/<CELL>.lvs.summary`. The KLayout database (`<CELL>.lvsdb`, 130 to 270 MB), both extracted netlists, the copy of the reference that Netgen reads and the Netgen setup that `sak-lvs.sh` writes stay in the run folders and are not committed. To see a mismatch, open the `.lvsdb` in KLayout (`Tools > Netlist Browser`, `File > Open`) together with the GDS.
 
 **Negative control.** A pass only counts if a wrong reference fails. `--plant <cell>/<instance>:<pin>,<pin>` swaps two nets in the reference, `--plant <cell>/<instance>:<param>=<value>` changes a device parameter, for example `D` and `RESET_B` of a flip-flop inside the counter macro:
 
 ```sh
 python3 scripts/lvs_top.py netlist --engine klayout --top chip_top --cell chip_top --plant counter_top/_66_:D,RESET_B -o /tmp/planted.cdl
-sak-lvs.sh -k -J VSS,IOVSS -w /tmp/planted -s /tmp/planted.cdl -l layout/chip_top.gds.gz -c chip_top   # must exit 1
+sak-lvs.sh --engine klayout --join-nets VSS,IOVSS --workdir /tmp/planted --schematic /tmp/planted.cdl --layout layout/chip_top.gds.gz --cell chip_top   # must exit 1
 ```
 
 A wrong label is planted in the GDS instead, by editing a label in the top cell of `chip_top_logo_fill` in KLayout: swapping two pad labels, swapping `VSS` and `IOVDD` or deleting a pad label fails both engines.
@@ -1093,7 +1093,7 @@ The `EXT_MODE` parameter selects the extraction mode:
 > [!NOTE]
 > For `klayout-pex`, `EXT_MODE=1` (C-decoupled) runs kpex in its mode `C`, which replaces each coupling capacitance by its full value from both nets to the substrate.
 
-The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.sh` option `-n <CELL>_pex`.
+The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.sh` option `--name <CELL>_pex`.
 
 Both targets start by running `symbol-pex` (see above), so `schematic/xschem/<CELL>_pex.sym` always reflects the current cell symbol. The `.subckt` pin order in the extracted SPICE file is then reordered with `sak-pin-reorder.py` (installed in the IIC-OSIC-TOOLS container) to match that symbol's pin positions. This ensures the PEX netlist can be used directly with the corresponding Xschem symbol for simulation regardless of the selected `EXT_MODE`.
 
@@ -1110,7 +1110,7 @@ python3 scripts/check_pex_ports.py netlist/pex/chip_top_magic_pex_1.spice
 python3 scripts/check_pex_ports.py -v netlist/pex/*.spice     # -v also prints the size of each subcircuit
 ```
 
-**KLayout PEX** uses `sak-pex.sh -k`, which extracts with the 2.5D engine of `kpex`. Both come with the image from `2026.11` on (kpex 0.10.0):
+**KLayout PEX** uses `sak-pex.sh --engine kpex`, which extracts with the 2.5D engine of `kpex`. The image ships the engine from `2026.11` on (kpex 0.10.0):
 
 ```sh
 make klayout-pex
@@ -1120,10 +1120,10 @@ make klayout-pex CELL=chip_top EXT_MODE=3
 
 On top of the extraction the target does four things:
 
-- It passes the CDL netlist of `klayout-lvs-netlist`, the reference netlist of the top-level LVS, as schematic (`sak-pex.sh -S`), so that kpex checks its own LVS netlist against the device classes and totals of the schematic. A mismatch fails the target in full-RC (`EXT_MODE=3`) and is only a warning in `EXT_MODE=1` and `2`. A cell without a schematic gets a dummy one.
+- It passes the CDL netlist of `klayout-lvs-netlist`, the reference netlist of the top-level LVS, as schematic (`sak-pex.sh --schematic`), so that kpex checks its own LVS netlist against the device classes and totals of the schematic. A mismatch fails the target in full-RC (`EXT_MODE=3`) and is only a warning in `EXT_MODE=1` and `2`. A cell without a schematic gets a dummy one.
 - It keeps MIM and MOM capacitors as devices with their models (`--blackbox y`), which kpex would otherwise replace by the extracted capacitance of their plates.
 - It reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`), which leaves far fewer elements and a faster simulation, and ngspice with `klu` can lose the operating point of an unreduced netlist (resistors below 1 mOhm).
-- It ties the substrate port `sub!` of the 2.5D netlist to `PEX_SUB_NET` (default `VSS`, `sak-pex.sh -g`), as Magic ties the substrate to `VSS`, so the netlist keeps the pins of `<CELL>_pex.sym`.
+- It ties the substrate port `sub!` of the 2.5D netlist to `PEX_SUB_NET` (default `VSS`, `sak-pex.sh --substrate-net`), as Magic ties the substrate to `VSS`, so the netlist keeps the pins of `<CELL>_pex.sym`.
 
 The chip top-level has not been extracted with the 2.5D engine yet. `counter_top` alone takes 9 min in `EXT_MODE=2` and 50 min in full-RC, so plan a server for `chip_top`.
 
@@ -1135,15 +1135,15 @@ make magic-pex CELL=chip_top
 make magic-pex CELL=chip_top EXT_MODE=3
 ```
 
-In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh -c`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
+In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh --cap-threshold`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
 
 For full-RC extraction (`EXT_MODE=3`), `magic-pex` additionally exposes the three `extresist` tuning parameters of `sak-pex.sh`. They are ignored in `EXT_MODE=1`/`2`.
 
 A full-RC extraction of a whole chip would produce a resistor network far too large to simulate, and most of it would be wires so short that their resistance does not matter. The three parameters are the filters Magic applies to keep only the part of the network that is worth having. They run in this order:
 
-1. **`THRESHOLD`** (`-t`, in mOhm, default `10000` = 10 Ohm) decides **which nets are extracted at all**. Before doing any real work, Magic makes a quick end-to-end resistance guess for every net. The guess is deliberately pessimistic: it is an absolute worst case. Nets that stay below `THRESHOLD` even in that worst case cannot matter, so they are treated as ideal wires and skipped. This is the cheap first pass that removes the many short, low-resistance nets.
-2. **`MINDELAY`** (`-y`, in ps, default `1`) decides **which of the extracted nets are kept**. Because the guess above overestimates, Magic re-checks each net once it has been properly extracted and discards its resistor network again if the RC delay it adds stays below `MINDELAY`. Setting `MINDELAY=0` switches the delay criterion off and applies `THRESHOLD` a second time instead, now against the accurately extracted resistance rather than the initial guess.
-3. **`MINRES`** (`-r`, in mOhm, default `1000` = 1 Ohm) decides **how detailed the kept networks are**. Inside a net, neighbouring resistors below `MINRES` are merged as far as possible, which shrinks the network without changing its overall resistance much.
+1. **`THRESHOLD`** (`--res-threshold`, in mOhm, default `10000` = 10 Ohm) decides **which nets are extracted at all**. Before doing any real work, Magic makes a quick end-to-end resistance guess for every net. The guess is deliberately pessimistic: it is an absolute worst case. Nets that stay below `THRESHOLD` even in that worst case cannot matter, so they are treated as ideal wires and skipped. This is the cheap first pass that removes the many short, low-resistance nets.
+2. **`MINDELAY`** (`--min-delay`, in ps, default `1`) decides **which of the extracted nets are kept**. Because the guess above overestimates, Magic re-checks each net once it has been properly extracted and discards its resistor network again if the RC delay it adds stays below `MINDELAY`. Setting `MINDELAY=0` switches the delay criterion off and applies `THRESHOLD` a second time instead, now against the accurately extracted resistance rather than the initial guess.
+3. **`MINRES`** (`--min-res`, in mOhm, default `1000` = 1 Ohm) decides **how detailed the kept networks are**. Inside a net, neighbouring resistors below `MINRES` are merged as far as possible, which shrinks the network without changing its overall resistance much.
 
 In short: `THRESHOLD` and `MINDELAY` control *how many* nets carry parasitic resistance, while `MINRES` controls *how finely* each of them is modelled. Raising all three gives a smaller netlist that simulates faster with less detail. Lowering them gives a more accurate but considerably larger one.
 
@@ -1297,7 +1297,7 @@ To keep the runtime low while still covering the full toolchain, the regression 
 - The counter macro is hardened with `librelane-magicdrc` (only **Magic DRC** enabled, the slower KLayout DRC is skipped). Netgen LVS still runs as part of the flow.
 - The chip top-level runs `librelane-nodrc`, including the logo and the KLayout fill, so no DRC runs inside its flow, and the macros and IP blocks are DRC-checked individually beforehand. `copy-gds` then copies both GDS of the run into `layout/`, and `gdscheck-drc-regular` and `klayout-drc-minimum` check its `layout/chip_top_logo_fill.gds.gz`, so a PDK or tool update that breaks the top-level routing, the fill or a rule deck fails the regression. Run locally, `copy-gds` overwrites the committed chip GDS, as `copy-final` overwrites the counter views. On 4 CPUs the two DRC runs take about 4 min each. `klayout-drc-regular` is left out: it takes about 19 min and reports 209 recommended items at the pads, 169 `Pad.fR_*` in IHP's IO cells and 40 `Pad.d1R` at the bondpads.
 - KLayout DRC (`sak-drc.sh`) is skipped inside the LibreLane runs, but is still exercised in the bondpad, RF pad and logo IP builds, in the inverter `klayout-verify` and on the chip GDS (`klayout-drc-minimum`).
-- Magic DRC (`sak-drc.sh -m`) runs once, as `magic-drc` of the bondpad, which passes it, so a broken Magic fails the regression. gdscheck DRC (`sak-drc.sh -g`) runs in the bondpad, RF pad and logo IP builds and on the chip GDS (`gdscheck-drc-regular`).
+- Magic DRC (`sak-drc.sh --engine magic`) runs once, as `magic-drc` of the bondpad, which passes it, so a broken Magic fails the regression. gdscheck DRC (`sak-drc.sh --engine gdscheck`) runs in the bondpad, RF pad and logo IP builds and on the chip GDS (`gdscheck-drc-regular`).
 - Only **one** logo IP (`sg13g2_ip__jku`) is regenerated. It is the only step that exercises the PNG to GDS script of the logo IPs. The other two logos (`sg13g2_ip__jku_names`, `sg13g2_ip__template_name`) use an identical toolchain and reuse their committed views.
 - Exactly **one** CACE parameter set is run (the AC VDD sweep `ac_params`, no Monte Carlo). Swap `ac_params` for `ac_mc_params` / `ac_mm_params` in the target to also exercise the Monte Carlo flow.
 - Exactly **one** Chipify case is run, the nominal corner of `inverter_corners.yaml` through its three testbenches (`--case 0`). It fails on a simulation error, not on a missed limit.
@@ -1313,7 +1313,7 @@ The following tools and flows are checked:
 | --- | --- |
 | git submodules | `init-submodules` |
 | KLayout scripting (bondpad generator), KLayout DRC, gdscheck DRC | `build-bondpad` |
-| Magic DRC (`sak-drc.sh -m`) | bondpad `magic-drc` |
+| Magic DRC (`sak-drc.sh --engine magic`) | bondpad `magic-drc` |
 | KLayout generator with connectivity checks, KLayout LVS of a generated cell | `build-rfpad` |
 | PNG to GDS logo generation, KLayout DRC, gdscheck DRC | `sg13g2_ip__jku all` (single logo) |
 | Xschem + ngspice (analog simulation) | inverter `sim-xschem` (`inverter_tb_dc_vout`) |
@@ -1322,7 +1322,7 @@ The following tools and flows are checked:
 | KLayout layout scripts with the PDK PCells (`klayout -b`) | inverter and vco `klayout-script-all` |
 | KLayout DRC (`sak-drc.sh`) + KLayout LVS (`sak-lvs.sh`) + KLayout PEX (`kpex`) | inverter `klayout-verify CELL=inverter_top` |
 | Magic extract + Netgen LVS (`sak-lvs.sh`) + Magic PEX (`sak-pex.sh`) | inverter `magic-verify CELL=inverter_top` |
-| Top-level LVS with KLayout and Magic + Netgen (`scripts/lvs_top.py` + `sak-lvs.sh -k` and `-m -H`) | `klayout-lvs` and `magic-lvs` of `chip_top_logo_fill`, on the GDS of the run, after `copy-netlist` |
+| Top-level LVS with KLayout and Magic + Netgen (`scripts/lvs_top.py` + `sak-lvs.sh --engine klayout` and `--engine magic --hierarchical`) | `klayout-lvs` and `magic-lvs` of `chip_top_logo_fill`, on the GDS of the run, after `copy-netlist` |
 | Magic LEF export + LIB + Verilog stub + `sak-render.py` render | inverter `build-top` |
 | `sak-via-redundancy.py` | inverter, counter and chip `check-via-redundancy` |
 | `sak-gds-xor.py` (each macro and IP block in the chip GDS against its own GDS) | chip `check-macro-xor` on the `chip_top_logo_fill.gds.gz` of the run, after `copy-gds` |

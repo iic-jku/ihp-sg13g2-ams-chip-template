@@ -98,7 +98,7 @@ A circuit on its own, higher supply can therefore drive this pad, but `vdd` has 
 
 | Part | fF | Source |
 | --- | --- | --- |
-| All metal on the node | 152.1 | Magic, `sak-pex.sh -m 2` |
+| All metal on the node | 152.1 | Magic, `sak-pex.sh --mode 2` |
 | `diodevss_2kv` at 0.6 V | 27.2 | PDK model card |
 | `diodevdd_2kv` at 0.6 V to `vdd` | 24.6 | PDK model card |
 

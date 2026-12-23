@@ -33,52 +33,52 @@ CELL ?= $(TOP)
 # Override with: make <target> EXT_MODE=<1|2|3>
 EXT_MODE ?= 3
 
-# Port net that klayout-pex ties the substrate port sub! of the kpex 2.5D netlist to (sak-pex.sh -g), as Magic ties the substrate to VSS. Empty keeps sub! as a port, which <CELL>_pex.sym does not have.
+# Port net that klayout-pex ties the substrate port sub! of the kpex 2.5D netlist to (sak-pex.sh --substrate-net), as Magic ties the substrate to VSS. Empty keeps sub! as a port, which <CELL>_pex.sym does not have.
 # Override with: make klayout-pex PEX_SUB_NET=<net>
 PEX_SUB_NET ?= VSS
 
-# Reduction of the full-RC netlist of klayout-pex (sak-pex.sh -R, only used in EXT_MODE=3; default: ticer): none, floating (merges the floating islands and removes the capacitor-only nodes) or ticer (floating plus TICER node elimination). TICER leaves fewer elements and a faster simulation, and ngspice with KLU can lose the operating point of an unreduced RC netlist (resistors below 1 mOhm).
+# Reduction of the full-RC netlist of klayout-pex (sak-pex.sh --reduce, only used in EXT_MODE=3; default: ticer): none, floating (merges the floating islands and removes the capacitor-only nodes) or ticer (floating plus TICER node elimination). TICER leaves fewer elements and a faster simulation, and ngspice with KLU can lose the operating point of an unreduced RC netlist (resistors below 1 mOhm).
 # Override with: make klayout-pex KPEX_REDUCE=<none|floating|ticer>
 KPEX_REDUCE ?= ticer
 
-# capacitance threshold of magic-pex and klayout-pex-leads in fF, smaller capacitors are left out of the netlist (sak-pex.sh -c, kpex --magic-cthresh, used in every EXT_MODE, default: 0.01 = 10 aF)
+# capacitance threshold of magic-pex and klayout-pex-leads in fF, smaller capacitors are left out of the netlist (sak-pex.sh --cap-threshold, kpex --magic-cthresh, used in every EXT_MODE, default: 0.01 = 10 aF)
 # Override with: make <target> CTHRESH=<fF>
 CTHRESH ?= 0.01
 
 # The full-RC extresist settings are below Magic's defaults (10 Ohm, 1 Ohm, 1 ps), which leave every net of the VCO
 # but VSS without resistance, the tank leads and the gate lines of the pair among them.
-# full-RC extresist threshold in mOhm (sak-pex.sh -t, kpex --magic-thresh, only used in EXT_MODE=3; default: 1000 = 1 Ohm)
+# full-RC extresist threshold in mOhm (sak-pex.sh --res-threshold, kpex --magic-thresh, only used in EXT_MODE=3; default: 1000 = 1 Ohm)
 # Override with: make <target> THRESHOLD=<mOhm>
 THRESHOLD ?= 1000
 
-# full-RC extresist minres in mOhm (sak-pex.sh -r, kpex --magic-minres, only used in EXT_MODE=3; default: 100 = 0.1 Ohm)
+# full-RC extresist minres in mOhm (sak-pex.sh --min-res, kpex --magic-minres, only used in EXT_MODE=3; default: 100 = 0.1 Ohm)
 # Override with: make <target> MINRES=<mOhm>
 MINRES ?= 100
 
-# full-RC extresist mindelay in ps (sak-pex.sh -y, kpex --magic-mindel, only used in EXT_MODE=3; default: 0 = gate by resistance)
+# full-RC extresist mindelay in ps (sak-pex.sh --min-delay, kpex --magic-mindel, only used in EXT_MODE=3; default: 0 = gate by resistance)
 # Override with: make <target> MINDELAY=<ps>
 MINDELAY ?= 0
 
-# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc and gdscheck-drc; default: macro)
+# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh --level, only used by klayout-drc and gdscheck-drc; default: macro)
 # Override with: make <target> DRC_LEVEL=<precheck|macro|regular>
 DRC_LEVEL ?= macro
 
-# gdscheck suite, replaces the one DRC_LEVEL selects (sak-drc.sh -s, only used by gdscheck-drc; default: empty = precheck runs precheck, macro core, regular main)
+# gdscheck suite, replaces the one DRC_LEVEL selects (sak-drc.sh --suite, only used by gdscheck-drc; default: empty = precheck runs precheck, macro core, regular main)
 # Override with: make <target> GDSCHECK_SUITE=<precheck|core|main|density|antenna|recommended>
 GDSCHECK_SUITE ?=
 
-# gdscheck rule decks instead of a suite, comma-separated (sak-drc.sh -D, only used by gdscheck-drc, not together with GDSCHECK_SUITE; default: empty = run the suite)
+# gdscheck rule decks instead of a suite, comma-separated (sak-drc.sh --decks, only used by gdscheck-drc, not together with GDSCHECK_SUITE; default: empty = run the suite)
 # Override with: make <target> GDSCHECK_DECKS=<deck>[,<deck>...]
 GDSCHECK_DECKS ?=
 
-# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh -j, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, gdscheck on every CPU)
+# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh --jobs, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, gdscheck on every CPU)
 # Override with: make <target> DRC_JOBS=<n>
 DRC_JOBS ?=
 
 # sak-drc.sh options for the three variables above, left out when empty so that the script defaults apply
-_GDSCHECK_SUITE_OPT = $(if $(GDSCHECK_SUITE),-s "$(GDSCHECK_SUITE)")
-_GDSCHECK_DECKS_OPT = $(if $(GDSCHECK_DECKS),-D "$(GDSCHECK_DECKS)")
-_DRC_JOBS_OPT = $(if $(DRC_JOBS),-j $(DRC_JOBS))
+_GDSCHECK_SUITE_OPT = $(if $(GDSCHECK_SUITE),--suite "$(GDSCHECK_SUITE)")
+_GDSCHECK_DECKS_OPT = $(if $(GDSCHECK_DECKS),--decks "$(GDSCHECK_DECKS)")
+_DRC_JOBS_OPT = $(if $(DRC_JOBS),--jobs $(DRC_JOBS))
 
 # ngspice runs in parallel in sim-powerup, and seeds of sim-trannoise, one process each
 # Override with: make <target> SIM_JOBS=<n> SEEDS=<n>
@@ -478,25 +478,25 @@ render-gds: ## Render images from the final GDS using sak-render.py
 # DRC Targets
 klayout-drc: ## Run KLayout DRC of the CELL cell (usage: make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -k -l $(DRC_LEVEL) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
+	sak-drc.sh --debug --engine klayout --level $(DRC_LEVEL) $(_DRC_JOBS_OPT) --workdir $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 .PHONY: klayout-drc
 
 magic-drc: ## Run Magic DRC of the CELL cell (usage: make magic-drc [CELL=<cellname>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -m -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
+	sak-drc.sh --debug --engine magic --workdir $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 .PHONY: magic-drc
 
 klayout-drc-regular: ## Run KLayout DRC of the CELL cell at regular level, only the density rules the chip's fill resolves may fail (usage: make klayout-drc-regular [CELL=<cellname>] [DRC_JOBS=<n>])
 	mkdir -p $(DRC_RPT_DIR)/regular
 	rm -rf $(DRC_RPT_DIR)/regular/$(CELL).klayout.drc
 # The - ignores sak-drc.sh failing on the density rules of a macro without fill, check_drc_regular.py decides
-	-sak-drc.sh -d -k -l regular $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR)/regular $(LAY_DIR)/$(CELL).$(_GDS_EXT)
+	-sak-drc.sh --debug --engine klayout --level regular $(_DRC_JOBS_OPT) --workdir $(DRC_RPT_DIR)/regular $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 	python3 $(SCRIPTS_DIR)/check_drc_regular.py $(DRC_RPT_DIR)/regular/$(CELL).klayout.drc
 .PHONY: klayout-drc-regular
 
 gdscheck-drc: ## Run gdscheck DRC of the CELL cell (usage: make gdscheck-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>])
 	mkdir -p $(DRC_RPT_DIR)
-	sak-drc.sh -d -g -l $(DRC_LEVEL) $(_GDSCHECK_SUITE_OPT) $(_GDSCHECK_DECKS_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
+	sak-drc.sh --debug --engine gdscheck --level $(DRC_LEVEL) $(_GDSCHECK_SUITE_OPT) $(_GDSCHECK_DECKS_OPT) $(_DRC_JOBS_OPT) --workdir $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 .PHONY: gdscheck-drc
 
 gdscheck-drc-all: ## Run gdscheck DRC of all main subcells
@@ -530,7 +530,7 @@ klayout-lvs: ## Run KLayout LVS of the CELL cell (usage: make klayout-lvs [CELL=
 	$(MAKE) klayout-lvs-netlist CELL=$(CELL)
 	mkdir -p $(LVS_RPT_DIR)
 	mkdir -p $(NET_LAY_DIR)
-	sak-lvs.sh -d -k -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(LAY_DIR)/$(CELL).$(_GDS_EXT) -c $(CELL)
+	sak-lvs.sh --debug --engine klayout --workdir $(LVS_RPT_DIR) --schematic $(NET_SCH_DIR)/$(CELL)_klayout.cdl --layout $(LAY_DIR)/$(CELL).$(_GDS_EXT) --cell $(CELL)
 	mv $(LVS_RPT_DIR)/$(CELL).klayout.lvs/$(CELL)_extracted.cir $(NET_LAY_DIR)/$(CELL)_klayout.cir
 .PHONY: klayout-lvs
 
@@ -552,7 +552,7 @@ magic-lvs: ## Run Magic + Netgen LVS of the CELL cell (usage: make magic-lvs [CE
 	mkdir -p $(LVS_RPT_DIR)
 	mkdir -p $(NET_LAY_DIR)
 	$(MAKE) magic-lvs-netlist CELL=$(CELL)
-	sak-lvs.sh -d -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_magic.spice -l $(LAY_DIR)/$(CELL).$(_GDS_EXT) -c $(CELL)
+	sak-lvs.sh --debug --workdir $(LVS_RPT_DIR) --schematic $(NET_SCH_DIR)/$(CELL)_magic.spice --layout $(LAY_DIR)/$(CELL).$(_GDS_EXT) --cell $(CELL)
 	mv $(LVS_RPT_DIR)/$(CELL).magic.lvs/$(CELL).ext.spc $(NET_LAY_DIR)/$(CELL)_magic.ext.spc
 .PHONY: magic-lvs
 # ================================================================================================
@@ -578,7 +578,7 @@ klayout-pex: ## Run Parasitic Extraction with the KPEX 2.5D engine of the CELL c
 	$(MAKE) symbol-pex CELL=$(CELL)
 #	kpex reads the schematic as SPICE, so it gets the CDL netlist, or a dummy schematic for a cell without one.
 	@if [ -f $(XSCHEM_SCH_DIR)/$(CELL).sch ]; then $(MAKE) klayout-lvs-netlist CELL=$(CELL); fi
-	sak-pex.sh -d -k -m $(EXT_MODE) -n $(CELL)_pex -R $(KPEX_REDUCE) -g "$(PEX_SUB_NET)" $(if $(wildcard $(XSCHEM_SCH_DIR)/$(CELL).sch),-S $(NET_SCH_DIR)/$(CELL)_klayout.cdl) -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
+	sak-pex.sh --debug --engine kpex --mode $(EXT_MODE) --name $(CELL)_pex --reduce $(KPEX_REDUCE) --substrate-net "$(PEX_SUB_NET)" $(if $(wildcard $(XSCHEM_SCH_DIR)/$(CELL).sch),--schematic $(NET_SCH_DIR)/$(CELL)_klayout.cdl) --workdir $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 	@if [ -f $(XSCHEM_SCH_DIR)/$(CELL)_pex.sym ]; then \
 		echo "Reordering pins in $(CELL)_klayout_pex_$(EXT_MODE).spice to match $(CELL)_pex.sym..."; \
@@ -638,7 +638,7 @@ klayout-pex-leads: ## Run KPEX on TOP without the coil and the varactor array, f
 magic-pex: ## Run Parasitic Extraction with Magic of the CELL cell (usage: make magic-pex [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>])
 	mkdir -p $(NET_PEX_DIR)
 	$(MAKE) symbol-pex CELL=$(CELL)
-	sak-pex.sh -d -m $(EXT_MODE) -n $(CELL)_pex -c $(CTHRESH) -t $(THRESHOLD) -r $(MINRES) -y $(MINDELAY) -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
+	sak-pex.sh --debug --mode $(EXT_MODE) --name $(CELL)_pex --cap-threshold $(CTHRESH) --res-threshold $(THRESHOLD) --min-res $(MINRES) --min-delay $(MINDELAY) --workdir $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).$(_GDS_EXT)
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
 	rm -f $(NET_PEX_DIR)/pex_$(CELL).tcl
 	@if [ -f $(XSCHEM_SCH_DIR)/$(CELL)_pex.sym ]; then \

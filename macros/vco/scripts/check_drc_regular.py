@@ -17,7 +17,7 @@ DENSITY = re.compile(r"(AFil|GFil)\.g\d*|M\d\.[jk]|TM\d\.[cd]")
 
 def main():
     parser = argparse.ArgumentParser(description="Check a KLayout DRC report at regular level.")
-    parser.add_argument("report_dir", help="folder with the .lyrdb report of sak-drc.sh -k -l regular")
+    parser.add_argument("report_dir", help="folder with the .lyrdb report of sak-drc.sh --engine klayout --level regular")
     args = parser.parse_args()
 
     # sak-drc.sh writes the extra rules, the density and the antenna checks into subfolders of the run folder
