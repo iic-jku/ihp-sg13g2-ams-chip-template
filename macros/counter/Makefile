@@ -37,27 +37,27 @@ CELL ?= $(TOP)
 # Override with: make <target> EXT_MODE=<1|2|3>
 EXT_MODE ?= 3
 
-# Port net that klayout-pex ties the substrate port sub! of the kpex 2.5D netlist to (sak-pex.sh -g), as Magic ties the substrate to VSS. Empty keeps sub! as a port, which <CELL>_pex.sym does not have.
+# Port net that klayout-pex ties the substrate port sub! of the kpex 2.5D netlist to (sak-pex.sh --substrate-net), as Magic ties the substrate to VSS. Empty keeps sub! as a port, which <CELL>_pex.sym does not have.
 # Override with: make klayout-pex PEX_SUB_NET=<net>
 PEX_SUB_NET ?= VSS
 
-# Reduction of the full-RC netlist of klayout-pex (sak-pex.sh -R, only used in EXT_MODE=3; default: ticer): none, floating (merges the floating islands and removes the capacitor-only nodes) or ticer (floating plus TICER node elimination). TICER leaves fewer elements and a faster simulation, and ngspice with KLU can lose the operating point of an unreduced RC netlist (resistors below 1 mOhm).
+# Reduction of the full-RC netlist of klayout-pex (sak-pex.sh --reduce, only used in EXT_MODE=3; default: ticer): none, floating (merges the floating islands and removes the capacitor-only nodes) or ticer (floating plus TICER node elimination). TICER leaves fewer elements and a faster simulation, and ngspice with KLU can lose the operating point of an unreduced RC netlist (resistors below 1 mOhm).
 # Override with: make klayout-pex KPEX_REDUCE=<none|floating|ticer>
 KPEX_REDUCE ?= ticer
 
-# capacitance threshold of magic-pex in fF, smaller capacitors are left out of the netlist (sak-pex.sh -c, used in every EXT_MODE, default: 0.01 = 10 aF)
+# capacitance threshold of magic-pex in fF, smaller capacitors are left out of the netlist (sak-pex.sh --cap-threshold, used in every EXT_MODE, default: 0.01 = 10 aF)
 # Override with: make <target> CTHRESH=<fF>
 CTHRESH ?= 0.01
 
-# full-RC extresist threshold in mOhm (sak-pex.sh -t, only used in EXT_MODE=3; default: 10000 = 10 Ohm)
+# full-RC extresist threshold in mOhm (sak-pex.sh --res-threshold, only used in EXT_MODE=3; default: 10000 = 10 Ohm)
 # Override with: make <target> THRESHOLD=<mOhm>
 THRESHOLD ?= 10000
 
-# full-RC extresist minres in mOhm (sak-pex.sh -r, only used in EXT_MODE=3; default: 1000 = 1 Ohm)
+# full-RC extresist minres in mOhm (sak-pex.sh --min-res, only used in EXT_MODE=3; default: 1000 = 1 Ohm)
 # Override with: make <target> MINRES=<mOhm>
 MINRES ?= 1000
 
-# full-RC extresist mindelay in ps (sak-pex.sh -y, only used in EXT_MODE=3; default: 1; 0 = gate by resistance)
+# full-RC extresist mindelay in ps (sak-pex.sh --min-delay, only used in EXT_MODE=3; default: 1; 0 = gate by resistance)
 # Override with: make <target> MINDELAY=<ps>
 MINDELAY ?= 1
 
@@ -524,7 +524,7 @@ klayout-pex: ## Run Parasitic Extraction with the KPEX 2.5D engine on the final 
 	$(MAKE) symbol-pex CELL=$(CELL)
 #	LibreLane's netlist keeps the standard cells as empty black boxes, so kpex gets their transistors from the CDL of the PDK.
 	{ cat $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/cdl/sg13g2_stdcell.cdl; sed '/^\* Black-box entry/,/^\.ends/d' $(NET_SPICE_DIR)/$(CELL).spice; } > $(NET_PEX_DIR)/$(CELL)_kpex_schematic.spice
-	sak-pex.sh -d -k -m $(EXT_MODE) -n $(CELL)_pex -R $(KPEX_REDUCE) -g "$(PEX_SUB_NET)" -S $(NET_PEX_DIR)/$(CELL)_kpex_schematic.spice -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
+	sak-pex.sh --debug --engine kpex --mode $(EXT_MODE) --name $(CELL)_pex --reduce $(KPEX_REDUCE) --substrate-net "$(PEX_SUB_NET)" --schematic $(NET_PEX_DIR)/$(CELL)_kpex_schematic.spice --workdir $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 	rm -f $(NET_PEX_DIR)/$(CELL)_kpex_schematic.spice
 	@if [ -f $(XSCHEM_SCH_DIR)/$(CELL)_pex.sym ]; then \
@@ -543,7 +543,7 @@ magic-pex: ## Run Parasitic Extraction with Magic on the final GDS (usage: make 
 	fi
 	mkdir -p $(NET_PEX_DIR)
 	$(MAKE) symbol-pex CELL=$(CELL)
-	sak-pex.sh -d -m $(EXT_MODE) -n $(CELL)_pex -c $(CTHRESH) -t $(THRESHOLD) -r $(MINRES) -y $(MINDELAY) -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
+	sak-pex.sh --debug --mode $(EXT_MODE) --name $(CELL)_pex --cap-threshold $(CTHRESH) --res-threshold $(THRESHOLD) --min-res $(MINRES) --min-delay $(MINDELAY) --workdir $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
 	rm -f $(NET_PEX_DIR)/pex_$(CELL).tcl
 	@if [ -f $(XSCHEM_SCH_DIR)/$(CELL)_pex.sym ]; then \

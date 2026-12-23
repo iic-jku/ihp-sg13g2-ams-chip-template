@@ -1864,13 +1864,13 @@ The non-interactive PEX can be run with the following Makefile targets. The `CEL
 
 If not set, it defaults to `EXT_MODE=3`.
 
-In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh -c`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
+In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh --cap-threshold`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
 
 For full-RC extraction (`EXT_MODE=3`), `magic-pex` also exposes the `sak-pex.sh` `extresist` tuning parameters (ignored in `EXT_MODE=1`/`2`):
 
-- `THRESHOLD` - extresist threshold in mOhm (`-t`, default `10000` = 10 Ohm),
-- `MINRES` - extresist minimum resistance in mOhm (`-r`, default `1000` = 1 Ohm),
-- `MINDELAY` - extresist minimum delay in ps (`-y`, default `1`; `0` = gate by resistance).
+- `THRESHOLD` - extresist threshold in mOhm (`--res-threshold`, default `10000` = 10 Ohm),
+- `MINRES` - extresist minimum resistance in mOhm (`--min-res`, default `1000` = 1 Ohm),
+- `MINDELAY` - extresist minimum delay in ps (`--min-delay`, default `1`; `0` = gate by resistance).
 
 ```sh
 make klayout-pex [CELL=<cellname>] [EXT_MODE=<1|2|3>]   # default CELL=inverter_top, default EXT_MODE=3 (full-RC)
@@ -1888,7 +1888,7 @@ Every symbol in this template carries `spectre_format="@name ( @pinlist ) @symna
 :::
 
 ::: {.callout-note}
-[KLayout-PEX (KPEX)](https://github.com/iic-jku/klayout-pex) extracts with its own 2.5D engine, so `klayout-pex` and `magic-pex` are two independent extractions. It runs through `sak-pex.sh -k`, which the image ships from `2026.11` on, and takes much longer than Magic.
+[KLayout-PEX (KPEX)](https://github.com/iic-jku/klayout-pex) extracts with its own 2.5D engine, so `klayout-pex` and `magic-pex` are two independent extractions. It runs through `sak-pex.sh --engine kpex`, whose engine the image ships from `2026.11` on, and takes much longer than Magic.
 :::
 
 ### Post-Layout Simulation {#sec-postlayout}
@@ -3559,22 +3559,22 @@ If the chip fails after a change, the header is the first place to look: it show
 
 #### Step 3: Extracting and comparing
 
-**KLayout** runs `sak-lvs.sh -k`, the PDK's `run_lvs.py` in deep mode, which keeps the hierarchy of the GDS. The option `-J VSS,IOVSS` comes from `config.yaml` through `lvs_top.py sak-args` (Step 4). It extracts devices and nets per cell, pairs the layout cells with the reference subcircuits by name, flattens every cell that has no partner, and compares pair by pair, bottom-up.
+**KLayout** runs `sak-lvs.sh --engine klayout`, the PDK's `run_lvs.py` in deep mode, which keeps the hierarchy of the GDS. The option `--join-nets VSS,IOVSS` comes from `config.yaml` through `lvs_top.py sak-args` (Step 4). It extracts devices and nets per cell, pairs the layout cells with the reference subcircuits by name, flattens every cell that has no partner, and compares pair by pair, bottom-up.
 
-**Magic + Netgen** runs `sak-lvs.sh -m -H`. Magic extracts the GDS hierarchically: a flat chip of several hundred thousand devices is a comparison that does not finish. Netgen then compares cell by cell with the PDK's setup and flattens a cell that does not match before it gives up. Two properties of Magic need a setting in `config.yaml`, which `lvs_top.py sak-args` passes on:
+**Magic + Netgen** runs `sak-lvs.sh --engine magic --hierarchical`. Magic extracts the GDS hierarchically: a flat chip of several hundred thousand devices is a comparison that does not finish. Netgen then compares cell by cell with the PDK's setup and flattens a cell that does not match before it gives up. Two properties of Magic need a setting in `config.yaml`, which `lvs_top.py sak-args` passes on:
 
-- Magic cannot extract IHP's SRAM, because it does not cut a metal line at a separator marker that sits in a child cell. The SRAM is a black box for Netgen (`black_box`, `sak-lvs.sh -B`), compared by its pin names, while KLayout compares it at device level.
-- Magic extracts each cell on its own. Five small cells inside IHP's IO cells get the implant of a shared diffusion from their neighbor, so on their own they show a well tap that ties the output enable of the bidir pads to `vdd`. Magic reads these cells flat (`magic_flatten`, `sak-lvs.sh -F`). KLayout evaluates the implant across cells and sees no short, which is how the two engines found the difference.
+- Magic cannot extract IHP's SRAM, because it does not cut a metal line at a separator marker that sits in a child cell. The SRAM is a black box for Netgen (`black_box`, `sak-lvs.sh --black-box`), compared by its pin names, while KLayout compares it at device level.
+- Magic extracts each cell on its own. Five small cells inside IHP's IO cells get the implant of a shared diffusion from their neighbor, so on their own they show a well tap that ties the output enable of the bidir pads to `vdd`. Magic reads these cells flat (`magic_flatten`, `sak-lvs.sh --flatten`). KLayout evaluates the implant across cells and sees no short, which is how the two engines found the difference.
 
 **The delivery GDS.** `chip_top_logo_fill` is the chip with the logo and thousands of fill cells added. Both engines compare pin names only on the top cell. Below it, Netgen pairs the pins of a cell by their connections, and KLayout names a net only where its label sits. If the delivery GDS held `chip_top` as a cell of its own, two pads of the same type, each wired to the other's core net, would pass, since that chip is the same graph as the right one with two pads exchanged. `ChipFinish.Logo` therefore merges the top cell of `chip_top`, with its routing, pins and labels, into `chip_top_logo_fill`, and both references write the chip under that name. A fill shape that touches a wire of the chip ends up in the comparison as well.
 
 #### Step 4: Reading the verdict
 
-The verdict of the PDK deck is not the verdict here: the deck fails the comparison on the port mismatch that `join` causes (see below). For KLayout, `sak-lvs.sh` therefore reads the `.lvsdb` itself, told by `-J` which port mismatch that is, and `lvs_top.py check` records its exit code with the circuit pairs of the report and each pair that did not match in `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary`. For Magic, `sak-lvs.sh` decides from the Netgen report, and `lvs_top.py check` writes the same file into `<CELL>.magic.lvs/`:
+The verdict of the PDK deck is not the verdict here: the deck fails the comparison on the port mismatch that `join` causes (see below). For KLayout, `sak-lvs.sh` therefore reads the `.lvsdb` itself, told by `--join-nets` which port mismatch that is, and `lvs_top.py check` records its exit code with the circuit pairs of the report and each pair that did not match in `verification/lvs/<CELL>.klayout.lvs/<CELL>.lvs.summary`. For Magic, `sak-lvs.sh` decides from the Netgen report, and `lvs_top.py check` writes the same file into `<CELL>.magic.lvs/`:
 
 ```text
 top-level LVS of chip_top_logo_fill, klayout: PASS
-verdict of sak-lvs.sh -k -J VSS,IOVSS: exit code 0
+verdict of sak-lvs.sh --engine klayout --join-nets VSS,IOVSS: exit code 0
 circuit pairs: 89 Match
 port mismatches inside matched pairs: 1, all accepted by sak-lvs.sh
 devices in the reference, counted flat: 400801
@@ -3591,7 +3591,7 @@ Every circuit pair has to match, among them the pair of the checked cell, and a 
 
 ![The KLayout netlist browser on the `.lvsdb` of the planted defect of the next step (`D` and `RESET_B` of a flip-flop in `counter_top` swapped): `counter_top` and its net `NET17` carry the mismatch mark.](fig/lvs_top/lvs_top_browser.png){#fig-lvs-top-browser}
 
-Inside a matched pair KLayout also records errors, and `sak-lvs.sh` fails on every one except one kind of port mismatch: the net of the joined grounds carries both labels, `IOVSS` and `VSS`, where the reference has one port, which `-J VSS,IOVSS` accepts. A wrong, swapped or missing pad label is a port mismatch of another kind and fails, see the next step.
+Inside a matched pair KLayout also records errors, and `sak-lvs.sh` fails on every one except one kind of port mismatch: the net of the joined grounds carries both labels, `IOVSS` and `VSS`, where the reference has one port, which `--join-nets VSS,IOVSS` accepts. A wrong, swapped or missing pad label is a port mismatch of another kind and fails, see the next step.
 
 #### Step 5: Proving that the check can fail
 
@@ -3599,7 +3599,7 @@ A check that passes is only worth something if a wrong chip fails it. `lvs_top.p
 
 ```sh
 python3 scripts/lvs_top.py netlist --engine klayout --top chip_top --cell chip_top --plant counter_top/_66_:D,RESET_B -o /tmp/planted.cdl
-sak-lvs.sh -k -J VSS,IOVSS -w /tmp/planted -s /tmp/planted.cdl -l layout/chip_top.gds.gz -c chip_top   # must exit 1
+sak-lvs.sh --engine klayout --join-nets VSS,IOVSS --workdir /tmp/planted --schematic /tmp/planted.cdl --layout layout/chip_top.gds.gz --cell chip_top   # must exit 1
 ```
 
 One planted defect per kind of cell, with the KLayout result on `chip_top`:
@@ -3617,7 +3617,7 @@ The last line is no hole in the check. The chip ties every unused SRAM input wit
 
 The pad labels are checked on the delivery GDS itself, with a defect planted in the labels of its top cell. Each of three fails both engines: `clk_PAD` and `rst_n_PAD` swapped, `VSS` and `IOVDD` swapped, and the `clk_PAD` label deleted. KLayout reports a port mismatch such as `'clk_PAD' vs. 'RST_N_PAD'`, Netgen ends with `Top level cell failed pin matching.`
 
-With Magic + Netgen (`lvs_top.py netlist --engine magic --plant ...`, then `sak-lvs.sh -m` with the options of `lvs_top.py sak-args --engine magic` on that file), the flip-flop swap fails too, the swapped pad labels fail pin matching, and the two SRAM swaps end as with KLayout: the `A_CLK` swap fails, the `A_DIN<0>` swap passes. The changed W is subtler: Netgen still ends with `Circuits match uniquely.` and reports the difference only as a property error, which is why `sak-lvs.sh` fails a run on property errors as well.
+With Magic + Netgen (`lvs_top.py netlist --engine magic --plant ...`, then `sak-lvs.sh --engine magic` with the options of `lvs_top.py sak-args --engine magic` on that file), the flip-flop swap fails too, the swapped pad labels fail pin matching, and the two SRAM swaps end as with KLayout: the `A_CLK` swap fails, the `A_DIN<0>` swap passes. The changed W is subtler: Netgen still ends with `Circuits match uniquely.` and reports the difference only as a property error, which is why `sak-lvs.sh` fails a run on property errors as well.
 
 #### What it does not check
 
@@ -3634,9 +3634,9 @@ make magic-pex                            # only chip_top (without logo and fill
 make magic-pex EXT_MODE=3 THRESHOLD=5000 MINRES=500 MINDELAY=2   # full-RC with custom extresist settings
 ```
 
-In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh -c`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
+In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh --cap-threshold`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
 
-For full-RC extraction (`EXT_MODE=3`), `magic-pex` also exposes the `sak-pex.sh` `extresist` tuning parameters `THRESHOLD` (`-t`, default `10000` mOhm), `MINRES` (`-r`, default `1000` mOhm) and `MINDELAY` (`-y`, default `1` ps; `0` = gate by resistance). They are ignored in `EXT_MODE=1`/`2`.
+For full-RC extraction (`EXT_MODE=3`), `magic-pex` also exposes the `sak-pex.sh` `extresist` tuning parameters `THRESHOLD` (`--res-threshold`, default `10000` mOhm), `MINRES` (`--min-res`, default `1000` mOhm) and `MINDELAY` (`--min-delay`, default `1` ps; `0` = gate by resistance). They are ignored in `EXT_MODE=1`/`2`.
 
 As in the macros, `magic-pex` starts by running `make symbol-pex`, which rebuilds [`schematic/xschem/chip_top_pex.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/schematic/xschem/chip_top_pex.sym) from `chip_top.sym` with `type=subcircuit` changed into `type=primitive`, so the PEX symbol always matches the current chip symbol.
 

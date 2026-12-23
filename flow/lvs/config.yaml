@@ -111,14 +111,14 @@ card_edit:
       R1: {w=2.6e-07: w=2e-07}
       R2: {w=2.6e-07: w=2e-07}
 
-# Cells compared by their pin names only, per engine (Magic + Netgen: sak-lvs.sh -B).
+# Cells compared by their pin names only, per engine (Magic + Netgen: sak-lvs.sh --black-box).
 # Magic cannot extract the SRAM: it does not cut a metal line at a separator marker that sits in a child cell, and ext2spice fails on the macro's bus and ! net names.
 # KLayout compares the SRAM at device level.
 black_box:
   magic:
     - RM_IHPSG13_1P_1024x32_c2_bm_bist
 
-# Magic only (sak-lvs.sh -F): cells Magic flattens when it reads the GDS.
+# Magic only (sak-lvs.sh --flatten): cells Magic flattens when it reads the GDS.
 # The small cells inside the IO cells' GateDecode get the pSD implant of a shared diffusion from a neighboring cell.
 # Magic extracts each cell on its own, reads that diffusion as an N-well tap and so shorts the input of sg13g2_io_inv_x1, the output enable of the bidir pads, to vdd.
 magic_flatten:
@@ -128,7 +128,7 @@ magic_flatten:
   - sg13g2_io_nor2_x1
   - sg13g2_io_tie
 
-# Netgen only (sak-lvs.sh -D): Magic writes w and l of a diode in the order of its orientation in the layout, so both netlists get the longer side as w.
+# Netgen only (sak-lvs.sh --diode-models): Magic writes w and l of a diode in the order of its orientation in the layout, so both netlists get the longer side as w.
 diode_wl: [dantenna, dpantenna]
 
-# Netgen only: the setup lines after the PDK setup are in netgen_setup.tcl (sak-lvs.sh -N).
+# Netgen only: the setup lines after the PDK setup are in netgen_setup.tcl (sak-lvs.sh --netgen-setup).
