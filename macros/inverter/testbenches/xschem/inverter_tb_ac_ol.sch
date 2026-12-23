@@ -63,53 +63,47 @@ N 1260 -760 1260 -740 {lab=GND}
 N 1360 -760 1360 -740 {lab=GND}
 N 1120 -940 1120 -880 {lab=VDD}
 N 1120 -800 1120 -740 {lab=GND}
-C {devices/code_shown.sym} 60 -1620 0 0 {name=NGSPICE
+C {devices/code_shown.sym} 60 -1450 0 0 {name=NGSPICE
 only_toplevel=true 
 value="
-* \{% set NL_raw %\}
-
-* \{% endset %\}
-* \{% set NL = NL_raw | replace('*', '') %\}
-* \{\{ NL \}\}.param VDD=\{\{ VDD \}\}
-* \{\{ NL \}\}.temp \{\{ temp \}\}
-* \{\{ NL \}\}.param Cload=\{\{ Cload \}\}
-* \{\{ NL \}\}.options seed=\{\{ seed \}\}
-* \{% if False %\}
+.include ../../../netlist/pex/inverter_magic_pex_3.spice
 .param VDD=1.5
+.param Vcm=VDD/2
 .temp 27
 .param Cload=10p
-* \{% endif %\}
-.param Vcm=VDD/2
 .param Rload=1k
 .options savecurrents klu method=gear reltol=1e-4 abstol=1e-15 gmin=1e-15
 .control
 
 save all
 
+set wr_vecnames
+set wr_singlescale
+
 * User Constants
 let f_min = 0.1
 let f_max = 10G
 let fdc = 1
 
-* \{% if False %\}
 * Operating Point Analysis
 op
 remzerovec
 write @schname\\\\.raw
 set appendwrite
-* \{% endif %\}
 
 * AC Analysis
 ac dec 101 $&const.f_min $&const.f_max
-* \{% if False %\}
 remzerovec
 write @schname\\\\.raw
-* \{% endif %\}
 
-* Open-Loop Gain
+* Plotting
 let Aol = v(vout)/v(vin)		
 let Aol_dB = vdb(Aol)
 let Aol_arg = 180/PI*cphase(Aol)
+
+plot Aol_dB ylabel 'Magnitude'
+plot Aol_arg ylabel 'Phase'
+plot Aol_dB Aol_arg ylabel 'Magnitude, Phase'
 
 * Measurements
 * DC open-loop gain
@@ -130,49 +124,37 @@ meas ac arg_0dB find Aol_arg when Aol_dB=0
 let PM = 180-abs(arg_0dB)
 print PM
 
-* \{% if False %\}
-* Plotting
-plot Aol_dB ylabel 'Magnitude'
-plot Aol_arg ylabel 'Phase'
-plot Aol_dB Aol_arg ylabel 'Magnitude, Phase'
-
 * Write Data
 unset appendwrite
 set wr_vecnames
 set wr_singlescale
 wrdata ../plot_simulations/data/@schname\\\\.txt v(Aol_dB) v(Aol_arg)
-* \{% endif %\}
 
 *quit
 .endc
 "}
-C {devices/launcher.sym} 2210 -1340 0 0 {name=h2
+C {devices/launcher.sym} 1700 -1280 0 0 {name=h2
 descr="Simulate" 
 tclcommand="xschem save; xschem netlist; file mkdir $netlist_dir; write_data [save_params] $netlist_dir/[file rootname [file tail [xschem get current_name]]].save; xschem simulate"
 }
 C {title-3.sym} 0 0 0 0 {name=l2 author="Simon Dorrer" rev=1.0 lock=true}
-C {devices/launcher.sym} 2210 -1220 0 0 {name=h1
+C {devices/launcher.sym} 1700 -1160 0 0 {name=h1
 descr="Load waves" 
 tclcommand="xschem raw_read $netlist_dir/[file rootname [file tail [xschem get current_name]]].raw ac"
 }
-C {devices/launcher.sym} 2210 -1280 0 0 {name=h3
+C {devices/launcher.sym} 1700 -1220 0 0 {name=h3
 descr="Annotate OP" 
 tclcommand="set show_hidden_texts 1; xschem annotate_op"
 }
-C {devices/code_shown.sym} 1640 -1380 0 0 {name=MODEL only_toplevel=true
+C {devices/code_shown.sym} 1960 -1270 0 0 {name=MODEL only_toplevel=true
 format="tcleval( @value )"
 value="
-* \{% if False %\}
 .lib cornerMOSlv.lib mos_tt
 .lib cornerMOShv.lib mos_tt
-* \{% endif %\}
-* \{\{ NL \}\}.lib cornerMOSlv.lib mos_\{\{ corner_mos \}\}
-* \{\{ NL \}\}.lib cornerMOShv.lib mos_\{\{ corner_mos \}\}
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
 .lib cornerDIO.lib dio_tt
-.include [xschem get current_dirname]/../../netlist/pex/inverter_magic_pex_3.spice
 "}
 C {devices/vsource.sym} 1360 -1010 0 0 {name=VDD value=\{VDD\}}
 C {devices/gnd.sym} 1360 -940 0 0 {name=l3 lab=GND}
@@ -184,12 +166,10 @@ C {devices/lab_pin.sym} 940 -840 0 0 {name=l22 sig_type=std_logic lab=vin}
 C {devices/gnd.sym} 1000 -740 0 0 {name=l26 lab=GND}
 C {devices/gnd.sym} 1120 -740 0 0 {name=l1 lab=GND}
 C {vdd.sym} 1120 -940 0 0 {name=l4 lab=VDD}
-C {devices/code_shown.sym} 1640 -1510 0 0 {name=SAVE only_toplevel=true
+C {devices/code_shown.sym} 1640 -1370 0 0 {name=SAVE only_toplevel=true
 format="tcleval( @value )"
 value="
-* \{% if False %\}
 .include [file rootname [file tail [xschem get schname]]].save
-* \{% endif %\}
 "}
 C {capa.sym} 1260 -790 0 0 {name=C1
 m=1

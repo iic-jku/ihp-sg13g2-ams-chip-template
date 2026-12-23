@@ -93,6 +93,7 @@
 │  │  ├─ 📁 datasheets/
 │  │  │  ├─ inverter_corners.yaml
 │  │  │  └─ inverter_mismatch.yaml
+│  │  ├─ 📁 templates/
 │  │  ├─ project.yaml
 │  │  ├─ settings.json
 │  │  └─ xschemrc
@@ -325,7 +326,7 @@ Results are saved to:
 
 ### Chipify Simulations
 
-Runs the [Chipify](https://github.com/iic-jku/chipify) datasheets in `verification/chipify/datasheets/` on the testbenches in `testbenches/xschem/`:
+Runs the [Chipify](https://github.com/iic-jku/chipify) datasheets in `verification/chipify/datasheets/` on the testbench templates in `verification/chipify/templates/`:
 
 | Datasheet | Cases | Testbenches |
 | --- | --- | --- |
@@ -360,10 +361,7 @@ chipify-cli --batch datasheets --only inverter_corners   # one datasheet
 chipify-cli -c inverter_corners.yaml --case 0            # one case, keeps its netlists and logs in out/debug/
 ```
 
-The three testbenches serve both `sim-xschem` and Chipify. Chipify renders the netlist as a Jinja2 template, and the template code sits in ngspice comments, so it does nothing in an interactive run:
-- A line that starts with `* {{ NL }}` becomes active only under Chipify. These lines take the supply, temperature, load, seed, and MOS corner of the case.
-- Everything between `* {% if False %}` and `* {% endif %}` is removed under Chipify: the fixed values, the `.save` file, the raw files, the plots, and the data export.
-- The PEX `.include` in the `MODEL` block gets its absolute path from Xschem. Chipify simulates in a scratch folder and resolves a relative include against the folder of the testbench, not against `simulations/`.
+The templates are copies of `inverter_tb_ac_ol`, `inverter_tb_dc_vout` and `inverter_tb_tran` from `testbenches/xschem/`. Chipify renders each netlist as a Jinja2 template, so the swept values are placeholders: `{{ VDD }}`, `{{ temp }}`, `{{ Cload }}` and `{{ seed }}` in the `NGSPICE` block and the MOS corner `mos_{{ corner_mos }}` in the `MODEL` block. The copies leave out the operating point, the raw files, the plots, the data export, the `.save` file and the spare instances with the PEX `.include`, since Chipify collects the measurements and waveforms itself. When you change one of the three testbenches, carry the change into its template.
 
 
 ### Simulate All

@@ -1,4 +1,4 @@
 {
-  "tb_dir": "../../testbenches/xschem",
+  "tb_dir": "templates",
   "sim_timeout_sec": 60
 }

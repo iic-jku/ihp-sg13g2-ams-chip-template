@@ -70,88 +70,69 @@ N 1080 -820 1080 -760 {lab=GND}
 C {devices/code_shown.sym} 60 -1250 0 0 {name=NGSPICE
 only_toplevel=true 
 value="
-* \{% set NL_raw %\}
-
-* \{% endset %\}
-* \{% set NL = NL_raw | replace('*', '') %\}
-* \{\{ NL \}\}.param VDD=\{\{ VDD \}\}
-* \{\{ NL \}\}.temp \{\{ temp \}\}
-* \{\{ NL \}\}.param Cload=\{\{ Cload \}\}
-* \{\{ NL \}\}.options seed=\{\{ seed \}\}
-* \{% if False %\}
+.include ../../../netlist/pex/inverter_magic_pex_3.spice
 .param VDD=1.5
-.temp 27
-.param Cload=10p
-* \{% endif %\}
 .csparam VDD=VDD
 .param Vcm=VDD/2
 .csparam Vcm=Vcm
+.temp 27
+.param Cload=10p
 .param Rload=1k
 .options savecurrents klu method=gear reltol=1e-3 abstol=1e-15 gmin=1e-15
 .control
 
 save all
 
-* \{% if False %\}
 * Operating Point Analysis
 op
 remzerovec
 write @schname\\\\.raw
 set appendwrite
-* \{% endif %\}
 
 * DC Sweep
 dc Vgsp 0 $&VDD 1m
-* \{% if False %\}
 remzerovec
 write @schname\\\\.raw
-* \{% endif %\}
+set appendwrite
+
+* Plotting
+plot vin vout
 
 * Measurement
 meas dc Vgsp_at_Vcm when vout=Vcm
 print Vgsp_at_Vcm
-
-* \{% if False %\}
-* Plotting
-plot vin vout
 
 * Write Data
 unset appendwrite
 set wr_vecnames
 set wr_singlescale
 wrdata ../plot_simulations/data/@schname\\\\.txt v(vin) v(vout)
-* \{% endif %\}
 
 *quit
 .endc
 "}
-C {devices/launcher.sym} 2230 -1380 0 0 {name=h2
+C {devices/launcher.sym} 1720 -1340 0 0 {name=h2
 descr="Simulate" 
 tclcommand="xschem save; xschem netlist; file mkdir $netlist_dir; write_data [save_params] $netlist_dir/[file rootname [file tail [xschem get current_name]]].save; xschem simulate"
 }
 C {title-3.sym} 0 0 0 0 {name=l2 author="Simon Dorrer" rev=1.0 lock=true}
-C {devices/launcher.sym} 2230 -1260 0 0 {name=h1
+C {devices/launcher.sym} 1720 -1220 0 0 {name=h1
 descr="Load waves" 
 tclcommand="xschem raw_read $netlist_dir/[file rootname [file tail [xschem get current_name]]].raw dc"
 }
-C {devices/launcher.sym} 2230 -1320 0 0 {name=h3
+C {devices/launcher.sym} 1720 -1280 0 0 {name=h3
 descr="Annotate OP" 
 tclcommand="set show_hidden_texts 1; xschem annotate_op"
 }
-C {devices/code_shown.sym} 1660 -1420 0 0 {name=MODEL only_toplevel=true
+C {devices/code_shown.sym} 1960 -1330 0 0 {name=MODEL only_toplevel=true
 format="tcleval( @value )"
 value="
-* \{% if False %\}
 .lib cornerMOSlv.lib mos_tt
 .lib cornerMOShv.lib mos_tt
-* \{% endif %\}
-* \{\{ NL \}\}.lib cornerMOSlv.lib mos_\{\{ corner_mos \}\}
-* \{\{ NL \}\}.lib cornerMOShv.lib mos_\{\{ corner_mos \}\}
 .lib cornerHBT.lib hbt_typ
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
 .lib cornerDIO.lib dio_tt
-.include [xschem get current_dirname]/../../netlist/pex/inverter_magic_pex_3.spice
 "}
 C {devices/vsource.sym} 1320 -1030 0 0 {name=VDD value=\{VDD\}}
 C {devices/gnd.sym} 1320 -960 0 0 {name=l3 lab=GND}
@@ -179,12 +160,10 @@ C {devices/vsource.sym} 960 -810 0 0 {name=Vgsp value=0
 }
 C {inverter.sym} 1080 -860 0 0 {name=x1
 }
-C {devices/code_shown.sym} 1660 -1550 0 0 {name=SAVE only_toplevel=true
+C {devices/code_shown.sym} 1660 -1430 0 0 {name=SAVE only_toplevel=true
 format="tcleval( @value )"
 value="
-* \{% if False %\}
 .include [file rootname [file tail [xschem get schname]]].save
-* \{% endif %\}
 "}
 C {inverter.sym} 1080 -1280 0 0 {name=x2
 spice_ignore=true}

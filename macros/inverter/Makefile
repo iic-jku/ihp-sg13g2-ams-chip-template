@@ -556,7 +556,7 @@ clean: ## Delete all generated files and folders (final, netlists, render, DRC/L
 	rm -rf $(SIM_PLOT_DIR)/data $(SIM_PLOT_DIR)/figures $(SIM_PLOT_DIR)/__pycache__
 	rm -rf $(CACE_DIR)/_runs $(CACE_DIR)/_docs $(CACE_DIR)/netlist $(CACE_DIR)/results
 	rm -rf $(CACE_DIR)/templates/simulations
-	rm -rf $(CHIPIFY_DIR)/out
+	rm -rf $(CHIPIFY_DIR)/out $(CHIPIFY_DIR)/work
 	rm -rf $(SCRIPTS_DIR)/__pycache__ $(LAY_SCRIPTS_DIR)/__pycache__
 .PHONY: clean
 # ================================================================================================
