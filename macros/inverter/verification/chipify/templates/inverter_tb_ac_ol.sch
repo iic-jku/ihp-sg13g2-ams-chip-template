@@ -70,7 +70,7 @@ print PM
 .endc
 "}
 C {title-3.sym} 0 0 0 0 {name=l2 author="Simon Dorrer" rev=1.0 lock=true}
-C {devices/code_shown.sym} 1640 -1270 0 0 {name=MODEL only_toplevel=true
+C {devices/code_shown.sym} 1640 -1450 0 0 {name=MODEL only_toplevel=true
 format="tcleval( @value )"
 value="
 .lib cornerMOSlv.lib mos_\{\{ corner_mos \}\}

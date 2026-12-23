@@ -63,7 +63,7 @@ C {devices/vsource.sym} 980 -790 0 1 {name=vsine spice_ignore=False value="sin(\
 }
 C {devices/lab_pin.sym} 920 -840 0 0 {name=l22 sig_type=std_logic lab=vin}
 C {devices/gnd.sym} 980 -740 0 0 {name=l26 lab=GND}
-C {devices/code_shown.sym} 1630 -1410 0 0 {name=MODEL only_toplevel=true
+C {devices/code_shown.sym} 1630 -1370 0 0 {name=MODEL only_toplevel=true
 format="tcleval( @value )"
 value="
 .lib cornerMOSlv.lib mos_\{\{ corner_mos \}\}

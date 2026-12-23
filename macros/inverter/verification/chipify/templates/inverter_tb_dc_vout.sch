@@ -47,7 +47,7 @@ print Vgsp_at_Vcm
 .endc
 "}
 C {title-3.sym} 0 0 0 0 {name=l2 author="Simon Dorrer" rev=1.0 lock=true}
-C {devices/code_shown.sym} 1660 -1330 0 0 {name=MODEL only_toplevel=true
+C {devices/code_shown.sym} 1660 -1250 0 0 {name=MODEL only_toplevel=true
 format="tcleval( @value )"
 value="
 .lib cornerMOSlv.lib mos_\{\{ corner_mos \}\}
