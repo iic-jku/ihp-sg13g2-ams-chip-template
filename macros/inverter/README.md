@@ -361,7 +361,7 @@ chipify-cli --batch datasheets --only inverter_corners   # one datasheet
 chipify-cli -c inverter_corners.yaml --case 0            # one case, keeps its netlists and logs in out/debug/
 ```
 
-The templates are copies of `inverter_tb_ac_ol`, `inverter_tb_dc_vout` and `inverter_tb_tran` from `testbenches/xschem/`. Chipify renders each netlist as a Jinja2 template, so the swept values are placeholders: `{{ VDD }}`, `{{ temp }}`, `{{ Cload }}` and `{{ seed }}` in the `NGSPICE` block and the MOS corner `mos_{{ corner_mos }}` in the `MODEL` block. The copies leave out the operating point, the raw files, the plots, the data export, the `.save` file and the spare instances with the PEX `.include`, since Chipify collects the measurements and waveforms itself. When you change one of the three testbenches, carry the change into its template.
+The templates are copies of `inverter_tb_ac_ol`, `inverter_tb_dc_vout` and `inverter_tb_tran` from `testbenches/xschem/`. Chipify renders each netlist as a Jinja2 template, so the swept values are placeholders: `{{ VDD }}`, `{{ temp }}`, `{{ Cload }}` and `{{ seed }}` in the `NGSPICE` block and the MOS corner `mos_{{ corner_mos }}` in the `MODEL` block. The copies leave out the operating point, the raw files, the plots, the data export, the `.save` file and the spare instances with the PEX `.include`, since Chipify collects the measurements and waveforms itself. When you change one of the three testbenches, carry the change into its template. To open a template in Xschem, start Xschem in `verification/chipify/` with `xschem templates/<tb>.sch`, so that it reads the `xschemrc` that Chipify uses.
 
 
 ### Simulate All
@@ -744,7 +744,7 @@ The layout scripts run first, so every later step sees what they write, and they
 
 ### Clean
 
-`make clean` deletes all generated files and folders. The sources stay untouched: the schematics, symbols and testbenches, the layout in `layout/`, the scripts, the CACE configuration and templates, the Chipify datasheets and settings, and `render/blender/`. Deleted are:
+`make clean` deletes all generated files and folders. The sources stay untouched: the schematics, symbols and testbenches, the layout in `layout/`, the scripts, the CACE configuration and templates, the Chipify datasheets, templates and settings, and `render/blender/`. Deleted are:
 
 - `final/` (GDS, LEF, Liberty, Verilog stub and current view deliverables)
 - `netlist/` (schematic, layout and PEX netlists)
