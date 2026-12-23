@@ -507,7 +507,7 @@ Initialises and updates the repository submodules (for example [ArtistIC](https:
 make init-submodules
 ```
 
-Run this after cloning the repository, or whenever submodule pointers are updated.
+A clone made with `git clone --recurse-submodules` has them already. Run this after any other clone, or whenever submodule pointers are updated. Without `flow/artistic`, every LibreLane run of the chip stops when it loads its configuration, on the path of `CHIP_FINISH_ARTISTIC_DIR`.
 
 
 ### Lint the Chip RTL
@@ -1212,7 +1212,7 @@ make bondplan VERSION=2.1.0          # stamp another version on the sheet
 
 `TOP` (as `DESIGN_NAME`) and `VERSION` are passed to the flow and printed in the title block (`DIE: CHIP_TOP - V.1.0.0`), so the design name and the version number are maintained in the Makefile only.
 
-The flow ([packaging/scripts/run_bondplan.py](packaging/scripts/run_bondplan.py)) is driven by [packaging/config.yaml](packaging/config.yaml), which holds the full package-pin-to-die-pad `PINOUT` in a LibreLane-style config format. It detects the die bondpads (`Passiv` openings and `TopMetal2.text` labels), places the die in the package cavity, draws the bondwires, bonds the ground only through the cavity (`EPAD_NETS`), and checks wire lengths, crossings, spacing, lead skew and analog guard clearances. Outputs:
+The flow ([packaging/scripts/run_bondplan.py](packaging/scripts/run_bondplan.py)) is driven by [packaging/config.yaml](packaging/config.yaml), which holds the full package-pin-to-die-pad `PINOUT` in a LibreLane-style config format. `PINOUT` and `GUARDED_PINS` name the pads and package pins of this chip: when a change of the `NUM_*_PADS` in `rtl/chip_top.sv` removes a pad that `PINOUT` names, the run stops with `pinout requests 1 x pad '<pad>' but the die has 0`, and a new pad shows only in the `unbonded named pads` line of the log. It detects the die bondpads (`Passiv` openings and `TopMetal2.text` labels), places the die in the package cavity, draws the bondwires, bonds the ground only through the cavity (`EPAD_NETS`), and checks wire lengths, crossings, spacing, lead skew and analog guard clearances. Outputs:
 
 - `packaging/layout/chip_top_bondplan.gds`: the bondplan GDS
 - [packaging/result.md](packaging/result.md): bond report with summary and bond table
@@ -1419,7 +1419,7 @@ make project NAME=<name>             # start the chip <name>
 2. Removes what only makes sense in the template: `tutorial/`, `.github/workflows/quarto-publish.yml`, `doc/ihp-structure-proposals/`, `CITATION.cff`, the content of `release/`, and every block between `template-only` markers in this README, `AGENTS.md`, the `Makefile` and the configuration files. Figures that a remaining file still shows move to `doc/fig/`, and `ToDo.md` starts empty.
 3. Renames `chip_top`, `chip_core` and `chip_logo` to `<name>_top`, `<name>_core` and `<name>_logo`, in file names and in file contents.
 4. Gives this README a new header that records the template version, and deletes itself (`scripts/new_project.py` and the `project` target).
-5. Checks that no old name, no link into a deleted path and no marker is left, runs `reuse lint` when it is installed, and lists what is left for you: the die area, the pad ring and the macro placements in [`flow/librelane/config.yaml`](flow/librelane/config.yaml), the `PINOUT` in [`packaging/config.yaml`](packaging/config.yaml), the chip documentation in [`doc/`](doc/), and the `regression` target once you replace the example macros. When the folder is not named `ihp-sg13g2-<name>`, the list also gives the steps to rename it together with the GitHub repository and `origin`.
+5. Checks that no old name, no link into a deleted path and no marker is left, runs `reuse lint` when it is installed, and lists what is left for you: the die area, the pad ring and the macro placements in [`flow/librelane/config.yaml`](flow/librelane/config.yaml), the `PINOUT` and `GUARDED_PINS` in [`packaging/config.yaml`](packaging/config.yaml), the loads of the current budget [`flow/current_density/chip_top.yaml`](flow/current_density/chip_top.yaml), the chip documentation in [`doc/`](doc/), and the `regression` target and the netlists in [`flow/lvs/config.yaml`](flow/lvs/config.yaml) once you replace the example macros. When the folder is not named `ihp-sg13g2-<name>`, the list also gives the steps to rename it together with the GitHub repository and `origin`.
 
 Review the result, commit it and build the new chip:
 

@@ -38,7 +38,8 @@ IDENTITY_FILES = [
 
 NEXT_STEPS = [
     "flow/librelane/config.yaml: DIE_AREA, the pad ring and the MACROS placements",
-    "packaging/config.yaml: the PINOUT map",
+    "packaging/config.yaml: the PINOUT map and GUARDED_PINS, which name the package pins of the template pads",
+    "flow/current_density/: the loads of the current budget, the currents of the template chip, each with the source to rerun",
     "doc/specifications.md, doc/pinout.md, doc/floorplan.md and the description in README.md",
     "the regression target in the Makefile tests the counter and inverter macros, point it at your own macros once you replace them",
     "flow/lvs/config.yaml: the netlists of your own macros for the top-level LVS, once you replace the example macros",
