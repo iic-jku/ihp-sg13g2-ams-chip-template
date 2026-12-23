@@ -1151,24 +1151,18 @@ The `dc {Vcm}` part biases the input at the switching threshold $V_\mathrm{cm} =
 .lib cornerRES.lib res_typ
 .lib cornerCAP.lib cap_typ
 .lib cornerDIO.lib dio_tt
-.include [xschem get current_dirname]/../../netlist/pex/inverter_magic_pex_3.spice
 ```
 
 The bare file names work because the container points Ngspice at the `.spiceinit` of the active PDK (`$PDK_ROOT/$PDK/libs.tech/ngspice/.spiceinit`), which adds the PDK model directory to the Ngspice source path and loads the compiled PSP OSDI models. To simulate a different process corner, replace `mos_tt` with, for example, `mos_ss` or `mos_ff`.
 
-The `.include` line loads the extracted PEX netlist from [`netlist/pex/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/pex/), which defines the subcircuit `inverter_pex`. Xschem replaces the Tcl expression with the folder of the testbench when it writes the netlist, so the path holds in whichever folder Ngspice runs. The subcircuit is not used while `x1` is active, but it must be present for the post-layout swap in @sec-postlayout. The extracted netlists are tracked in the repository, so a fresh clone simulates right away, and `make magic-pex CELL=inverter` refreshes them (see @sec-pex).
-
-::: {.callout-note}
-The code blocks also contain comment lines such as `* {% if False %}` and `* {{ NL }}.temp {{ temp }}`. They are for the corner sweeps with Chipify and have no effect in an interactive run. The listings in this section leave them out, @sec-chipify-testbench explains them.
-:::
-
 **5. The control block.** A second `code_shown.sym` block named `NGSPICE` contains the parameters, simulator options, and the `.control` section:
 
 ```spice
+.include ../../../netlist/pex/inverter_magic_pex_3.spice
 .param VDD=1.5
+.param Vcm=VDD/2
 .temp 27
 .param Cload=10p
-.param Vcm=VDD/2
 .param Rload=1k
 .options savecurrents klu method=gear reltol=1e-4 abstol=1e-15 gmin=1e-15
 .control
@@ -1195,6 +1189,7 @@ write @schname.raw
 
 Read it top to bottom:
 
+- The `.include` line loads the extracted PEX netlist from [`netlist/pex/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/pex/), which defines the subcircuit `inverter_pex`. It is not used while `x1` is active, but it must be present for the post-layout swap in @sec-postlayout. The extracted netlists are tracked in the repository, so a fresh clone simulates right away, and `make magic-pex CELL=inverter` refreshes them (see @sec-pex).
 - The `.param` lines define the supply, the input bias, and the load as parameters, so one edit changes the whole testbench. The `.temp` line sets the simulation temperature in °C. It is an Ngspice directive of its own, not a parameter.
 - The `.options` line selects the KLU sparse solver and tightens the tolerances for a clean ac result.
 - Inside `.control`, first an operating point analysis (`op`) runs and its result is written to the `.raw` file. This is what **Annotate OP** reads.
@@ -1385,7 +1380,7 @@ The inverter of this template has no PyOPUS setup: with its input biased at a fi
 
 ## Corner and Mismatch Sweeps (Chipify) {#sec-chipify}
 
-[Chipify](https://github.com/iic-jku/chipify) sweeps the Xschem testbenches of @sec-tb-ac over a grid of parameters, runs the cases in parallel on all CPU cores, checks the measurements against limits, and keeps the waveforms of every case. A YAML file, the *datasheet*, lists the parameters, the testbenches and the limits.
+[Chipify](https://github.com/iic-jku/chipify) sweeps Xschem testbenches, here copies of three testbenches of @sec-tb-ac, over a grid of parameters, runs the cases in parallel on all CPU cores, checks the measurements against limits, and keeps the waveforms of every case. A YAML file, the *datasheet*, lists the parameters, the testbenches and the limits.
 
 ```sh
 cd macros/inverter
@@ -1399,9 +1394,10 @@ The project folder is [`verification/chipify/`](https://github.com/iic-jku/ihp-s
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | [`datasheets/inverter_corners.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/verification/chipify/datasheets/inverter_corners.yaml) | 45 process, supply and temperature corners over the ac, dc and transient testbenches. |
 | [`datasheets/inverter_mismatch.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/verification/chipify/datasheets/inverter_mismatch.yaml) | 200 mismatch seeds in the typical corner over the ac and dc testbenches. |
+| [`templates/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/verification/chipify/templates/) | `inverter_tb_ac_ol`, `inverter_tb_dc_vout` and `inverter_tb_tran` as Chipify templates (see @sec-chipify-testbench). |
 | `project.yaml`                                    | Project name and the order of the datasheets.                                            |
-| `settings.json`                                   | Path to the testbenches (`tb_dir`) and the time limit of a case in seconds.              |
-| `xschemrc`                                        | Read when Chipify netlists a testbench. It sources the `xschemrc` of `schematic/xschem/`, so `inverter.sym` is found. |
+| `settings.json`                                   | Folder of the templates (`tb_dir`) and the time limit of a case in seconds.              |
+| `xschemrc`                                        | Read when Chipify netlists a template. It sources the `xschemrc` of `schematic/xschem/`, so `inverter.sym` is found. |
 | `out/`                                            | All results, git-ignored.                                                                |
 
 ### The Datasheet {#sec-chipify-datasheet}
@@ -1432,15 +1428,43 @@ tests:
 ```
 
 - `parameters` is the grid. Chipify simulates every combination, here $5 \cdot 3 \cdot 3 = 45$ cases. The first value of each list is the nominal one, so case 0 is the nominal case.
-- Each entry below `tests` is a testbench in `testbenches/xschem/`, named without `.sch`.
+- Each entry below `tests` is a template in `templates/`, named without `.sch`.
 - A measurement such as `Adc_ol_dB` is an Ngspice vector that the testbench computes with `meas` or `let`. With `min` or `max` it is a specification, without them it is only recorded. The two limits are those of the CACE datasheet.
 - `ac_signals`, `dc_signals` and `transient_signals` are the waveforms to keep.
 
 The mismatch datasheet sets `corner_mos: [tt_mismatch]` and `seed: range(1, 201)`, and leaves the transient testbench out. Both datasheets end with a `reports:` block that lists the plots and the PDF report.
 
-### One Testbench for Both Uses {#sec-chipify-testbench}
+### The Testbench Templates {#sec-chipify-testbench}
 
-Chipify renders the netlist of a testbench as a [Jinja2](https://jinja.palletsprojects.com/) template, once per case. The testbenches also have to run from the **Simulate** button, so all template code sits in Ngspice comments. These are the first lines of the `NGSPICE` block in `inverter_tb_ac_ol.sch`:
+Chipify renders the netlist of a testbench as a [Jinja2](https://jinja.palletsprojects.com/) template, once per case. The templates in `templates/` are copies of the testbenches of @sec-tb-ac in which the swept values are placeholders. In `inverter_tb_ac_ol.sch` these are the first lines of the `NGSPICE` block:
+
+```spice
+.param VDD={{ VDD }}
+.temp {{ temp }}
+.param Cload={{ Cload }}
+.options seed={{ seed }}
+```
+
+and the MOS corner in the `MODEL` block:
+
+```spice
+.lib cornerMOSlv.lib mos_{{ corner_mos }}
+.lib cornerMOShv.lib mos_{{ corner_mos }}
+```
+
+Each placeholder is a parameter of the datasheet, and Chipify writes the value of the case in its place. The analysis and the measurements are those of the interactive testbench. A template leaves out what only an interactive run needs: the operating point, the raw files, the plots, the `wrdata` export, the `SAVE` block, the launchers, the graphs, and the spare instances `x2` and `x3` with the PEX `.include`. Like the CACE templates of @sec-cace, a template does not simulate from Xschem, since Ngspice cannot read the placeholders. When you change one of the three testbenches, carry the change into its template.
+
+In the `.sch` file every brace is written as `\{` or `\}`, because Xschem delimits its attributes with braces. Type them that way when you edit a block.
+
+Chipify adds the lines that read out the measurements and waveforms to the first `.control` block. Three rules follow for a template of your own:
+
+1. Chipify writes the waveforms from the first plot of each analysis type (`ac1`, `dc1` and `tran1`), so run the analysis whose waveforms the datasheet keeps first. An `op` adds the plot `op1` and does not shift these names. The templates leave it out, because no measurement needs it.
+2. Every measurement in the datasheet has to exist as a vector at the end of the `.control` block. One that is missing turns the case into an error.
+3. Chipify simulates in a scratch folder and resolves a relative path with a folder in an `.include` or `.lib` line against the folder of the template, not against `simulations/`. Write such a path relative to the template, or let Xschem write an absolute one as in @sec-chipify-merged.
+
+### One Testbench for Both Uses {#sec-chipify-merged}
+
+The templates keep the testbenches of @sec-tb-ac simple, at the price of a second copy to keep in step. To keep one testbench for both uses instead, put the template code into Ngspice comments, so that the testbench still runs from the **Simulate** button. @fig-inverter-chipify-merged shows `inverter_tb_ac_ol` in this form, and these are the first lines of its `NGSPICE` block:
 
 ```spice
 * {% set NL_raw %}
@@ -1460,15 +1484,12 @@ Chipify renders the netlist of a testbench as a [Jinja2](https://jinja.palletspr
 
 - **Lines only for Chipify** start with `* {{ NL }}`. `NL` holds a line break, so `* {{ NL }}.param VDD={{ VDD }}` renders to a lone `*` and, on the next line, `.param VDD=1.4`. For Ngspice alone the whole line stays a comment.
 - **Lines only for interactive runs** sit between `* {% if False %}` and `* {% endif %}`, which Jinja2 removes. Besides the fixed values these are the typical corner in the `MODEL` block, the `SAVE` block, the raw files, the plots and the `wrdata` export.
-- **All other lines** are shared, above all the analysis and the measurements, so both uses give the same numbers.
+- **All other lines** are shared, above all the analysis and the measurements.
+- **The PEX `.include`** moves to the end of the `MODEL` block as `.include [xschem get current_dirname]/../../netlist/pex/inverter_magic_pex_3.spice`. Xschem writes an absolute path there, while the relative path of @sec-tb-ac would point to a wrong folder under Chipify (rule 3).
 
-In the `.sch` file every brace is written as `\{` or `\}`, because Xschem delimits its attributes with braces. Type them that way when you edit the block.
+![`inverter_tb_ac_ol` as one testbench for interactive runs and Chipify, with the template code in Ngspice comments of the `NGSPICE` and `MODEL` blocks.](fig/inverter_top/inverter_tb_ac_ol_chipify_schematic.svg){#fig-inverter-chipify-merged}
 
-Chipify adds the lines that read out the measurements and waveforms to the first `.control` block. Three rules follow for a testbench of your own:
-
-1. Use one analysis per testbench and keep `op` in an interactive-only part, since Chipify reads the waveforms from the plots `ac1`, `dc1` and `tran1`.
-2. Every measurement in the datasheet has to exist as a vector at the end of the `.control` block. One that is missing turns the case into an error.
-3. Leave relative paths with a folder out of the `.include` lines. Chipify simulates in a scratch folder and resolves such a path against the folder of the testbench, even in an interactive-only part. The `MODEL` block shows the way around it, see @sec-tb-ac.
+With `tb_dir` in `settings.json` set to `../../testbenches/xschem`, Chipify reads such testbenches directly. A deleted comment line still passes an interactive run and breaks only the Chipify run, so run `make sim-chipify` after every edit of such a testbench.
 
 ### Results {#sec-chipify-results}
 
@@ -1500,8 +1521,8 @@ chipify-cli -c inverter_corners.yaml --case 0
 
 Both tools run Ngspice on Xschem testbenches and check limits. The mismatch sweep is part of both on purpose, so you can compare them: with the seeds of CACE, Chipify gives the same gain range as CACE, $29.97\,\mathrm{dB}$ to $32.10\,\mathrm{dB}$.
 
-- **CACE** has testbench templates of its own in `verification/cace/templates/`, adds a Monte Carlo sweep of the process, and writes the summary table that is tracked in the repository.
-- **Chipify** uses the testbenches you simulate interactively, sweeps the temperature and the supply together with the process corners, and keeps the waveforms of every case for the plots and the GUI.
+- **CACE** writes its templates with placeholders of its own (`CACE{vdd}`), adds a Monte Carlo sweep of the process, and writes the summary table that is tracked in the repository.
+- **Chipify** uses Jinja2 placeholders, which can also sit in the interactive testbench (@sec-chipify-merged), sweeps the temperature and the supply together with the process corners, and keeps the waveforms of every case for the plots and the GUI.
 
 ## Transistor Sizing {#sec-sizing}
 
@@ -1875,10 +1896,8 @@ Now we close the loop and simulate the extracted layout in the same testbenches.
 1. Open a testbench, for example `inverter_tb_ac_ol.sch`.
 2. Select the active instance `x1` (`inverter.sym`) and press `Shift + T` to set its `spice_ignore` flag. It is now excluded from the netlist.
 3. Select the spare instance `x3` (`inverter_pex.sym`), move it with `m` onto the position of `x1`, and press `Shift + T` to activate it. Its pins land on the same wires, so nothing else changes.
-4. The `.include` line at the end of the `MODEL` block, which names `inverter_magic_pex_3.spice`, now supplies the subcircuit definition. If you extracted with a different `EXT_MODE` or with KLayout, adapt the file name (for example `inverter_klayout_pex_3.spice`).
+4. The `.include ../../../netlist/pex/inverter_magic_pex_3.spice` line at the top of the control block now supplies the subcircuit definition. If you extracted with a different `EXT_MODE` or with KLayout, adapt the file name (for example `inverter_klayout_pex_3.spice`).
 5. Re-run the simulation with `Ctrl` + click on **Simulate**.
-
-Chipify reads the same testbenches, so `make sim-chipify` (see @sec-chipify) sweeps the extracted view as well while `x3` is active.
 
 The same swap works in `inverter_top_tb_tran.sch` with `inverter_top_pex.sym` and `inverter_top_magic_pex_3.spice`, which is the post-layout view that `make all` refreshes before it simulates (see @sec-full-analog-flow).
 
