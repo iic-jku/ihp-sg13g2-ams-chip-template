@@ -87,6 +87,8 @@ macro: ## Start a new macro as a renamed copy of an existing one (usage: make ma
 	done
 	@echo "Replacing $(FROM), $(_FROM_TITLE) and $(_FROM_UPPER) inside the files ..."
 	@grep -rIlZ $(_KEEP) $(_FROM_ANY) $(NAME) | xargs -0 -r sed -i $(_RENAME)
+# Surfer reads a wave view only with its field display_item_ref_counter, which the replace pass renames when FROM is counter
+	@find $(NAME) -name '*.surf.ron' -exec sed -i 's/display_item_ref_$(NAME)/display_item_ref_$(FROM)/' {} +
 	@if ls $(NAME)/layout/*.gds >/dev/null 2>&1; then \
 		echo "Renaming the cells inside the GDS files ..."; \
 		klayout -b -r $(SCRIPTS_DIR)/rename_gds_cells.py -rd layout=$(NAME)/layout -rd old=$(FROM) -rd new=$(NAME) || exit 1; \
@@ -96,11 +98,11 @@ macro: ## Start a new macro as a renamed copy of an existing one (usage: make ma
 	@grep -rIl --include='*.md' --include='*.ipynb' $(_FROM_ANY) $(NAME) | sed 's/^/  /' | grep . || echo '  none'
 	@echo "Still carrying '$(FROM)' after the rename:"
 	@left=$$( if echo '$(NAME)' | grep -q '$(FROM)'; then \
-			grep -rIl $(_KEEP) $(_FROM_ANY) $(NAME) | while IFS= read -r f; do \
+			grep -rIl $(_KEEP) --exclude='*.surf.ron' $(_FROM_ANY) $(NAME) | while IFS= read -r f; do \
 				sed -e 's/$(NAME)//g' -e 's/$(_NAME_TITLE)//g' -e 's/$(_NAME_UPPER)//g' "$$f" | grep -q $(_FROM_ANY) && echo "  $$f"; \
 			done; \
 		else \
-			grep -rIl $(_KEEP) $(_FROM_ANY) $(NAME) | sed 's/^/  /'; \
+			grep -rIl $(_KEEP) --exclude='*.surf.ron' $(_FROM_ANY) $(NAME) | sed 's/^/  /'; \
 		fi; true ); \
 	echo "$${left:-  none}"
 	@echo ''

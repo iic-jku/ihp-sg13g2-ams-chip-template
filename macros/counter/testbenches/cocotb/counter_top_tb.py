@@ -7,7 +7,7 @@
 import os
 import random
 import re
-from collections import Counter
+from collections import defaultdict
 from pathlib import Path
 
 import cocotb
@@ -51,7 +51,8 @@ class Scoreboard:
 
     def __init__(self):
         self.value = 0  # model of counter_value_o
-        self.coverage = Counter()
+        # Not the counting class of collections, whose name make macro renames along with the macro
+        self.coverage = defaultdict(int)
 
     def check(self, value):
         """Compare the output of the DUT with the model."""
