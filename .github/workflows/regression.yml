@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 360
     container:
       # IIC-OSIC-TOOLS ships the complete toolchain the regression exercises
-      # (xschem, ngspice, cace, magic, klayout, yosys, verilator, icarus,
+      # (xschem, ngspice, cace, chipify, magic, klayout, yosys, verilator, icarus,
       # cocotb, librelane, ...) together with the IHP SG13G2 PDK.
       image: hpretl/iic-osic-tools:latest
       options: --user root
@@ -80,7 +80,7 @@ jobs:
       - name: Show tool environment
         run: |
           echo "PDK=$PDK  PDK_ROOT=$PDK_ROOT"
-          for tool in xschem ngspice cace magic klayout yosys verilator iverilog librelane; do
+          for tool in xschem ngspice cace chipify-cli magic klayout yosys verilator iverilog librelane; do
             echo "$tool -> $(command -v "$tool" || echo NOT FOUND)"
           done
           ls "$PDK_ROOT" || true

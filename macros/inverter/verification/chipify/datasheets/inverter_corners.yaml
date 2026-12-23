@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
+description: Process, supply and temperature corners of one inverter channel
+
+# The first value of each list is the nominal one, so case 0 is the nominal case
+parameters:
+  corner_mos: [tt, ss, ff, sf, fs]
+  VDD: [1.5, 1.4, 1.6]
+  temp: [27, -40, 100]
+  Cload: ['10p']
+  seed: [1]  # only used by the mismatch corners
+
+tests:
+  inverter_tb_ac_ol:
+    Adc_ol_dB: {min: 3, unit: dB}
+    fc: {min: 1000000, unit: Hz}
+    UGB: {unit: Hz}
+    PM: {unit: deg}
+    ac_signals: [vout]
+  inverter_tb_dc_vout:
+    Vgsp_at_Vcm: {unit: V}
+    dc_signals: [vin, vout]
+  inverter_tb_tran:
+    vout_pp: {unit: V}
+    transient_signals: [vin, vout]
+
+reports:
+  formats: [svg]
+  pdf: true
+  plots:
+    - {type: corner_yield, name: yield_corners, x: temp, y: corner_mos}
+    - {type: scatter, name: Adc_ol_dB_vs_temp, x: temp, y: Adc_ol_dB}
+    - {type: dc, name: vout_corners, signals: [vout], group: corner_mos, runs: all_valid}
+    - {type: bode, name: bode_corners, signals: [vout], group: corner_mos, runs: all_valid}

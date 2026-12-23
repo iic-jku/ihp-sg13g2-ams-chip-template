@@ -286,6 +286,9 @@
         <mxCell id="adv-1-fXFsJMirC1D8KB-1" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;VACASK&lt;/b&gt;&lt;/font&gt;" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;fontSize=20;fillColor=#d5e8d4;strokeColor=#82b366;sketch=0;curveFitting=1;jiggle=2;verticalAlign=middle;" parent="1" vertex="1">
           <mxGeometry x="-200" y="520" width="160" height="40" as="geometry" />
         </mxCell>
+        <mxCell id="chipify-1" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;Chipify&lt;/b&gt;&lt;/font&gt;" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;fontSize=20;fillColor=#d5e8d4;strokeColor=#82b366;sketch=0;curveFitting=1;jiggle=2;verticalAlign=middle;" parent="1" vertex="1">
+          <mxGeometry x="-200" y="560" width="160" height="40" as="geometry" />
+        </mxCell>
         <mxCell id="xXsUKCN9qZsC4wc7F6m8-1" value="EMS" style="rounded=1;whiteSpace=wrap;html=1;fontSize=20;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=3;shadow=0;sketch=0;curveFitting=1;jiggle=2;fontStyle=1;verticalAlign=middle;" parent="1" vertex="1">
           <mxGeometry x="-200" y="680" width="80" height="40" as="geometry" />
         </mxCell>

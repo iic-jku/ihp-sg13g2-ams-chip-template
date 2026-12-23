@@ -126,6 +126,7 @@ NET_SCH_DIR     := netlist/schematic
 NET_LAY_DIR     := netlist/layout
 NET_PEX_DIR     := netlist/pex
 CACE_DIR        := verification/cace
+CHIPIFY_DIR     := verification/chipify
 LVS_RPT_DIR     := verification/lvs
 DRC_RPT_DIR     := verification/drc
 VIA_RPT_DIR     := verification/via_redundancy
@@ -207,12 +208,21 @@ sim-cace: ## Run CACE simulations and collect the summary and result plots
 	rm -rf _runs _docs netlist
 .PHONY: sim-cace
 
+sim-chipify: ## Run the Chipify corner and mismatch sweeps, write their reports and fail on a missed limit
+	cd $(CHIPIFY_DIR) && chipify-cli --batch datasheets --reports --strict
+.PHONY: sim-chipify
+
+sim-view-chipify: ## Open the Chipify results in its GUI (needs the VNC/X11 desktop)
+	cd $(CHIPIFY_DIR) && chipify
+.PHONY: sim-view-chipify
+
 sim-all: ## Simulate the macro
 	$(MAKE) sim-xschem TB=inverter_tb_ac_ol
 	$(MAKE) sim-xschem TB=inverter_tb_tran
 	$(MAKE) sim-xschem TB=inverter_tb_dc_vout
 	$(MAKE) sim-xschem TB=inverter_top_tb_tran
 	$(MAKE) sim-cace
+	$(MAKE) sim-chipify
 .PHONY: sim-all
 # ================================================================================================
 
@@ -537,7 +547,7 @@ all: ## Generate the layouts (unless LAYOUT_SOURCE=manual), verify, build and si
 
 
 # Clean Target
-clean: ## Delete all generated files and folders (final, netlists, render, DRC/LVS reports, simulation and CACE outputs)
+clean: ## Delete all generated files and folders (final, netlists, render, DRC/LVS reports, simulation, CACE and Chipify outputs)
 	rm -rf $(GDS_DIR) $(LEF_DIR) $(LIB_DIR) $(VH_DIR) $(CURRENT_DIR)
 	rm -rf $(NET_SCH_DIR) $(NET_LAY_DIR) $(NET_PEX_DIR)
 	rm -rf $(RENDER_IMG_DIR)
@@ -546,6 +556,7 @@ clean: ## Delete all generated files and folders (final, netlists, render, DRC/L
 	rm -rf $(SIM_PLOT_DIR)/data $(SIM_PLOT_DIR)/figures $(SIM_PLOT_DIR)/__pycache__
 	rm -rf $(CACE_DIR)/_runs $(CACE_DIR)/_docs $(CACE_DIR)/netlist $(CACE_DIR)/results
 	rm -rf $(CACE_DIR)/templates/simulations
+	rm -rf $(CHIPIFY_DIR)/out
 	rm -rf $(SCRIPTS_DIR)/__pycache__ $(LAY_SCRIPTS_DIR)/__pycache__
 .PHONY: clean
 # ================================================================================================
