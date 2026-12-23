@@ -87,8 +87,8 @@ macro: ## Start a new macro as a renamed copy of an existing one (usage: make ma
 	done
 	@echo "Replacing $(FROM), $(_FROM_TITLE) and $(_FROM_UPPER) inside the files ..."
 	@grep -rIlZ $(_KEEP) $(_FROM_ANY) $(NAME) | xargs -0 -r sed -i $(_RENAME)
-# Surfer reads a wave view only with its field display_item_ref_counter, which the replace pass renames when FROM is counter
-	@find $(NAME) -name '*.surf.ron' -exec sed -i 's/display_item_ref_$(NAME)/display_item_ref_$(FROM)/' {} +
+# Surfer reads a wave view only with its field display_item_ref_counter, which the replace pass renames when FROM is part of that name
+	@find $(NAME) -name '*.surf.ron' -exec sed -i 's/display_item_ref_[A-Za-z0-9_]*:/display_item_ref_counter:/' {} +
 	@if ls $(NAME)/layout/*.gds >/dev/null 2>&1; then \
 		echo "Renaming the cells inside the GDS files ..."; \
 		klayout -b -r $(SCRIPTS_DIR)/rename_gds_cells.py -rd layout=$(NAME)/layout -rd old=$(FROM) -rd new=$(NAME) || exit 1; \
