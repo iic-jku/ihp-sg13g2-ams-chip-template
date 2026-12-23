@@ -1436,7 +1436,7 @@ The mismatch datasheet sets `corner_mos: [tt_mismatch]` and `seed: range(1, 201)
 
 ### The Testbench Templates {#sec-chipify-testbench}
 
-Chipify renders the netlist of a testbench as a [Jinja2](https://jinja.palletsprojects.com/) template, once per case. The templates in `templates/` are copies of the testbenches of @sec-tb-ac in which the swept values are placeholders. In `inverter_tb_ac_ol.sch` these are the first lines of the `NGSPICE` block:
+Chipify renders the netlist of a testbench as a [Jinja2](https://jinja.palletsprojects.com/) template, once per case. The templates in `templates/` are copies of the testbenches of @sec-tb-ac in which the swept values are placeholders. @fig-inverter-chipify-template shows the template of `inverter_tb_ac_ol`, and these are the first lines of its `NGSPICE` block:
 
 ```spice
 .param VDD={{ VDD }}
@@ -1451,6 +1451,8 @@ and the MOS corner in the `MODEL` block:
 .lib cornerMOSlv.lib mos_{{ corner_mos }}
 .lib cornerMOShv.lib mos_{{ corner_mos }}
 ```
+
+![Chipify template `inverter_tb_ac_ol` in `verification/chipify/templates/`, with the swept values as placeholders in the `NGSPICE` and `MODEL` blocks.](fig/inverter_top/inverter_tb_ac_ol_chipify_template_schematic.svg){#fig-inverter-chipify-template}
 
 Each placeholder is a parameter of the datasheet, and Chipify writes the value of the case in its place. The analysis and the measurements are those of the interactive testbench. A template leaves out what only an interactive run needs: the operating point, the raw files, the plots, the `wrdata` export, the `SAVE` block, the launchers, the graphs, and the spare instances `x2` and `x3` with the PEX `.include`. Like the CACE templates of @sec-cace, a template does not simulate from Xschem, since Ngspice cannot read the placeholders. When you change one of the three testbenches, carry the change into its template. To open a template, start Xschem in `verification/chipify/` with `xschem templates/inverter_tb_ac_ol.sch`, since Chipify starts Xschem there and reads the `xschemrc` of that folder.
 
@@ -1487,7 +1489,7 @@ The templates keep the testbenches of @sec-tb-ac simple, at the price of a secon
 - **All other lines** are shared, above all the analysis and the measurements.
 - **The PEX `.include`** moves to the end of the `MODEL` block as `.include [xschem get current_dirname]/../../netlist/pex/inverter_magic_pex_3.spice`. Xschem writes an absolute path there, while the relative path of @sec-tb-ac would point to a wrong folder under Chipify (rule 3).
 
-![`inverter_tb_ac_ol` as one testbench for interactive runs and Chipify, with the template code in Ngspice comments of the `NGSPICE`, `MODEL` and `SAVE` blocks.](fig/inverter_top/inverter_tb_ac_ol_chipify_schematic.svg){#fig-inverter-chipify-merged}
+![`inverter_tb_ac_ol` as one testbench for interactive runs and Chipify, with the template code in Ngspice comments of the `NGSPICE`, `MODEL` and `SAVE` blocks.](fig/inverter_top/inverter_tb_ac_ol_chipify_merged_schematic.svg){#fig-inverter-chipify-merged}
 
 With `tb_dir` in `settings.json` set to `../../testbenches/xschem`, Chipify reads such testbenches directly. A deleted comment line still passes an interactive run and breaks only the Chipify run, so run `make sim-chipify` after every edit of such a testbench.
 
