@@ -7,7 +7,8 @@ current_design counter_top
 ###############################################################################
 create_clock -name clock_i -period 20.0000 [get_ports {clock_i}]
 set_clock_transition 0.1500 [get_clocks {clock_i}]
-set_clock_uncertainty 0.2500 clock_i
+set_clock_uncertainty -setup 0.2500 clock_i
+set_clock_uncertainty -hold 0.1000 clock_i
 set_propagated_clock [get_clocks {clock_i}]
 set_input_delay 4.0000 -clock [get_clocks {clock_i}] -add_delay [get_ports {enable_i}]
 set_input_delay 4.0000 -clock [get_clocks {clock_i}] -add_delay [get_ports {reset_n_i}]

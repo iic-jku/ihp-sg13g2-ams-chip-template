@@ -79,8 +79,6 @@ module counter_top (clock_i,
  wire net33;
  wire net34;
  wire net35;
- wire net36;
- wire net37;
 
  sg13g2_decap_8 FILLER_0_0 (.VDD(VDD),
     .VSS(VSS));
@@ -720,7 +718,9 @@ module counter_top (clock_i,
     .VSS(VSS));
  sg13g2_decap_8 FILLER_15_0 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_4 FILLER_15_107 (.VDD(VDD),
+ sg13g2_decap_4 FILLER_15_105 (.VDD(VDD),
+    .VSS(VSS));
+ sg13g2_fill_2 FILLER_15_109 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_15_114 (.VDD(VDD),
     .VSS(VSS));
@@ -808,6 +808,8 @@ module counter_top (clock_i,
     .VSS(VSS));
  sg13g2_decap_4 FILLER_15_90 (.VDD(VDD),
     .VSS(VSS));
+ sg13g2_decap_8 FILLER_15_98 (.VDD(VDD),
+    .VSS(VSS));
  sg13g2_decap_8 FILLER_16_0 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_16_107 (.VDD(VDD),
@@ -882,9 +884,7 @@ module counter_top (clock_i,
     .VSS(VSS));
  sg13g2_decap_8 FILLER_16_72 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_fill_1 FILLER_16_87 (.VDD(VDD),
-    .VSS(VSS));
- sg13g2_fill_1 FILLER_16_97 (.VDD(VDD),
+ sg13g2_fill_2 FILLER_16_96 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_8 FILLER_17_0 (.VDD(VDD),
     .VSS(VSS));
@@ -962,9 +962,11 @@ module counter_top (clock_i,
     .VSS(VSS));
  sg13g2_decap_4 FILLER_17_388 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_decap_4 FILLER_17_50 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_17_50 (.VDD(VDD),
     .VSS(VSS));
- sg13g2_fill_2 FILLER_17_54 (.VDD(VDD),
+ sg13g2_decap_8 FILLER_17_57 (.VDD(VDD),
+    .VSS(VSS));
+ sg13g2_fill_1 FILLER_17_64 (.VDD(VDD),
     .VSS(VSS));
  sg13g2_decap_4 FILLER_17_7 (.VDD(VDD),
     .VSS(VSS));
@@ -1984,9 +1986,9 @@ module counter_top (clock_i,
     .Y(_08_),
     .A(net6),
     .VSS(VSS));
- sg13g2_nand4_1 _38_ (.B(net29),
-    .C(net21),
-    .A(net34),
+ sg13g2_nand4_1 _38_ (.B(net4),
+    .C(net5),
+    .A(net3),
     .Y(_09_),
     .VDD(VDD),
     .VSS(VSS),
@@ -2015,7 +2017,7 @@ module counter_top (clock_i,
     .Y(_05_),
     .B1(_13_));
  sg13g2_nand2_1 _43_ (.Y(_19_),
-    .A(net36),
+    .A(net3),
     .B(net1),
     .VDD(VDD),
     .VSS(VSS));
@@ -2124,9 +2126,9 @@ module counter_top (clock_i,
     .A2(_12_),
     .Y(_07_),
     .B1(_13_));
- sg13g2_nand3_1 _63_ (.B(net37),
+ sg13g2_nand3_1 _63_ (.B(net4),
     .C(net1),
-    .A(net34),
+    .A(net3),
     .Y(_14_),
     .VDD(VDD),
     .VSS(VSS));
@@ -2296,14 +2298,6 @@ module counter_top (clock_i,
     .VDD(VDD),
     .VSS(VSS),
     .X(net35));
- sg13g2_dlygate4sd3_1 hold37 (.A(net3),
-    .VDD(VDD),
-    .VSS(VSS),
-    .X(net36));
- sg13g2_dlygate4sd3_1 hold38 (.A(net4),
-    .VDD(VDD),
-    .VSS(VSS),
-    .X(net37));
  sg13g2_buf_1 input1 (.A(enable_i),
     .X(net1),
     .VDD(VDD),

@@ -1,12 +1,12 @@
-Run flow/librelane/runs/RUN_2026-12-21_16-29-21: finished, last step 74-misc-reportmanufacturability, clean
-Timing (ns): setup ws 2.3036702086852974, hold ws 0.14577567343632578, violations setup 0 / hold 0
-  nom_fast_1p32V_m40C: setup 10.070177865505137 (0 violations), hold 0.2361773066188501 (0 violations)
-  nom_fast_1p65V_m40C: setup 10.20894153665307 (0 violations), hold 0.14577567343632578 (0 violations)
-  nom_slow_1p08V_125C: setup 2.3036702086852974 (0 violations), hold 0.9297796129518178 (0 violations)
-  nom_slow_1p35V_125C: setup 8.573156649475603 (0 violations), hold 0.6509564183049581 (0 violations)
-  nom_typ_1p20V_25C: setup 7.615394752575135 (0 violations), hold 0.4752269268170938 (0 violations)
-  nom_typ_1p50V_25C: setup 9.643846882921094 (0 violations), hold 0.31654563199947067 (0 violations)
+Run flow/librelane/runs/RUN_2026-12-23_13-13-43: finished, last step 74-misc-reportmanufacturability, clean
+Timing (ns): setup ws 2.3184717024682144, hold ws 0.10805029399261636, violations setup 0 / hold 0
+  nom_fast_1p32V_m40C: setup 10.070822683056075 (0 violations), hold 0.18740576287922583 (0 violations)
+  nom_fast_1p65V_m40C: setup 10.210758749751172 (0 violations), hold 0.10805029399261636 (0 violations)
+  nom_slow_1p08V_125C: setup 2.3184717024682144 (0 violations), hold 0.8141632043435478 (0 violations)
+  nom_slow_1p35V_125C: setup 8.571579244557602 (0 violations), hold 0.5701990707655066 (0 violations)
+  nom_typ_1p20V_25C: setup 7.624665559182161 (0 violations), hold 0.40424348346250594 (0 violations)
+  nom_typ_1p50V_25C: setup 9.645032601144928 (0 violations), hold 0.26450789529575175 (0 violations)
 Checks: drc_klayout -, drc_magic -, lvs_errors 0, antenna_nets 0, route_drc 0
-Area (um2): die 2560000, core 752466, utilization 0.293538, instances 42157
-Steps: 74, slowest of the listed: 64-chipfinish-fill 334.703 s, 56-magic-streamout 28.556 s, 55-openroad-irdropreport 20.673 s, 67-magic-spiceextraction 10.65 s, 59-klayout-xor 9.136 s
+Area (um2): die 2560000, core 752466, utilization 0.293538, instances 42158
+Steps: 74, slowest of the listed: 64-chipfinish-fill 324.415 s, 56-magic-streamout 26.917 s, 55-openroad-irdropreport 16.795 s, 67-magic-spiceextraction 11.162 s, 59-klayout-xor 8.496 s
 Final views: def, gds, json_h, klayout_gds, lib, mag, mag_gds, nl, odb, pnl, render, sdc, sdf, spef, spice, vh
