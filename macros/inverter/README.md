@@ -208,7 +208,7 @@ make klayout-script CELL=inverter     # the unit cell
 make klayout-script-all               # the unit cell, then the macro
 ```
 
-Two KLayout Python scripts in [`scripts/layout/`](scripts/layout/) draw the hand-drawn layout again, run in batch mode. The committed layout files are their output:
+Two KLayout Python scripts in [`scripts/layout/`](scripts/layout/) draw the hand-drawn layout again, run in batch mode like the layout scripts of the [vco](../vco/README.md#generate-the-layouts-with-klayout-python-scripts). The committed layout files are their output:
 
 | Script | Writes | Floorplan |
 | --- | --- | --- |
