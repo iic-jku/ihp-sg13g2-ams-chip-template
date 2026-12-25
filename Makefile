@@ -751,6 +751,9 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/inverter current-view
 	$(MAKE) -C $(MACROS_DIR)/inverter check-current-density
 
+# 	RF macro: vco, only its KLayout layout scripts, so that a PDK update that breaks one fails the regression.
+	$(MAKE) -C $(MACROS_DIR)/vco klayout-script-all
+
 # 	Digital macro: counter (Verilator, Icarus, cocotb, ngspice d_cosim, yosys/FPGA, LibreLane, xspice)
 	$(MAKE) -C $(MACROS_DIR)/counter lint-verilog-all
 	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-verilog
