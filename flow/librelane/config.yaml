@@ -58,8 +58,8 @@ VERILOG_DEFINES: [FUNCTIONAL]
 # USE_SLANG: True
 # SLANG_ARGUMENTS: ['--keep-hierarchy']
 
-# Slightly smaller file sizes
-PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+# The sg13g2 PDK already defaults to KLayout for GDS streamout
+# PRIMARY_GDSII_STREAMOUT_TOOL: klayout
 
 # ================================================================
 # Padframe layout: 8 pads per side, 32 user bondpads in total.
