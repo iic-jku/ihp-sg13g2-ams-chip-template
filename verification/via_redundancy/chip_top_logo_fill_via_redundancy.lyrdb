@@ -2560,7 +2560,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (628.705,847.465;628.895,847.655)</value>
+    <value>box: (511.105,1066.705;511.295,1066.895)</value>
     <value>text: 'net counter_top/reset_n_i, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
    </values>
   </item>
@@ -2599,7 +2599,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (470.305,954.565;470.495,954.755)</value>
+    <value>box: (411.265,1078.885;411.455,1079.075)</value>
     <value>text: 'net sg13g2_IOPadIn/p2c, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
    </values>
   </item>
@@ -2638,8 +2638,8 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (536.065,440.065;536.255,440.255)</value>
-    <value>text: 'net sg13g2_IOPadOut30mA/c2p, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
+    <value>box: (536.545,439.225;536.735,439.415)</value>
+    <value>text: 'net sg13g2_IOPadOut30mA/c2p, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
    </values>
   </item>
   <item>
@@ -2716,7 +2716,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (473.665,953.305;473.855,953.495)</value>
+    <value>box: (414.625,1078.045;414.815,1078.235)</value>
     <value>text: 'net sg13g2_dlygate4sd3_1/X, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
    </values>
   </item>
@@ -2729,34 +2729,8 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (625.345,848.725;625.535,848.915)</value>
+    <value>box: (507.745,1067.965;507.935,1068.155)</value>
     <value>text: 'net sg13g2_dlygate4sd3_1/X, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via1 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (514.465,436.285;514.655,436.475)</value>
-    <value>text: 'net sg13g2_xnor2_1/A, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via1 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (515.425,443.005;515.615,443.195)</value>
-    <value>text: 'net sg13g2_xnor2_1/A, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
    </values>
   </item>
   <item>
@@ -2885,6 +2859,32 @@
    <comment/>
    <image/>
    <values>
+    <value>box: (563.905,439.225;564.095,439.415)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via1 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (568.705,436.285;568.895,436.475)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via1 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
     <value>box: (588.385,440.485;588.575,440.675)</value>
     <value>text: 'net sg13g2_xnor2_1/B, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
    </values>
@@ -2911,7 +2911,59 @@
    <comment/>
    <image/>
    <values>
+    <value>box: (711.745,443.005;711.935,443.195)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via1 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
     <value>box: (714.145,437.545;714.335,437.735)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via1 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (716.065,440.485;716.255,440.675)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via1 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (734.305,432.925;734.495,433.115)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via1 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (736.705,439.225;736.895,439.415)</value>
     <value>text: 'net sg13g2_xnor2_1/B, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
    </values>
   </item>
@@ -3041,8 +3093,34 @@
    <comment/>
    <image/>
    <values>
+    <value>box: (514.465,436.285;514.655,436.475)</value>
+    <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via1 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
     <value>box: (514.465,443.845;514.655,444.035)</value>
     <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via1 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (515.425,443.005;515.615,443.195)</value>
+    <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
    </values>
   </item>
   <item>
@@ -3145,32 +3223,6 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (563.905,439.225;564.095,439.415)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via1 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (568.705,436.285;568.895,436.475)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via1 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
     <value>box: (569.185,436.285;569.375,436.475)</value>
     <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
    </values>
@@ -3262,19 +3314,6 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (711.745,443.005;711.935,443.195)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via1 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
     <value>box: (715.105,436.285;715.295,436.475)</value>
     <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
    </values>
@@ -3314,19 +3353,6 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (716.065,440.485;716.255,440.675)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via1 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
     <value>box: (732.385,433.765;732.575,433.955)</value>
     <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
    </values>
@@ -3342,32 +3368,6 @@
    <values>
     <value>box: (733.825,432.925;734.015,433.115)</value>
     <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via1 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (734.305,432.925;734.495,433.115)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via1 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (736.705,439.225;736.895,439.415)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal1 to Metal2, drawn in VIA_Via1_YY'</value>
    </values>
   </item>
   <item>
@@ -4887,7 +4887,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (741.505,1112.065;741.695,1112.255)</value>
+    <value>box: (741.505,1104.925;741.695,1105.115)</value>
     <value>text: 'net counter_top/counter_value_o[3], Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -4913,7 +4913,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (786.625,1112.065;786.815,1112.255)</value>
+    <value>box: (786.625,1104.925;786.815,1105.115)</value>
     <value>text: 'net counter_top/counter_value_o[3], Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -4926,7 +4926,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (811.585,1217.485;811.775,1217.675)</value>
+    <value>box: (811.585,1267.465;811.775,1267.655)</value>
     <value>text: 'net counter_top/counter_value_o[4], Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -4939,7 +4939,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (835.585,1217.485;835.775,1217.675)</value>
+    <value>box: (835.585,1267.465;835.775,1267.655)</value>
     <value>text: 'net counter_top/counter_value_o[4], Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5173,32 +5173,6 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (698.305,845.365;698.495,845.555)</value>
-    <value>text: 'net counter_top/enable_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (698.305,846.205;698.495,846.395)</value>
-    <value>text: 'net counter_top/enable_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
     <value>box: (699.265,1014.205;699.455,1014.395)</value>
     <value>text: 'net counter_top/enable_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
@@ -5212,7 +5186,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (699.745,846.205;699.935,846.395)</value>
+    <value>box: (699.745,845.785;699.935,845.975)</value>
     <value>text: 'net counter_top/enable_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5225,47 +5199,8 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (933.985,580.765;934.175,580.955)</value>
+    <value>box: (934.465,580.765;934.655,580.955)</value>
     <value>text: 'net counter_top/enable_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (933.985,846.205;934.175,846.395)</value>
-    <value>text: 'net counter_top/enable_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (628.705,847.465;628.895,847.655)</value>
-    <value>text: 'net counter_top/reset_n_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (934.465,548.005;934.655,548.195)</value>
-    <value>text: 'net counter_top/reset_n_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
   <item>
@@ -5278,6 +5213,71 @@
    <image/>
    <values>
     <value>box: (934.945,845.785;935.135,845.975)</value>
+    <value>text: 'net counter_top/enable_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (511.105,1054.945;511.295,1055.135)</value>
+    <value>text: 'net counter_top/reset_n_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (698.305,1046.965;698.495,1047.155)</value>
+    <value>text: 'net counter_top/reset_n_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (698.305,1054.945;698.495,1055.135)</value>
+    <value>text: 'net counter_top/reset_n_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (924.865,548.005;925.055,548.195)</value>
+    <value>text: 'net counter_top/reset_n_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (924.865,957.085;925.055,957.275)</value>
     <value>text: 'net counter_top/reset_n_i, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5342,32 +5342,6 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (320.545,957.085;320.735,957.275)</value>
-    <value>text: 'net sg13g2_IOPadIn/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (320.545,1084.765;320.735,1084.955)</value>
-    <value>text: 'net sg13g2_IOPadIn/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
     <value>box: (341.665,881.905;341.855,882.095)</value>
     <value>text: 'net sg13g2_IOPadIn/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
@@ -5394,7 +5368,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (470.305,957.085;470.495,957.275)</value>
+    <value>box: (411.265,1085.185;411.455,1085.375)</value>
     <value>text: 'net sg13g2_IOPadIn/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5433,7 +5407,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (953.665,869.725;953.855,869.915)</value>
+    <value>box: (877.345,1206.145;877.535,1206.335)</value>
     <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5446,7 +5420,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (953.665,1279.225;953.855,1279.415)</value>
+    <value>box: (991.105,1274.605;991.295,1274.795)</value>
     <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5472,7 +5446,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (996.865,1279.225;997.055,1279.415)</value>
+    <value>box: (996.865,1274.605;997.055,1274.795)</value>
     <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5485,7 +5459,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (1078.945,942.805;1079.135,942.995)</value>
+    <value>box: (1072.225,920.125;1072.415,920.315)</value>
     <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5498,7 +5472,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (1078.945,1278.385;1079.135,1278.575)</value>
+    <value>box: (1072.225,1278.385;1072.415,1278.575)</value>
     <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5511,7 +5485,20 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (1079.425,869.725;1079.615,869.915)</value>
+    <value>box: (1078.465,920.125;1078.655,920.315)</value>
+    <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (1078.945,1206.145;1079.135,1206.335)</value>
     <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5537,6 +5524,32 @@
    <comment/>
    <image/>
    <values>
+    <value>box: (1079.425,919.285;1079.615,919.475)</value>
+    <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (1079.425,920.965;1079.615,921.155)</value>
+    <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
     <value>box: (1079.425,1279.225;1079.615,1279.415)</value>
     <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
@@ -5550,20 +5563,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (1079.905,941.965;1080.095,942.155)</value>
-    <value>text: 'net sg13g2_IOPadInOut30mA/p2c, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (320.545,399.325;320.735,399.515)</value>
+    <value>box: (320.545,439.225;320.735,439.415)</value>
     <value>text: 'net sg13g2_IOPadOut30mA/c2p, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5602,7 +5602,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (534.625,398.905;534.815,399.095)</value>
+    <value>box: (536.545,439.225;536.735,439.415)</value>
     <value>text: 'net sg13g2_IOPadOut30mA/c2p, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5810,7 +5810,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (624.865,856.705;625.055,856.895)</value>
+    <value>box: (625.345,856.705;625.535,856.895)</value>
     <value>text: 'net sg13g2_buf_8/A, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5836,7 +5836,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (473.665,874.765;473.855,874.955)</value>
+    <value>box: (414.625,1078.045;414.815,1078.235)</value>
     <value>text: 'net sg13g2_dlygate4sd3_1/X, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5849,7 +5849,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (625.345,874.765;625.535,874.955)</value>
+    <value>box: (507.745,1078.045;507.935,1078.235)</value>
     <value>text: 'net sg13g2_dlygate4sd3_1/X, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -5979,6 +5979,32 @@
    <comment/>
    <image/>
    <values>
+    <value>box: (563.905,439.225;564.095,439.415)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (568.705,439.225;568.895,439.415)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
     <value>box: (588.385,446.785;588.575,446.975)</value>
     <value>text: 'net sg13g2_xnor2_1/B, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
@@ -6005,7 +6031,59 @@
    <comment/>
    <image/>
    <values>
+    <value>box: (711.745,440.485;711.935,440.675)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
     <value>box: (714.145,440.065;714.335,440.255)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (716.065,440.485;716.255,440.675)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (734.305,439.225;734.495,439.415)</value>
+    <value>text: 'net sg13g2_xnor2_1/B, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via2 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (736.705,439.225;736.895,439.415)</value>
     <value>text: 'net sg13g2_xnor2_1/B, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -6161,32 +6239,6 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (563.905,439.225;564.095,439.415)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (568.705,439.225;568.895,439.415)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
     <value>box: (569.185,436.285;569.375,436.475)</value>
     <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
@@ -6252,33 +6304,7 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (711.745,440.485;711.935,440.675)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
     <value>box: (715.585,433.765;715.775,433.955)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (716.065,440.485;716.255,440.675)</value>
     <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -6305,32 +6331,6 @@
    <image/>
    <values>
     <value>box: (733.825,432.925;734.015,433.115)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (734.305,439.225;734.495,439.415)</value>
-    <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via2 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (736.705,439.225;736.895,439.415)</value>
     <value>text: 'net sg13g2_xnor2_1/Y, Metal2 to Metal3, drawn in VIA_Via2_YX'</value>
    </values>
   </item>
@@ -6655,7 +6655,33 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (699.745,845.785;699.935,845.975)</value>
+    <value>box: (699.745,957.085;699.935,957.275)</value>
+    <value>text: 'net counter_top/reset_n_i, Metal3 to Metal4, drawn in VIA_Via3_XY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via3 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (899.905,957.085;900.095,957.275)</value>
+    <value>text: 'net counter_top/reset_n_i, Metal3 to Metal4, drawn in VIA_Via3_XY'</value>
+   </values>
+  </item>
+  <item>
+   <tags/>
+   <category>'Via3 no room'</category>
+   <cell>chip_top_logo_fill</cell>
+   <visited>false</visited>
+   <multiplicity>1</multiplicity>
+   <comment/>
+   <image/>
+   <values>
+    <value>box: (914.305,957.085;914.495,957.275)</value>
     <value>text: 'net counter_top/reset_n_i, Metal3 to Metal4, drawn in VIA_Via3_XY'</value>
    </values>
   </item>
@@ -6761,58 +6787,6 @@
    <values>
     <value>box: (1256.065,1083.085;1256.255,1083.275)</value>
     <value>text: 'net inverter_top/vout3, Metal3 to Metal4, drawn in VIA_Via3_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via3 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (446.305,957.085;446.495,957.275)</value>
-    <value>text: 'net sg13g2_IOPadIn/p2c, Metal3 to Metal4, drawn in VIA_Via3_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via3 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (460.705,957.085;460.895,957.275)</value>
-    <value>text: 'net sg13g2_IOPadIn/p2c, Metal3 to Metal4, drawn in VIA_Via3_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via3 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (950.305,1278.385;950.495,1278.575)</value>
-    <value>text: 'net sg13g2_IOPadInOut30mA/c2p_en, Metal3 to Metal4, drawn in VIA_Via3_XY'</value>
-   </values>
-  </item>
-  <item>
-   <tags/>
-   <category>'Via3 no room'</category>
-   <cell>chip_top_logo_fill</cell>
-   <visited>false</visited>
-   <multiplicity>1</multiplicity>
-   <comment/>
-   <image/>
-   <values>
-    <value>box: (950.305,1280.065;950.495,1280.255)</value>
-    <value>text: 'net sg13g2_IOPadInOut30mA/c2p_en, Metal3 to Metal4, drawn in VIA_Via3_XY'</value>
    </values>
   </item>
   <item>
@@ -7006,8 +6980,8 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (446.305,957.085;446.495,957.275)</value>
-    <value>text: 'net sg13g2_IOPadIn/p2c, Metal4 to Metal5, drawn in VIA_Via4_YX'</value>
+    <value>box: (899.905,957.085;900.095,957.275)</value>
+    <value>text: 'net counter_top/reset_n_i, Metal4 to Metal5, drawn in VIA_Via4_YX'</value>
    </values>
   </item>
   <item>
@@ -7019,8 +6993,8 @@
    <comment/>
    <image/>
    <values>
-    <value>box: (460.705,957.085;460.895,957.275)</value>
-    <value>text: 'net sg13g2_IOPadIn/p2c, Metal4 to Metal5, drawn in VIA_Via4_YX'</value>
+    <value>box: (914.305,957.085;914.495,957.275)</value>
+    <value>text: 'net counter_top/reset_n_i, Metal4 to Metal5, drawn in VIA_Via4_YX'</value>
    </values>
   </item>
   <item>

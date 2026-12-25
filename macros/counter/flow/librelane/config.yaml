@@ -42,7 +42,9 @@ RUN_CTS: true
 # AREA 3 and DELAY 4 always add buffering and gate sizing, so AREA 3 can be larger than AREA 0
 SYNTH_STRATEGY: DELAY 4
 # MAX_FANOUT_CONSTRAINT: 6
-# RT_MAX_LAYER: Metal5
+# Keeps the signal routing off TopMetal2: each routed layer becomes an obstruction in the LEF,
+# and one on TopMetal2 keeps the chip PDN off the power stripes on TopMetal1 (PDN-0006)
+RT_MAX_LAYER: TopMetal1
 FP_PIN_ORDER_CFG: dir::pin_order.cfg
 FP_PDN_MULTILAYER: false
 FP_SIZING: absolute

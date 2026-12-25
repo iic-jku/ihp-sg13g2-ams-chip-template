@@ -1,12 +1,12 @@
-Run flow/librelane/runs/RUN_2026-12-21_16-27-33: finished, last step 77-misc-reportmanufacturability, clean
-Timing (ns): setup ws 13.671099306232714, hold ws 0.2615859825013303, violations setup 0 / hold 0
-  nom_fast_1p32V_m40C: setup 14.968283036713188 (0 violations), hold 0.384159381845566 (0 violations)
-  nom_fast_1p65V_m40C: setup 15.220690916232671 (0 violations), hold 0.2615859825013303 (0 violations)
-  nom_slow_1p08V_125C: setup 13.671099306232714 (0 violations), hold 1.0400418598501044 (0 violations)
-  nom_slow_1p35V_125C: setup 14.42116333834747 (0 violations), hold 0.6692899757183115 (0 violations)
-  nom_typ_1p20V_25C: setup 14.501159794515475 (0 violations), hold 0.6221847102523215 (0 violations)
-  nom_typ_1p50V_25C: setup 14.933846582050647 (0 violations), hold 0.4082407305534162 (0 violations)
+Run flow/librelane/runs/RUN_2026-12-23_13-07-22: finished, last step 77-misc-reportmanufacturability, clean
+Timing (ns): setup ws 13.670073460128949, hold ws 0.14057136408332935, violations setup 0 / hold 0
+  nom_fast_1p32V_m40C: setup 14.967355778416797 (0 violations), hold 0.2335571802066325 (0 violations)
+  nom_fast_1p65V_m40C: setup 15.220031887826615 (0 violations), hold 0.14057136408332935 (0 violations)
+  nom_slow_1p08V_125C: setup 13.670073460128949 (0 violations), hold 0.7009418799340394 (0 violations)
+  nom_slow_1p35V_125C: setup 14.420289370757768 (0 violations), hold 0.4144467386587107 (0 violations)
+  nom_typ_1p20V_25C: setup 14.500293820531777 (0 violations), hold 0.40299198452260243 (0 violations)
+  nom_typ_1p50V_25C: setup 14.932901560185359 (0 violations), hold 0.23994121257896045 (0 violations)
 Checks: drc_klayout 0, drc_magic 0, lvs_errors 0, antenna_nets 0, route_drc 0
-Area (um2): die 20000, core 12802.4, utilization 0.099915, instances 1027
-Steps: 77, slowest of the listed: 59-magic-streamout 25.434 s, 62-magic-writelef 25.312 s, 67-klayout-drc 12.109 s, 66-magic-drc 8.259 s, 35-openroad-cts 3.529 s
+Area (um2): die 20000, core 12802.4, utilization 0.0973639, instances 1027
+Steps: 77, slowest of the listed: 62-magic-writelef 21.182 s, 59-magic-streamout 21.076 s, 67-klayout-drc 14.998 s, 66-magic-drc 6.924 s, 35-openroad-cts 3.315 s
 Final views: def, gds, json_h, klayout_gds, lef, lib, mag, mag_gds, nl, odb, pnl, render, sdc, sdf, spef, spice, vh
