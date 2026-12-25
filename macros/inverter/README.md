@@ -8,6 +8,8 @@
   <em>Render of the ihp-sg13g2 inverter layout (54um x 82um).</em>
 </p>
 
+The top cell `inverter_top` is 54.18 µm × 81.92 µm and holds four `inverter` instances. A `VSS` ring frames them and a `VDD` ring sits inside it, both 2.2 µm wide, with the horizontal segments on Metal5 and the vertical segments on TopMetal1, joined by a 2 × 2 `TopVia1` array at each of the eight ring corners. The rails of the four inverters reach the vertical segments on Metal3 through ten via stacks up to TopMetal1. TopMetal2 is deliberately kept out of the macro, because it is the horizontal layer of the chip's power grid: the chip's TopMetal2 stripes cross the macro and feed the ring through the `inverter_top` grid in [pdn_cfg.tcl](../../flow/librelane/pdn_cfg.tcl), see [doc/floorplan.md](../../doc/floorplan.md).
+
 
 ## Directory Structure
 
@@ -413,6 +415,8 @@ Exports a LEF file (`final/lef/<TOP>.lef`) from the top-level layout GDS in `lay
 ```sh
 make lef
 ```
+
+`-hide` writes one `PORT` per labelled pin rectangle (`<Metal>.pin`, datatype 2) and turns the rest of the macro into obstruction. Draw the pin rectangles of the power ring so that they do not overlap on one layer: rectangles that merge into an L shape are dropped from the LEF without a warning, and the chip flow then cannot connect the ring (`PDN-0232`, the macro grid contains no shapes). The `inverter_top` ring puts its horizontal segments on Metal5 and its vertical ones on TopMetal1, so the four segments of a supply net never overlap within a layer, and TopMetal2 stays free for the top-level power stripes, which cross the macro and land TopVia2 on the TopMetal1 segments. Check that `final/lef/<TOP>.lef` lists all four segments of each supply net as `PORT` after a layout change, two on `Metal5` and two on `TopMetal1`.
 
 
 ### Liberty Timing Library
