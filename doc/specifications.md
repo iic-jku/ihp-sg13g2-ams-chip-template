@@ -56,8 +56,8 @@ Full per-pad breakdown including pad-cell instance names is in [pinout.md](pinou
 
 | Macro     | Cell name                            | Count | Location                       | Role                                                                                                           |
 | --------- | ------------------------------------ | ----- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Counter   | `counter_top`                        | 2     | Mid-right core (counter1 above counter2) | `counter1` drives north pads (LSB + bidir MSB); `counter2` drives all south pads. 8-bit synchronous up-counter. |
-| Inverter  | `inverter_top`                       | 2     | Right side, stacked vertically | `inverter1` used as 4-channel CMOS digital inverter; `inverter2` used as 2-channel analog inverter.            |
+| Counter   | `counter_top`                        | 2     | Mid-right core (counter1 above counter2) | `counter1` drives north pads (LSB + bidir MSB), `counter2` drives all south pads. 8-bit synchronous up-counter. |
+| Inverter  | `inverter_top`                       | 2     | Right side, stacked vertically | `inverter1` used as 4-channel CMOS digital inverter, `inverter2` as 2-channel analog inverter.                 |
 | SRAM      | `RM_IHPSG13_1P_1024x32_c2_bm_bist`   | 1     | Left-lower region of the core  | 1024 × 32-bit single-port SRAM (with bit-mask + BIST). Read-only sweep clocked from the main clock.            |
 
 Exact coordinates, the floorplan diagram and overlap rules are in [floorplan.md](floorplan.md).

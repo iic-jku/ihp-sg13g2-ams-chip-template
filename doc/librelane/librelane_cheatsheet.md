@@ -123,7 +123,7 @@ The IHP SG13G2 technology LEF (`sg13g2_tech.lef`) defines three categories of vi
 
 #### Via Overview (Quick Reference)
 
-The technology provides **70 fixed vias** plus **6 `GENERATE` array rules**, across six layer transitions. Only the four inter-metal transitions (`Via1`–`Via4`) offer a choice of variants (17 each); the two top-metal transitions have a single symmetric via each.
+The technology provides **70 fixed vias** plus **6 `GENERATE` array rules**, across six layer transitions. Only the four inter-metal transitions (`Via1`–`Via4`) offer a choice of variants (17 each), the two top-metal transitions have a single symmetric via each.
 
 | Transition | Cut layer | Fixed variants | GENERATE rule | Composition |
 |---|---|---|---|---|
@@ -136,9 +136,9 @@ The technology provides **70 fixed vias** plus **6 `GENERATE` array rules**, acr
 
 **Naming key**: fixed vias are named `<transition>_<variant>`:
 
-- `ViaN_XX` / `XY` / `YX` / `YY`: **single-cut**; the two letters are the enclosure orientation of the metal **below** then **above** (`X` = horizontal / east–west, `Y` = vertical / north–south). Pick the one whose two orientations match the wire directions on each side.
+- `ViaN_XX` / `XY` / `YX` / `YY`: **single-cut**, and the two letters are the enclosure orientation of the metal **below** then **above** (`X` = horizontal / east–west, `Y` = vertical / north–south). Pick the one whose two orientations match the wire directions on each side.
 - `ViaN_..._s` and `ViaN_s`: single-cut with a **wider** metal enclosure (`ViaN_s` is a square/symmetric enclosure).
-- `ViaN_DC{1,2}{B,T,L,R}`: **double-cut** (two cuts → ~2× current capacity and cut redundancy). `1`/`2` = above-metal enclosure aligned / perpendicular to the cut pair; `B/T/L/R` = direction the second cut is placed (`B`=+Y, `T`=−Y, `L`=+X, `R`=−X).
+- `ViaN_DC{1,2}{B,T,L,R}`: **double-cut** (two cuts → ~2× current capacity and cut redundancy). `1`/`2` = above-metal enclosure aligned / perpendicular to the cut pair, `B/T/L/R` = direction the second cut is placed (`B`=+Y, `T`=−Y, `L`=+X, `R`=−X).
 - `TopViaN_EWNS`: symmetric enclosure on all four sides (**E**ast-**W**est-**N**orth-**S**outh), so it is orientation-independent and the only variant needed for the top metals.
 
 > **Choosing vias for a wide analog NDR:** prefer the **double-cut** (`DC*`) variants for reliability, and add the single-cut orientations (`XX/XY/YX/YY`) so the router can still place a via in tight spots. The top-metal transitions only have the one `EWNS` via each. If you omit the `via` field entirely, the router falls back to the `GENERATE` array rules and automatically sizes a multi-cut array to the wire width.
@@ -295,7 +295,7 @@ LEF/DEF uses eight orientation codes to describe macro placement. All rotations 
 | `W` | West | 90° CCW | None | Original top edge becomes the left edge. |
 | `S` | South | 180° CCW | None | Original top-right corner becomes bottom-left corner. |
 | `E` | East | 270° CCW | None | Original top edge becomes the right edge. |
-| `FN` | Flipped North | 0° | Y-axis | Mirrored horizontally. Left becomes right; top/bottom unchanged. |
+| `FN` | Flipped North | 0° | Y-axis | Mirrored horizontally. Left becomes right, top/bottom unchanged. |
 | `FW` | Flipped West | 90° CCW | Y-axis | Mirrored horizontally, then rotated 90° CCW. Equivalent to mirroring across the diagonal axis. |
-| `FS` | Flipped South | 0° | X-axis | Mirrored vertically. Top becomes bottom; left/right unchanged. |
+| `FS` | Flipped South | 0° | X-axis | Mirrored vertically. Top becomes bottom, left/right unchanged. |
 | `FE` | Flipped East | 270° CCW | Y-axis | Mirrored horizontally, then rotated 270° CCW. |
