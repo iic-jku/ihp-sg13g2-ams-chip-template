@@ -217,7 +217,7 @@ The repository is organised into the following top-level folders. The full listi
 The flow is driven by Makefiles. After cloning the repository and entering the IIC-OSIC-TOOLS container, every step is invoked via a `make` target. The default target of every `Makefile` is `help`, so `make` (without arguments) prints the list of available targets. Every `Makefile` checks the active PDK first and stops on a mismatch, see @sec-pdk. After entering the container, the starting folder is `/foss/designs/`.
 
 ```sh
-git clone https://github.com/iic-jku/ihp-sg13g2-ams-chip-template.git
+git clone --recurse-submodules https://github.com/iic-jku/ihp-sg13g2-ams-chip-template.git
 cd ihp-sg13g2-ams-chip-template
 make help              # show available targets at the top level
 ```
@@ -3822,8 +3822,9 @@ The first build writes the layout, the netlists, the renders and the reports und
   ```
 
   The [macros README](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/README.md#register-the-macro-at-the-chip-top-level) lists every place where a new macro is registered at the chip top-level. Remove the example macros once your own ones replace them.
-- **Floorplan, pinout and package.** Adapt the die area, the pad ring and the macro placements in `flow/librelane/config.yaml` (see @sec-top), the `PINOUT` map in `packaging/config.yaml` (see @sec-packaging), and the chip documentation in `doc/`. @sec-exercise4 and @sec-exercise5 walk through exactly these changes.
+- **Floorplan, pinout and package.** Adapt the die area, the pad ring and the macro placements in `flow/librelane/config.yaml` (see @sec-top), the `PINOUT` map and the `GUARDED_PINS` in `packaging/config.yaml` (see @sec-packaging), and the chip documentation in `doc/`. @sec-exercise4 and @sec-exercise5 walk through exactly these changes.
 - **Regression.** The `regression` target, which CI runs on every push to `main`, tests the counter and inverter macros and runs the layout scripts of the vco. It also builds the chip, DRC-checks its GDS and runs the top-level LVS on it. Point it at your own macros once the examples are gone, and list their netlists in `flow/lvs/config.yaml`.
+- **Current budget.** The loads in `flow/current_density/chip_top.yaml` are the currents of the template chip, each with the source it comes from. Rerun those sources for your chip, otherwise `make check-current-density` checks the wires against the template's currents.
 
 ::: {.callout-important}
 The logos stay, and they put the template's identity on the die. Replace them before a tapeout, @sec-ip shows how the logo IPs are generated from PNG images:
