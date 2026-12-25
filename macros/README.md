@@ -94,7 +94,7 @@ The new macro still implements the copied design under its new name. What follow
 
 #### From the Counter (Digital)
 
-1. Replace the RTL in `rtl/` and adjust `MODULES_SYNTH` and `MODULES_SIM` in the `Makefile` and the `read_slang` line of the EQY script `flow/eqy/<NAME>_top.eqy` when you add or drop files. `rtl/constants.sv` keeps its name, its macros were renamed with the rest.
+1. Replace the RTL in `rtl/` and adjust `MODULES_SYNTH` and `MODULES_SIM` in the `Makefile` and the `read_slang` line of the EQY script `flow/eqy/<NAME>_top.eqy` when you add or drop files. `rtl/constants.sv` keeps its name, its macros were renamed with the rest. Give each FSM a sized enum and `(* fsm_encoding = "none" *)` on its state register, so that `make lec` can pair it with the netlist, see [Logic Equivalence Check](counter/README.md#logic-equivalence-check).
 2. When the ports change, delete the three symbols in `schematic/xschem/` instead of editing them. An edited copy of a counter symbol looks plausible, but `make symbol-check-rtl` and `make symbol-check-gl` reject every pin that no longer matches a port. Scaffold the RTL symbol first, it needs no hardening. Then harden once, scaffold the gate-level symbol from the ports of the hardened design, arrange it, and only then run the full flow:
 
     ```sh

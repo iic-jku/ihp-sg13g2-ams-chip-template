@@ -14,6 +14,8 @@ read_slang --single-unit --top counter_top ../../rtl/constants.sv ../../rtl/coun
 hierarchy -check -top counter_top
 proc
 flatten -noscopeinfo
+# The netlist keeps single-bit register names, and EQY pairs registers by name
+splitnets -format []
 # Makes the clock an input of the proof: EQY's own SBY script assumes one clock,
 # so a flop on the wrong clock net would pass
 clk2fflogic
