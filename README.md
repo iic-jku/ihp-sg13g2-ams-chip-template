@@ -288,8 +288,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 ├─ LICENSE
 ├─ Makefile
 ├─ README.md
-├─ REUSE.toml
-└─ ToDo.md
+└─ REUSE.toml
 ```
 
 </details>
@@ -1405,7 +1404,7 @@ make project NAME=<name>             # start the chip <name>
 `NAME` is a lowercase letter followed by lowercase letters, digits or underscores, and it must not be the name of a macro or an IP. The target needs no PDK. It refuses to run in a git tree with uncommitted changes and in a checkout whose `origin` is this template, `FORCE=1` skips both checks. Every change is planned first, so a refused run leaves the tree untouched. Then the target:
 
 1. Runs `make clean`, which deletes the committed outputs of the template chip. The macros and IPs keep their committed views, so the new chip builds without rebuilding them.
-2. Removes what only makes sense in the template: `tutorial/`, `.github/workflows/quarto-publish.yml`, `doc/ihp-structure-proposals/`, `CITATION.cff`, the content of `release/`, and every block between `template-only` markers in this README, `AGENTS.md`, the `Makefile` and the configuration files. Figures that a remaining file still shows move to `doc/fig/`, and `ToDo.md` starts empty.
+2. Removes what only makes sense in the template: `tutorial/`, `.github/workflows/quarto-publish.yml`, `doc/ihp-structure-proposals/`, `CITATION.cff`, the content of `release/`, and every block between `template-only` markers in this README, `AGENTS.md`, the `Makefile` and the configuration files. Figures that a remaining file still shows move to `doc/fig/`.
 3. Renames `chip_top`, `chip_core` and `chip_logo` to `<name>_top`, `<name>_core` and `<name>_logo`, in file names and in file contents.
 4. Gives this README a new header that records the template version, and deletes itself (`scripts/new_project.py` and the `project` target).
 5. Checks that no old name, no link into a deleted path and no marker is left, runs `reuse lint` when it is installed, and lists what is left for you: the die area, the pad ring and the macro placements in [`flow/librelane/config.yaml`](flow/librelane/config.yaml), the `PINOUT` and `GUARDED_PINS` in [`packaging/config.yaml`](packaging/config.yaml), the loads of the current budget [`flow/current_density/chip_top.yaml`](flow/current_density/chip_top.yaml), the chip documentation in [`doc/`](doc/), and the `regression` target and the netlists in [`flow/lvs/config.yaml`](flow/lvs/config.yaml) once you replace the example macros. When the folder is not named `ihp-sg13g2-<name>`, the list also gives the steps to rename it together with the GitHub repository and `origin`.
