@@ -67,8 +67,8 @@ set_load $cap_load [all_outputs]
 
 puts "\[INFO] Setting clock uncertainty to: $::env(CLOCK_UNCERTAINTY_CONSTRAINT) for setup, 0.1 for hold"
 set_clock_uncertainty -setup $::env(CLOCK_UNCERTAINTY_CONSTRAINT) $clocks
-# Hold takes the 0.1 ns that signoff.sdc checks: the clock jitter in the setup value does not apply to a check on one edge,
-# and the hold slack margins in config.yaml add the margin of the implementation
+# Hold takes the 0.1 ns that signoff.sdc checks: whatever jitter the setup value holds does not apply to a check on one edge,
+# and PL_RESIZER_HOLD_SLACK_MARGIN in config.yaml adds the margin of the repair after CTS
 set_clock_uncertainty -hold 0.1 $clocks
 
 puts "\[INFO] Setting clock transition to: $::env(CLOCK_TRANSITION_CONSTRAINT)"
