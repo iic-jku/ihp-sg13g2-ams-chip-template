@@ -167,7 +167,7 @@ LINT_VERILOG_FILES		:= $(SRC_DIR)/chip_top.sv $(SRC_DIR)/chip_core.sv \
 
 # Help Target
 help: ## Show this help message
-	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [PEX_MERGED_PINS="<pin> ..."] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [WAVEFORM_VIEWER=<gtkwave|surfer>] [FILLER=<klayout|magic|gdsfill>] [TB=<testbenchname>] [SCRIPT=<scriptname>] [VERSION=<version>] [OPEN_ARGS=<options>]'
+	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [PEX_MERGED_PINS="<pin> ..."] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [WAVEFORM_VIEWER=<gtkwave|surfer>] [FILLER=<klayout|magic|gdsfill>] [TB=<testbenchname>] [SCRIPT=<scriptname>] [VERSION=<version>] [INFO_ID=<id>] [OPEN_ARGS=<options>]'
 	@echo ''
 	@echo 'Available targets:'
 	@grep -E '^[a-zA-Z0-9_.-]+:.*## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-20s %s\n", $$1, $$2}'
@@ -187,7 +187,8 @@ help: ## Show this help message
 	@echo 'FILLER defaults to klayout. Sets the fill tool of the LibreLane flow and add-logo-fill (klayout|magic|gdsfill).'
 	@echo 'TB selects the Xschem testbench for sim-gl-xschem (default: <CELL>_tb_tran).'
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
-	@echo 'VERSION defaults to $(VERSION). Used by the release target.'
+	@echo 'VERSION defaults to $(VERSION). Used by the release and info-json targets.'
+	@echo 'INFO_ID is the ID that IHP assigned to the design, info-json needs it. INFO_NAME (default: $(TOP)_logo_fill) and INFO_REPOSITORY (default: the URL of the git remote origin) name the design in doc/info.json.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
 	@echo 'LEC_NETLIST selects the unpowered netlist for lec (default: $(NET_NL_DIR)/$(TOP).nl.v).'
 	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help, clean, clean-all and run-summary aborts if $$PDK differs.'
@@ -708,6 +709,22 @@ all: ## Build, lint, verify, simulate and package the whole chip
 	$(MAKE) sim-all
 	$(MAKE) bondplan
 .PHONY: all
+# ================================================================================================
+
+
+# IHP Submission Target
+# ID, name and repository of the chip in doc/info.json (default: no ID, the top cell, the URL of the git remote origin)
+# Override with: make info-json INFO_ID=<id> INFO_NAME=<name> INFO_REPOSITORY=<url>
+INFO_ID         ?=
+INFO_NAME       ?= $(TOP)_logo_fill
+INFO_REPOSITORY ?= $(shell git remote get-url origin 2>/dev/null | sed -e 's|^git@github.com:|https://github.com/|' -e 's|^https://[^@/]*@|https://|' -e 's|\.git$$||')
+
+info-json: ## Write doc/info.json, the design metadata of the IHP Open-Silicon MPW, from the TOP cell with logo and filler (usage: make info-json INFO_ID=<id> [INFO_NAME=<name>] [INFO_REPOSITORY=<url>] [VERSION=<version>])
+	sak-ihp-info-json.py --name "$(INFO_NAME)" --unique-id "$(INFO_ID)" --design-type M --license "Apache-2.0 WITH SHL-2.1" --repository "$(INFO_REPOSITORY)" \
+		--release-version v.$(VERSION) --release-gds $(RELEASE_DIR)/v.$(VERSION)/gds/$(TOP)_logo_fill.gds.gz \
+		-o doc/info.json $(LAY_DIR)/$(TOP)_logo_fill.gds.gz
+	cat doc/info.json
+.PHONY: info-json
 # ================================================================================================
 
 

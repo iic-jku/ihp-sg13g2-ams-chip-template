@@ -272,6 +272,7 @@ The [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template
 | `make check-via-redundancy` | Report the single cuts whose failure opens a net in the chip's wiring (see @sec-top-reliability).  |
 | `make check-current-density` | Check the DC current of every wire and cut against the PDK limits, from the current budget (see @sec-top-reliability). |
 | `make bondplan`     | Generate the bondplan (die in package, bondwires, pin table) in `packaging/` (see @sec-packaging).        |
+| `make info-json INFO_ID=<id>` | Write `doc/info.json`, the design metadata of the IHP Open-Silicon MPW, from the chip GDS and the PDK of the container. |
 | `make all`          | Full build, DRC and LVS verification, simulation, and bondplan generation.                |
 | `make release VERSION=2.1.0` | Copy GDS, netlists, and renders into `release/v.<VERSION>/` for tapeout submission.          |
 | `make clean` / `make clean-all` | Delete the generated files of the chip top-level, or of the chip top-level plus the IPs and the macros. |
