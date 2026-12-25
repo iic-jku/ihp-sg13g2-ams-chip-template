@@ -637,7 +637,7 @@ DEFAULT_CORNER: nom_typ_3p30V_25C
 
 </details>
 
-ETH LV takes more. The image ships its views but no LibreLane configuration, so `STD_CELL_LIBRARY: ez130_8t` stops right away with `no files matched glob pattern .../ez130_8t/lef/sg13g2_tech.lef`. Keep the name of the default library instead and replace everything it implies. Replace the same block with the first of the following two listings, and save the second one as `tracks_ez130.info` next to `config.yaml`.
+ETH LV takes more. The image ships its views but no LibreLane configuration, so `STD_CELL_LIBRARY: ez130_8t` stops right away with `Neither '.../libs.tech/librelane/ez130_8t/config.tcl' nor ... were found`. Keep the name of the default library instead and replace everything it implies. Replace the same block with the first of the following two listings, and save the second one as `tracks_ez130.info` next to `config.yaml`.
 
 <details>
 <summary>Configuration for ETH LV</summary>
