@@ -119,7 +119,7 @@ CTS_APPLY_NDR: full
 
 ### Via Types in IHP SG13G2
 
-The IHP SG13G2 technology LEF (`sg13g2_tech.lef`) defines three categories of vias: **cut layers**, **fixed via definitions**, and **GENERATE via rules** (for automatic arrays).
+The IHP SG13G2 technology LEF (`libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef`) defines three categories of vias: **cut layers**, **fixed via definitions**, and **GENERATE via rules** (for automatic arrays).
 
 #### Via Overview (Quick Reference)
 
@@ -145,15 +145,17 @@ The technology provides **70 fixed vias** plus **6 `GENERATE` array rules**, acr
 
 #### Metal Stack
 
-| Layer | Direction | Min Width | Pitch | Thickness | DC Current Density |
-|---|---|---|---|---|---|
-| Metal1 | Horizontal | 0.16 µm | 0.42 µm | 0.40 µm | 1 mA/µm |
-| Metal2 | Vertical | 0.20 µm | 0.48 µm | 0.45 µm | 2 mA/µm |
-| Metal3 | Horizontal | 0.20 µm | 0.42 µm | 0.45 µm | 2 mA/µm |
-| Metal4 | Vertical | 0.20 µm | 0.48 µm | 0.45 µm | 2 mA/µm |
-| Metal5 | Horizontal | 0.20 µm | 0.42 µm | 0.45 µm | 2 mA/µm |
-| TopMetal1 | Vertical | 1.64 µm | 3.28 µm | 2.0 µm | 15 mA/µm |
-| TopMetal2 | Horizontal | 2.0 µm | 4.0 µm | 3.0 µm | 16 mA/µm |
+| Layer | Direction | Min Width | Pitch | Thickness | Sheet R | DC Current Density |
+|---|---|---|---|---|---|---|
+| Metal1 | Horizontal | 0.16 µm | 0.42 µm | 0.40 µm | 135 mΩ/□ | 1 mA/µm |
+| Metal2 | Vertical | 0.20 µm | 0.48 µm | 0.45 µm | 103 mΩ/□ | 2 mA/µm |
+| Metal3 | Horizontal | 0.20 µm | 0.42 µm | 0.45 µm | 103 mΩ/□ | 2 mA/µm |
+| Metal4 | Vertical | 0.20 µm | 0.48 µm | 0.45 µm | 103 mΩ/□ | 2 mA/µm |
+| Metal5 | Horizontal | 0.20 µm | 0.42 µm | 0.45 µm | 103 mΩ/□ | 2 mA/µm |
+| TopMetal1 | Vertical | 1.64 µm | 3.28 µm | 2.0 µm | 21 mΩ/□ | 15 mA/µm |
+| TopMetal2 | Horizontal | 2.0 µm | 4.0 µm | 3.0 µm | 14.5 mΩ/□ | 16 mA/µm |
+
+`Pitch` is the LEF pitch perpendicular to the layer's preferred direction, i.e. the wire-to-wire pitch of the routing grid. `Sheet R` is the LEF `RESISTANCE RPERSQ` value. `Metal1` and `Metal2` additionally declare `MAXWIDTH 30`, and the layout rules cap unslotted metal at 30 µm on the whole stack, which is why the chip's 15 µm PDN ring needs no slotting.
 
 #### Cut Layer Properties
 
@@ -166,6 +168,8 @@ The technology provides **70 fixed vias** plus **6 `GENERATE` array rules**, acr
 | Via4 | Metal4 → Metal5 | 0.19 µm | 0.22 µm | 20 Ω | 0.4 mA |
 | TopVia1 | Metal5 → TopMetal1 | 0.42 µm | 0.42 µm | 4 Ω | 1.4 mA |
 | TopVia2 | TopMetal1 → TopMetal2 | 0.9 µm | 1.06 µm | 2.2 Ω | 10 mA |
+
+`Cont` has no `DCCURRENTDENSITY` entry in the tech LEF. The layout cheatsheet in [doc/ihp-sg13g2-Open-PDK/](../ihp-sg13g2-Open-PDK/) gives it 0.3 mA per cut.
 
 #### Fixed Via Definitions
 
@@ -299,3 +303,5 @@ LEF/DEF uses eight orientation codes to describe macro placement. All rotations 
 | `FW` | Flipped West | 90° CCW | Y-axis | Mirrored horizontally, then rotated 90° CCW. Equivalent to mirroring across the diagonal axis. |
 | `FS` | Flipped South | 0° | X-axis | Mirrored vertically. Top becomes bottom, left/right unchanged. |
 | `FE` | Flipped East | 270° CCW | Y-axis | Mirrored horizontally, then rotated 270° CCW. |
+
+A rotation is not a free transform for a hard macro: its pin faces have to keep the layer that runs along them. Rotating an `N` macro to `W` turns a Metal3 (horizontal) pin face into an edge that a horizontal layer can no longer leave, so the macro has to be re-hardened rather than re-oriented. The two `counter_top` instances of this template are placed `N` and `FS`. Both are unrotated, so every layer keeps its direction, and `FS` only mirrors the macro about the X axis, which swaps its top and bottom pin edges.
