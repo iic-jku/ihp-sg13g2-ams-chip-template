@@ -11,6 +11,7 @@ Same convention as the four `PAD_*` lists in [config.yaml](../flow/librelane/con
 Related documents:
 - Floorplan: [floorplan.md](floorplan.md)
 - Specifications: [specifications.md](specifications.md)
+- Package pin assignment and bond report: [packaging/result.md](../packaging/result.md)
 
 
 ## Top-level ports

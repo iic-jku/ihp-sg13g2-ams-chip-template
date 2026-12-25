@@ -26,7 +26,7 @@
 
 ## Project Start
 
-1. Open KLayout in edit mode with `klayout -e` (or `ke`).
+1. Open KLayout in edit mode with `klayout -e` (or `ke`). In this repository, `make open` gives one button per design file, and `make librelane-klayout` opens the last LibreLane run.
 2. **File → New Layout**:
     - Choose top cell name
     - Set **Data Base Unit (DBU)** to **0.001 µm** → IMPORTANT for IHP Open-PDK*
@@ -44,6 +44,8 @@
 1. **File → Setup**
 2. Customize Menu
 3. Search for function and enter shortcut
+
+The PDK's own macros ship with an empty `<shortcut/>`. The `klayoutrc` of the IIC-OSIC-TOOLS container binds `F9` to `F12` to the `SG13G2 PDK` entries for DRC and LVS used below, so assign them here only outside the container.
 
 ---
 
@@ -71,7 +73,9 @@
 - Works for both `.gds` and `.klay.gds`.
 - Build the cell tree bottom-up.
 
-Common SG13_dev PCells:
+Every PCell is registered under the name of its `<name>_code.py` file in `libs.tech/klayout/python/sg13g2_pycell_lib/ihp/`.
+
+Common `SG13_dev` PCells:
 
 - Transistors: `pmos`, `nmos` (low-voltage)
 - Resistors: `rppd`, `rsil`, `rhigh`
@@ -79,7 +83,7 @@ Common SG13_dev PCells:
 - Well/substrate contacts: `guard_ring`
 - Vias:
   - `via_stack` from `SG13_dev`
-  - `Via` from `SG13_native_pcell_lib library`
+  - `Via` from the `SG13_native_pcell_lib` library
 - etc.
 
 ---
@@ -98,11 +102,11 @@ Common SG13_dev PCells:
 | Component      | Notes                                           |
 | -------------- | ----------------------------------------------- |
 | Seal ring      | Place at origin with `Shift + O` (25 µm offset) |
-| IHP Pads       |                                                 |
+| IHP Pads       | `sg13g2_io`, 80 µm × 180 µm per cell            |
 | RF Pads        | add VIA ring for robustness                     |
 | IO Pads        | 3.3 V                                           |
 | VDD / VSS Pads | 1.5 V                                           |
-| Bond Pads      | 70µm x 70µm                                     |
+| Bond Pads      | 70 µm x 70 µm                                   |
 
 ---
 
@@ -190,8 +194,10 @@ Common SG13_dev PCells:
     - **Right top corner → click on "create netlist" → creates a `.cdl` or `.spice` file**
   - KLayout:
     - Rename the cell to match the LVS netlist name
-    - **SG13G2 → SG13G2 LVS Options (`F12`) → set "Netlist Path"**
-    - **Run KLayout LVS (`F11`)**
+    - **SG13G2 PDK → SG13G2 LVS Options (`F12`) → set "Netlist Path"**
+    - **SG13G2 PDK → Run Klayout LVS (`F11`)**
+
+The same run is available headless as `make klayout-lvs CELL=<cellname>` in a macro folder, with `make klayout-lvs-netlist` exporting the schematic netlist from Xschem first.
 
 ---
 
@@ -199,12 +205,14 @@ Common SG13_dev PCells:
 
 - Open-Source Tool Check
   - KLayout:
-    - **SG13G2 → SG13G2 DRC Options (`F10`)**
-      - Set the extra rule set (do **not** disable it).
-      - **Advanced settings:**
-        - Disable density checks (only at the beginning).
-        - Enable antenna checks.
-    - **Run KLayout DRC (`F9`)**
+    - **SG13G2 PDK → SG13G2 DRC Options (`F10`)**
+      - *Basic* tab: leave "Disable FEOL Checks", "Disable BEOL Checks" and "Disable Extra Rule Set" unticked.
+      - *Advanced* tab:
+        - "Disable Density Checks" is ticked by default, keep it that way only at the beginning.
+        - Tick "Enable Antenna Checks".
+    - **SG13G2 PDK → Run Klayout DRC (`F9`)**
+
+Headless equivalent: `make klayout-drc CELL=<cellname> DRC_LEVEL=<precheck|macro|regular>`.
 
 ---
 

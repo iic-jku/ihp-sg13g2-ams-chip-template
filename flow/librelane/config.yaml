@@ -58,8 +58,8 @@ VERILOG_DEFINES: [FUNCTIONAL]
 # USE_SLANG: True
 # SLANG_ARGUMENTS: ['--keep-hierarchy']
 
-# Slightly smaller file sizes
-PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+# The sg13g2 PDK already defaults to KLayout for GDS streamout
+# PRIMARY_GDSII_STREAMOUT_TOOL: klayout
 
 # ================================================================
 # Padframe layout: 8 pads per side, 32 user bondpads in total.
@@ -314,7 +314,7 @@ MACROS:
   # (N, y = 366.66 + k * 7.56) and over an even number of 3.78 um rows, so that the rows are cut at VSS rails only.
   # A cut at a VDD rail leaves a concave NWell corner beside the halo, see doc/floorplan.md.
   # The x of each counter is a multiple of 0.48 um, the Metal2 track pitch, so that a wire meets each pin of its
-  # north or south face at the pin's center. Off the grid the wire overhung the pin and left a 0.19 um M2.b notch.
+  # north or south face at the pin's center. Off the grid the wire overhangs the pin and can leave a 0.19 um M2.b notch.
   # ----------------------------------------------------------------
   # 2 x counter_top
   # ----------------------------------------------------------------

@@ -127,9 +127,11 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │  │  ├─ config.yaml
 │  │  └─ pdn_cfg.tcl
 │  ├─ 📁 logo/
-│  │  └─ chip_logo_mono.png
+│  │  ├─ chip_logo_mono.png
+│  │  └─ chip_logo_mono_original.png
 │  └─ 📁 lvs/
-│     └─ config.yaml
+│     ├─ config.yaml
+│     └─ netgen_setup.tcl
 ├─ 📁 ip/
 │  ├─ 📁 sg13g2_ip__bondpad_70x70/
 │  │  ├─ 📁 final/
@@ -172,6 +174,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 ├─ 📁 LICENSES/
 │  ├─ Apache-2.0.txt
 │  ├─ LicenseRef-EUROPRACTICE.txt
+│  ├─ MIT.txt
 │  └─ SHL-2.1.txt
 ├─ 📁 macros/
 │  ├─ 📁 counter/
@@ -233,7 +236,8 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │  └─ 📁 img/
 ├─ 📁 rtl/
 │  ├─ chip_core.sv
-│  └─ chip_top.sv
+│  ├─ chip_top.sv
+│  └─ lint_waivers.vlt
 ├─ 📁 schematic/
 │  └─ 📁 xschem/
 │     ├─ chip_top.sch
@@ -242,7 +246,10 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     └─ xschemrc
 ├─ 📁 scripts/
 │  ├─ check_pex_ports.py
+│  ├─ check_top_ports.py
 │  ├─ lvs_top.py
+│  ├─ new_project.py
+│  ├─ prune_pex_symbol.py
 │  └─ sim_gl_power.tcl
 ├─ 📁 testbenches/
 │  ├─ 📁 cocotb/
@@ -284,12 +291,12 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     ├─ yosys_post_dff.rpt
 │     ├─ yosys_pre_techmap.rpt
 │     └─ yosys_synth_check.rpt
+├─ AGENTS.md
 ├─ CITATION.cff
 ├─ LICENSE
 ├─ Makefile
 ├─ README.md
-├─ REUSE.toml
-└─ ToDo.md
+└─ REUSE.toml
 ```
 
 </details>
@@ -429,7 +436,7 @@ Every target except `help`, `clean` and `clean-all` needs the `ihp-sg13g2` PDK. 
 ```sh
 $ sak-pdk ihp-sg13cmos5l
 $ make librelane
-Makefile:27: *** PDK is "ihp-sg13cmos5l", but this chip needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
+Makefile:32: *** PDK is "ihp-sg13cmos5l", but this chip needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
 ```
 
 The check is a parse-time conditional at the top of the Makefile, not a prerequisite of each target, so it costs nothing and cannot be forgotten when a target is added. `help`, `clean` and `clean-all` are exempt, so the usage text and the cleanup still work under any PDK, and so is `run-summary`, which reads only the LibreLane run. The macro and IP Makefiles carry the same guard, so the recursive `make -C` calls of `build-all` are checked as well.
@@ -1048,14 +1055,14 @@ The cell symbol `<CELL>.sym` that this one is derived from is a hand-drawn sourc
 
 ### Check the Cell Symbol Against the Layout Netlist
 
-Compares the pins of `schematic/xschem/<CELL>.sym` with the ports of the layout SPICE netlist `netlist/spice/<CELL>.spice` that LibreLane writes from the RTL:
+Compares the pins of `schematic/xschem/<CELL>.sym` with the ports of the layout SPICE netlist `netlist/spice/<CELL>.spice`, which Magic extracts from the routed layout inside the LibreLane flow (`NGSPICE file created from chip_top.ext`) and `copy-netlist` brings into the tree:
 
 ```sh
 make check-ports                  # check chip_top.sym against netlist/spice/chip_top.spice
 make check-ports CELL=<cellname>  # check the symbol of another cell
 ```
 
-The layout netlist is generated from the port list of [chip_top.sv](rtl/chip_top.sv), so it is the authoritative pin list of the chip, while `chip_top.sym` is hand-drawn. [`scripts/check_top_ports.py`](scripts/check_top_ports.py) reports two kinds of drift and fails the target on either of them:
+The layout netlist is the one Magic extracts from the routed layout, so it is the pin list the chip really has, while `chip_top.sym` is hand-drawn. [`scripts/check_top_ports.py`](scripts/check_top_ports.py) reports two kinds of drift and fails the target on either of them:
 
 - A netlist port with no symbol pin, for example a pad added in the RTL that never reached the drawing.
 - A symbol pin with no netlist port, for example a pin whose name drifted apart from the RTL.
@@ -1405,7 +1412,7 @@ make project NAME=<name>             # start the chip <name>
 `NAME` is a lowercase letter followed by lowercase letters, digits or underscores, and it must not be the name of a macro or an IP. The target needs no PDK. It refuses to run in a git tree with uncommitted changes and in a checkout whose `origin` is this template, `FORCE=1` skips both checks. Every change is planned first, so a refused run leaves the tree untouched. Then the target:
 
 1. Runs `make clean`, which deletes the committed outputs of the template chip. The macros and IPs keep their committed views, so the new chip builds without rebuilding them.
-2. Removes what only makes sense in the template: `tutorial/`, `.github/workflows/quarto-publish.yml`, `doc/ihp-structure-proposals/`, `CITATION.cff`, the content of `release/`, and every block between `template-only` markers in this README, `AGENTS.md`, the `Makefile` and the configuration files. Figures that a remaining file still shows move to `doc/fig/`, and `ToDo.md` starts empty.
+2. Removes what only makes sense in the template: `tutorial/`, `.github/workflows/quarto-publish.yml`, `doc/ihp-structure-proposals/`, `CITATION.cff`, the content of `release/`, and every block between `template-only` markers in this README, `AGENTS.md`, the `Makefile` and the configuration files. Figures that a remaining file still shows move to `doc/fig/`.
 3. Renames `chip_top`, `chip_core` and `chip_logo` to `<name>_top`, `<name>_core` and `<name>_logo`, in file names and in file contents.
 4. Gives this README a new header that records the template version, and deletes itself (`scripts/new_project.py` and the `project` target).
 5. Checks that no old name, no link into a deleted path and no marker is left, runs `reuse lint` when it is installed, and lists what is left for you: the die area, the pad ring and the macro placements in [`flow/librelane/config.yaml`](flow/librelane/config.yaml), the `PINOUT` and `GUARDED_PINS` in [`packaging/config.yaml`](packaging/config.yaml), the loads of the current budget [`flow/current_density/chip_top.yaml`](flow/current_density/chip_top.yaml), the chip documentation in [`doc/`](doc/), and the `regression` target and the netlists in [`flow/lvs/config.yaml`](flow/lvs/config.yaml) once you replace the example macros. When the folder is not named `ihp-sg13g2-<name>`, the list also gives the steps to rename it together with the GitHub repository and `origin`.

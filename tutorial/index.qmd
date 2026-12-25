@@ -144,7 +144,7 @@ make librelane
 ```
 
 ```text
-Makefile:27: *** PDK is "ihp-sg13cmos5l", but this chip needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
+Makefile:32: *** PDK is "ihp-sg13cmos5l", but this chip needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
 ```
 
 The check is a parse-time conditional at the top of each `Makefile`, not a prerequisite of each target, so it costs nothing and cannot be forgotten when a target is added. Without it a wrong PDK mixes technologies silently: LibreLane hardens against the wrong tech LEF and standard cells, DRC and LVS run against the wrong rule deck, Magic reads the wrong `magicrc`, and the results still look valid.
@@ -637,7 +637,7 @@ DEFAULT_CORNER: nom_typ_3p30V_25C
 
 </details>
 
-ETH LV takes more. The image ships its views but no LibreLane configuration, so `STD_CELL_LIBRARY: ez130_8t` stops right away with `no files matched glob pattern .../ez130_8t/lef/sg13g2_tech.lef`. Keep the name of the default library instead and replace everything it implies. Replace the same block with the first of the following two listings, and save the second one as `tracks_ez130.info` next to `config.yaml`.
+ETH LV takes more. The image ships its views but no LibreLane configuration, so `STD_CELL_LIBRARY: ez130_8t` stops right away with `Neither '.../libs.tech/librelane/ez130_8t/config.tcl' nor ... were found`. Keep the name of the default library instead and replace everything it implies. Replace the same block with the first of the following two listings, and save the second one as `tracks_ez130.info` next to `config.yaml`.
 
 <details>
 <summary>Configuration for ETH LV</summary>
@@ -1841,7 +1841,7 @@ For full-RC extraction (`EXT_MODE=3`), `magic-pex` also exposes the `sak-pex.sh`
 
 - `THRESHOLD` - extresist threshold in mOhm (`-t`, default `10000` = 10 Ohm),
 - `MINRES` - extresist minimum resistance in mOhm (`-r`, default `1000` = 1 Ohm),
-- `MINDELAY` - extresist minimum delay in ps (`-y`, default `1`; `0` = gate by resistance).
+- `MINDELAY` - extresist minimum delay in ps (`-y`, default `1`, `0` = gate by resistance only).
 
 ```sh
 make klayout-pex [CELL=<cellname>] [EXT_MODE=<1|2|3>]   # default CELL=inverter_top, default EXT_MODE=3 (full-RC)
@@ -3089,7 +3089,7 @@ make magic-pex EXT_MODE=3 THRESHOLD=5000 MINRES=500 MINDELAY=2   # full-RC with 
 
 In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh -c`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
 
-For full-RC extraction (`EXT_MODE=3`), `magic-pex` also exposes the `sak-pex.sh` `extresist` tuning parameters `THRESHOLD` (`-t`, default `10000` mOhm), `MINRES` (`-r`, default `1000` mOhm) and `MINDELAY` (`-y`, default `1` ps; `0` = gate by resistance). They are ignored in `EXT_MODE=1`/`2`.
+For full-RC extraction (`EXT_MODE=3`), `magic-pex` also exposes the `sak-pex.sh` `extresist` tuning parameters `THRESHOLD` (`-t`, default `10000` mOhm), `MINRES` (`-r`, default `1000` mOhm) and `MINDELAY` (`-y`, default `1` ps, `0` = gate by resistance only). They are ignored in `EXT_MODE=1`/`2`.
 
 As in the macros, `magic-pex` starts by running `make symbol-pex`, which rebuilds [`schematic/xschem/chip_top_pex.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/schematic/xschem/chip_top_pex.sym) from `chip_top.sym` with `type=subcircuit` changed into `type=primitive`, so the PEX symbol always matches the current chip symbol.
 
@@ -3233,7 +3233,7 @@ With the repository named `ihp-sg13g2-<name>`, for example `ihp-sg13g2-mychip`, 
 
 1. **It checks before it changes anything.** It refuses to run in a git tree with uncommitted changes, so that `git reset --hard && git clean -fd` can undo the run completely, and in a checkout whose `origin` is still the template repository. `FORCE=1` skips both checks. Every change is planned first, so a refused run, for example because of a name that is already in use, leaves the tree untouched.
 2. **It deletes the outputs of the template chip** with `make clean`: the GDS in `layout/`, the netlists, the renders, the reports, the simulation results and the bondplan. They carry the old name and come from a build of the template chip. The macros and IPs keep their committed views, so the new chip builds without rebuilding them.
-3. **It removes what only makes sense in the template**: this tutorial (`tutorial/`) and the workflow that publishes it, `doc/ihp-structure-proposals/`, `CITATION.cff`, the content of `release/`, and every block between `template-only` markers in the README, `AGENTS.md`, the `Makefile` and the configuration files. Figures that a remaining file still shows move to `doc/fig/`, and `ToDo.md` starts empty.
+3. **It removes what only makes sense in the template**: this tutorial (`tutorial/`) and the workflow that publishes it, `doc/ihp-structure-proposals/`, `CITATION.cff`, the content of `release/`, and every block between `template-only` markers in the README, `AGENTS.md`, the `Makefile` and the configuration files. Figures that a remaining file still shows move to `doc/fig/`.
 4. **It renames the chip.** `chip_top`, `chip_core` and `chip_logo` become `<name>_top`, `<name>_core` and `<name>_logo`, in file names and in file contents (see @tbl-new-chip-names). `TOP` in the `Makefile` follows, and with it every target that takes the name from `TOP`, including the logo and fill step and the bondplan.
 5. **It gives the README a new header** that records the template version it started from, and deletes itself: `scripts/new_project.py` and the `project` target are gone afterwards.
 6. **It checks the result.** No old name, no link into a deleted path and no `template-only` marker may be left, and `reuse lint` has to pass when it is installed. The report at the end lists what is left for you.
@@ -3360,7 +3360,7 @@ Building on @sec-exercise1 and @sec-exercise3, swap `inverter2` for the ring osc
 3. Delete `counter2` and rewire all eight south-side pads to the new 16-bit `counter1` values.
 4. Update the parameters of [`chip_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_top.sv) so that `NUM_OUTPUT_PADS`, `NUM_BIDIR_PADS`, `NUM_ANALOG_PADS`, and `NUM_VSS_PADS` match the new pin count (see @sec-top).
 5. Update the macro instantiation and wiring in [`chip_core.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_core.sv).
-6. Update the placement coordinates in the `MACROS` block of [`config.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml). Keep the [`doc/floorplan.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md) constraints in mind, namely stay in the core, no overlaps, and respect the `Metal3` grid for inverter-like macros.
+6. Update the placement coordinates in the `MACROS` block of [`config.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml). Keep the [`doc/floorplan.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md) constraints in mind, namely stay in the core, no overlaps, and respect the routing-grid alignment of inverter-like macros (`X` a multiple of 0.48 µm, `Y` a multiple of 0.42 µm).
 7. Update the PAD lists (`PAD_WEST`, `PAD_NORTH`, `PAD_SOUTH`, `PAD_EAST`) in [`config.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml) to match the new pinout.
 8. Update [`pdn_cfg.tcl`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/pdn_cfg.tcl) so that the new macros are covered by the correct PDN grid (default for digital, `inverter_top`-style for analog).
 9. Rebuild the chip from scratch with `make build-all`, then verify with `make klayout-drc-regular` and `make gdscheck-drc-regular`.
@@ -3384,7 +3384,7 @@ Repeat the hardening of @sec-digital on another library and measure what it chan
 2. Switch the library as described in @sec-hardening-libraries. Stay with `make librelane`, since `make build-top` stops at `copy-reports` on another library.
 3. Run `make librelane` and confirm that the run finishes with 0 DRC, LVS and antenna errors (`final/metrics.csv`: `magic__drc_error__count`, `klayout__drc_error__count`, `design__lvs_error__count`, `antenna__violating__nets`).
 4. **Area.** Compare the `Chip area` line in `*-yosys-synthesis/reports/stat.rpt` and, after place and route, `design__instance__area__stdcell` and `design__instance__utilization` in `final/metrics.csv`. Which cells does Yosys choose for the flip-flops, and why does IHP LV need a `sg13g2_tiehi` per bit? For ETH LV, subtract `design__instance__area__class:tap_cell`. For IHP HV, compare `design__core__area`: the core margins scale with the site, so the taller rows lose core area to the fixed die.
-5. **Speed.** Read `timing__setup__ws` in `final/metrics.csv`, then shorten `CLOCK_PERIOD` step by step (for example 5, 3, 2.5, 2, 1.8 and 1.6 ns) with `make librelane-nodrc` until `timing__setup__ws` turns negative, and compare the shortest period that closes. The flow stops with `Setup violations found` at a violating period. Note in which corner each library is slowest: the corners of IHP LV and ETH LV end at 1.08 V, those of IHP HV at 3.0 V.
+5. **Speed.** Read `timing__setup__ws` in `final/metrics.csv`, then shorten `CLOCK_PERIOD` step by step (for example 5, 3, 2.5, 2, 1.8 and 1.6 ns) with `make librelane-nodrc` until `timing__setup__ws` turns negative, and compare the shortest period that closes. At a violating period the flow still writes `final/` and then ends with `Setup violations found in the following corners:`, so the metric is there in either case. Note in which corner each library is slowest: the corners of IHP LV and ETH LV end at 1.08 V, those of IHP HV at 3.0 V.
 6. **Power.** Read `*-openroad-stapostpnr/nom_typ_1p20V_25C/power.rpt` for IHP LV and ETH LV, and `nom_typ_3p30V_25C/power.rpt` for IHP HV. `power__total` in `final/metrics.csv` is the value of the last entry of `STA_CORNERS`, which is 1.5 V for IHP LV and 1.2 V for ETH LV, so it does not compare the two. The report of IHP HV shows 0 W of internal and switching power, because its Liberty has no dynamic power data. Why does the leakage of ETH LV come out larger than that of IHP LV, although its logic is smaller? Count the decap cells in `final/nl/counter_top.nl.v` and look up their `cell_leakage_power` in the Liberty files.
 7. Restore the macro with `git restore .` in `macros/counter/` and delete `tracks_ez130.info`.
 

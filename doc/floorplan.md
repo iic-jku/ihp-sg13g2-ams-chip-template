@@ -21,6 +21,8 @@ Related documents:
 
 The 365 µm padframe margin holds the [bondpads](../ip/sg13g2_ip__bondpad_70x70/), [JKU](../ip/sg13g2_ip__jku/), [names](../ip/sg13g2_ip__jku_names/) and [template name](../ip/sg13g2_ip__template_name/) logos, IHP IO cells, corner cells, fillers and the top-level power ring (TopMetal1 vertical + TopMetal2 horizontal, 15 µm wide, 5 µm spacing, see [config.yaml](../flow/librelane/config.yaml) and [pdn_cfg.tcl](../flow/librelane/pdn_cfg.tcl)).
 
+Each side of the padframe offers 960 µm between the corner cells for 8 IO cells of 80 µm width, which leaves 320 µm of fill. `PAD_SPACING_MULTIPLE: 2` in [config.yaml](../flow/librelane/config.yaml) makes `OpenROAD.PadRing` floor the pad-to-pad gap to 34 µm, so the 41 µm left at each row end lands on the 1 µm IO site grid. The default multiple of 1 µm gives 35 µm gaps, 37.5 µm at the ends, and an off-grid error.
+
 
 ## Hard macros
 
@@ -96,13 +98,15 @@ The SRAM has a secondary `VDDARRAY!` supply pin in its LEF in addition to `VDD!`
 
 Three decorative IPs sit in the corners of the die (outside the core, between the core ring and the seal ring), the JKU logo and the names in the upper corners and the template name in the lower left one:
 
-| Instance        | Cell                       | Location                                                                        |
-| --------------- | -------------------------- | ------------------------------------------------------------------------------- |
-| `jku_logo`      | `sg13g2_ip__jku`           | `($DIE_AREA[0] + 36.4 + 20.4, $DIE_AREA[3] - 36.4 - 120.4)` = (56.8, 1443.2)    |
-| `jku_names`     | `sg13g2_ip__jku_names`     | `($DIE_AREA[2] - 36.4 - 120.4, $DIE_AREA[3] - 36.4 - 120.4)` = (1443.2, 1443.2) |
-| `template_name` | `sg13g2_ip__template_name` | `($DIE_AREA[0] + 36.4 + 20.4, $DIE_AREA[1] + 36.4 + 20.4)` = (56.8, 56.8)       |
+| Instance        | Cell                           | Size         | Location                                                                        |
+| --------------- | ------------------------------ | ------------ | ------------------------------------------------------------------------------- |
+| `jku_logo`      | `sg13g2_ip__jku`               | 100 × 100 µm | `($DIE_AREA[0] + 36.4 + 20.4, $DIE_AREA[3] - 36.4 - 120.4)` = (56.8, 1443.2)    |
+| `jku_names`     | `sg13g2_ip__jku_names`         | 100 × 100 µm | `($DIE_AREA[2] - 36.4 - 120.4, $DIE_AREA[3] - 36.4 - 120.4)` = (1443.2, 1443.2) |
+| `template_name` | `sg13g2_ip__template_name`     | 100 × 100 µm | `($DIE_AREA[0] + 36.4 + 20.4, $DIE_AREA[1] + 36.4 + 20.4)` = (56.8, 56.8)       |
 
-All three logos are listed as `IGNORE_DISCONNECTED_MODULES` in [config.yaml](../flow/librelane/config.yaml) so LibreLane does not flag them as floating logic.
+All three logos are listed as `IGNORE_DISCONNECTED_MODULES` in [config.yaml](../flow/librelane/config.yaml) so LibreLane does not flag them as floating logic. Their pixels are drawn on Metal5, the top thin metal of this stack.
+
+The fourth logo, the chip logo in [flow/logo/](../flow/logo/), is not a macro. The step `ChipFinish.Logo` of the LibreLane flow draws it on TopMetal2 into `chip_top_logo_fill.gds`, before `ChipFinish.Fill` adds the filler (see `CHIP_FINISH_LOGO_*` in [config.yaml](../flow/librelane/config.yaml)).
 
 
 ## Constraints when editing the floorplan
@@ -114,3 +118,4 @@ For every macro `M` placed at `(X, Y)` with size `W × H`:
 3. **Aligned to the routing grid:** the `counter_top` and `inverter_top` macros additionally require `X` to be a multiple of 0.48 µm and `Y` a multiple of 0.42 µm (for the mirrored `counter2` its top edge).
 4. **Clear of the IO ring:** routing inside the bondpad area is reserved for the padframe.
 5. **Rows cut at `VSS` rails:** the macro and its 10 µm halo (`FP_MACRO_VERTICAL_HALO`) start on a row with `VSS` at the bottom (`N`, `y = 366.66 + k · 7.56` µm) and cover an even number of 3.78 µm rows. A cut at a `VDD` rail leaves the NWell of the cut row and of the full row beside it with a concave corner 0.24 µm from the well ties of the decap cells, and KLayout reports `NW.d` on each tie. For the counters and the SRAM the legal `Y` window is about 1 µm wide, so check the first and the last cut row in the DEF after a move.
+6. **Keep a macro supply ring off one of the two PDN layers.** A ring that occupies TopMetal1 *and* TopMetal2 blocks both top-level stripe directions at once. `inverter_top` keeps its ring on Metal5 and TopMetal1, so TopMetal2 stays free.

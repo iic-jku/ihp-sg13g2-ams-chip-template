@@ -27,7 +27,7 @@ VERILOG_FILES: ["dir::../../rtl/constants.sv",
 # When on, change the RTL read in flow/eqy/counter_top.eqy to read_verilog -sv, so that lec keeps the other front end
 # USE_SLANG: True
 
-# Slightly smaller file sizes
+# The sg13g2 PDK already defaults to KLayout for GDS streamout
 # PRIMARY_GDSII_STREAMOUT_TOOL: klayout
 
 # Layout / Floorplan Rules
