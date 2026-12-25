@@ -127,9 +127,11 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │  │  ├─ config.yaml
 │  │  └─ pdn_cfg.tcl
 │  ├─ 📁 logo/
-│  │  └─ chip_logo_mono.png
+│  │  ├─ chip_logo_mono.png
+│  │  └─ chip_logo_mono_original.png
 │  └─ 📁 lvs/
-│     └─ config.yaml
+│     ├─ config.yaml
+│     └─ netgen_setup.tcl
 ├─ 📁 ip/
 │  ├─ 📁 sg13g2_ip__bondpad_70x70/
 │  │  ├─ 📁 final/
@@ -172,6 +174,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 ├─ 📁 LICENSES/
 │  ├─ Apache-2.0.txt
 │  ├─ LicenseRef-EUROPRACTICE.txt
+│  ├─ MIT.txt
 │  └─ SHL-2.1.txt
 ├─ 📁 macros/
 │  ├─ 📁 counter/
@@ -233,7 +236,8 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │  └─ 📁 img/
 ├─ 📁 rtl/
 │  ├─ chip_core.sv
-│  └─ chip_top.sv
+│  ├─ chip_top.sv
+│  └─ lint_waivers.vlt
 ├─ 📁 schematic/
 │  └─ 📁 xschem/
 │     ├─ chip_top.sch
@@ -242,7 +246,10 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     └─ xschemrc
 ├─ 📁 scripts/
 │  ├─ check_pex_ports.py
+│  ├─ check_top_ports.py
 │  ├─ lvs_top.py
+│  ├─ new_project.py
+│  ├─ prune_pex_symbol.py
 │  └─ sim_gl_power.tcl
 ├─ 📁 testbenches/
 │  ├─ 📁 cocotb/
@@ -284,6 +291,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     ├─ yosys_post_dff.rpt
 │     ├─ yosys_pre_techmap.rpt
 │     └─ yosys_synth_check.rpt
+├─ AGENTS.md
 ├─ CITATION.cff
 ├─ LICENSE
 ├─ Makefile
