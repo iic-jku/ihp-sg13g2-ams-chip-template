@@ -1055,14 +1055,14 @@ The cell symbol `<CELL>.sym` that this one is derived from is a hand-drawn sourc
 
 ### Check the Cell Symbol Against the Layout Netlist
 
-Compares the pins of `schematic/xschem/<CELL>.sym` with the ports of the layout SPICE netlist `netlist/spice/<CELL>.spice` that LibreLane writes from the RTL:
+Compares the pins of `schematic/xschem/<CELL>.sym` with the ports of the layout SPICE netlist `netlist/spice/<CELL>.spice`, which Magic extracts from the routed layout inside the LibreLane flow (`NGSPICE file created from chip_top.ext`) and `copy-netlist` brings into the tree:
 
 ```sh
 make check-ports                  # check chip_top.sym against netlist/spice/chip_top.spice
 make check-ports CELL=<cellname>  # check the symbol of another cell
 ```
 
-The layout netlist is generated from the port list of [chip_top.sv](rtl/chip_top.sv), so it is the authoritative pin list of the chip, while `chip_top.sym` is hand-drawn. [`scripts/check_top_ports.py`](scripts/check_top_ports.py) reports two kinds of drift and fails the target on either of them:
+The layout netlist is the one Magic extracts from the routed layout, so it is the pin list the chip really has, while `chip_top.sym` is hand-drawn. [`scripts/check_top_ports.py`](scripts/check_top_ports.py) reports two kinds of drift and fails the target on either of them:
 
 - A netlist port with no symbol pin, for example a pad added in the RTL that never reached the drawing.
 - A symbol pin with no netlist port, for example a pin whose name drifted apart from the RTL.
