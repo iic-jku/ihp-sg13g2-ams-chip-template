@@ -24,7 +24,7 @@ Related documents:
 
 | Parameter           | Value                                                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Technology          | IHP SG13G2 (130 nm CMOS, Open-PDK)                                                                               |
+| Technology          | IHP SG13G2 (130 nm SiGe BiCMOS, Open-PDK)                                                                        |
 | Die area            | 1.6 mm × 1.6 mm (2.56 mm²): `DIE_AREA: [0, 0, 1600, 1600]`                                                       |
 | Core area           | 0.87 mm × 0.87 mm: `CORE_AREA: [365, 365, 1235, 1235]`                                                           |
 | Clock frequency     | 50 MHz (`CLOCK_PERIOD: 20` ns in [config.yaml](../flow/librelane/config.yaml))                                   |
