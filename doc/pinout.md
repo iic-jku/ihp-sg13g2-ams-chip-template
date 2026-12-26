@@ -140,3 +140,5 @@ Two details of the pad cell matter for the flow:
 
 - `padbare` is the core-side end of the pad metal. The PDK's `sg13g2_io` carries it as a LEF pin, a Liberty pin in all seven Liberty files, a Verilog port and, in the SPICE view, a 1 mOhm resistor `Rpadbare` to `pad`. The GDS and the CDL have no `padbare`, there it is the `pad` metal itself.
 - `padres` and `padbare` are exposed on Metal2 and Metal3 at the top edge of the 80 × 180 µm pad cell. The `pad` pin itself is drawn on Metal2 to Metal5, TopMetal1 and TopMetal2.
+
+The four analog nets are protected on the way from the pad to the macro: they are listed in `RSZ_DONT_TOUCH_LIST` so the resizer leaves them alone, and `DRT_ASSIGN_NDR` applies the `NDR_analog` non-default rule (0.5 µm width and spacing on Metal1 to Metal5) during detailed routing. `DRT_DISABLE_AUTO_TAPER` keeps this width all the way into the pins.
