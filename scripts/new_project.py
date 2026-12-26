@@ -25,9 +25,6 @@ TEMPLATE_ONLY_PATHS = ["tutorial", ".github/workflows/quarto-publish.yml", "doc/
 # Emptied, the folder itself stays because `make release` writes into it
 TEMPLATE_ONLY_CONTENTS = ["release"]
 
-# Replaced by a fresh file
-EMPTIED_FILES = {"ToDo.md": "# ToDo List\n"}
-
 # Files that put the template's identity on the die
 IDENTITY_FILES = [
     ("ip/sg13g2_ip__jku_names/logo/jku_names.png", "the names of the template authors"),
@@ -441,9 +438,6 @@ def make_plan(args):
 
     if "README.md" in text:
         text["README.md"] = edit_readme(text["README.md"], plan, rename)
-    plan.emptied = [f for f in EMPTIED_FILES if f in text]
-    for f in plan.emptied:
-        text[f] = EMPTIED_FILES[f].replace("\n", newline_of(original[f]))
 
     plan.dst, plan.replaced = {}, {}
     for f in kept:
@@ -561,8 +555,6 @@ def summary(plan):
     renamed = [src for src, dst in plan.dst.items() if dst != plan.moves.get(src, src)]
     rows.append(("renamed", f"{len(renamed)} files"))
     rows.append(("names replaced", f"{sum(plan.replaced.values())} in {len(plan.replaced)} files"))
-    if plan.emptied:
-        rows.append(("emptied", ", ".join(plan.emptied)))
     rows.append(("removed itself", f"{SELF} and the project target"))
     width = max(len(k) for k, _ in rows)
     return "\n".join(f"  {k.ljust(width)}  {v}" for k, v in rows)

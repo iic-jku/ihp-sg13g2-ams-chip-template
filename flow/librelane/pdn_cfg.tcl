@@ -222,7 +222,7 @@ add_pdn_connect \
 # Custom connect for the SRAM macro (sram_0).
 # The SRAM exposes its supply pins on Metal4 / Metal5, so a dedicated stripe
 # pattern on Metal5 is added and bridged up to TopMetal1 (the top-level
-# horizontal PDN layer) and down to Metal4 to reach the macro pins.
+# vertical PDN layer) and down to Metal4 to reach the macro pins.
 # Use the "NS" pattern below for instances at orientation N or S.
 define_pdn_grid \
     -macro \

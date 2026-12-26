@@ -136,7 +136,7 @@ As mentioned above, the container includes four Open-PDKs. To activate or switch
 By default, the container is already configured for `ihp-sg13g2`, so both options above are only needed when switching between PDKs. However, since this tutorial can also be used for all other PDKs, it is worth knowing how to switch the active PDK.
 :::
 
-Every `Makefile` in this repository guards against a mismatch. All targets except `help` and `clean` (plus `clean-all` at the top level) compare `$PDK` against `REQUIRED_PDK`, which defaults to `ihp-sg13g2`, and abort before any tool starts:
+Every `Makefile` in this repository guards against a mismatch. All targets except `help` and `clean` (plus `clean-all` and `project` at the top level, and `run-summary` at the top level and in the counter) compare `$PDK` against `REQUIRED_PDK`, which defaults to `ihp-sg13g2`, and abort before any tool starts:
 
 ```sh
 sak-pdk ihp-sg13cmos5l

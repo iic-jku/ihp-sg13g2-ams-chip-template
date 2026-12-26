@@ -61,10 +61,6 @@ MINRES ?= 1000
 # Override with: make <target> MINDELAY=<ps>
 MINDELAY ?= 1
 
-# Floating-point precision (significant digits) for xschem's ev function
-# Override with: make <target> EV_PRECISION=<digits>
-EV_PRECISION ?= 5
-
 # Set the waveform viewer GTKWave or Surfer (default: gtkwave)
 # Override with: make <target> WAVEFORM_VIEWER=<gtkwave|surfer>
 WAVEFORM_VIEWER ?= gtkwave
@@ -76,6 +72,10 @@ OPEN_ARGS ?=
 # Gate-level netlist that lec proves equivalent to the RTL (default: the committed final netlist)
 # Override with: make lec LEC_NETLIST=<netlist>
 LEC_NETLIST ?= final/nl/$(TOP).nl.v
+
+# FORCE=1 lets symbol-gl and symbol-rtl overwrite an existing symbol
+# Override with: make symbol-gl FORCE=1
+FORCE ?=
 
 # Folder structure
 COCOTB_DIR      := testbenches/cocotb
@@ -301,18 +301,21 @@ endif
 sim-rtl-xschem: ## Run RTL simulation of CELL cell with Xschem in batch mode, the RTL runs in Icarus Verilog or Verilator inside ngspice (usage: make sim-rtl-xschem [CELL=<cellname>] [TB_RTL=<testbenchname>] [SIM=<icarus|verilator>])
 	$(MAKE) build-rtl-xschem
 	mkdir -p $(SIM_PLOT_DIR)/data
+	rm -f $(XSCHEM_TB_DIR)/simulations/$(TB_RTL).spice
 	cd $(XSCHEM_TB_DIR) && xschem -r -x -q --rcfile xschemrc --command ' \
 		xschem set netlist_type spice; \
 		set netlist_dir $(abspath $(XSCHEM_TB_DIR)/simulations); \
 		xschem save; \
 		xschem netlist \
 	' $(TB_RTL).sch
+	test -s $(XSCHEM_TB_DIR)/simulations/$(TB_RTL).spice
 	cd $(XSCHEM_TB_DIR)/simulations && ngspice -b $(TB_RTL).spice
 .PHONY: sim-rtl-xschem
 
 sim-gl-xschem: ## Run gate-level simulation of CELL cell with Xschem in batch mode (usage: make sim-gl-xschem [CELL=<cellname>] [TB=<testbenchname>])
 	mkdir -p $(XSCHEM_TB_DIR)/simulations
 	mkdir -p $(SIM_PLOT_DIR)/data
+	rm -f $(XSCHEM_TB_DIR)/simulations/$(TB).spice
 	cd $(XSCHEM_TB_DIR) && xschem -r -x -q --rcfile xschemrc --command ' \
 		xschem set netlist_type spice; \
 		set netlist_dir $(abspath $(XSCHEM_TB_DIR)/simulations); \
@@ -320,6 +323,7 @@ sim-gl-xschem: ## Run gate-level simulation of CELL cell with Xschem in batch mo
 		write_data [save_params] $(abspath $(XSCHEM_TB_DIR)/simulations)/$(TB).save; \
 		xschem netlist \
 	' $(TB).sch
+	test -s $(XSCHEM_TB_DIR)/simulations/$(TB).spice
 	cd $(XSCHEM_TB_DIR)/simulations && ngspice -b $(TB).spice
 .PHONY: sim-gl-xschem
 
