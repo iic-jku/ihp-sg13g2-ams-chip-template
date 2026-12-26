@@ -277,7 +277,7 @@ check-boundary: ## Check that the TOP cell layout carries the PR boundary box on
 lef: ## Export LEF from the TOP cell layout using Magic
 	rm -rf $(LEF_DIR)
 	mkdir -p $(LEF_DIR)
-	# the GDS carries no port attributes, and the chip flow takes a pin without a direction for a signal input
+# The GDS carries no port attributes, and the chip flow takes a pin without a direction for a signal input
 	printf '%s\n' \
 		'gds read $(LAY_DIR)/$(TOP).gds' \
 		'load $(TOP)' \

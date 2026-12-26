@@ -20,7 +20,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 - `layout/`, `netlist/`, `verification/`, `render/img/`: build outputs, committed. `packaging/` holds `config.yaml` and `scripts/run_bondplan.py` for `make bondplan` plus their committed outputs. `release/v.<VERSION>/` holds published versions.
 - `doc/`: hand-maintained `specifications.md`, `pinout.md` and `floorplan.md` plus tool and PDK notes. A number changed in `flow/librelane/config.yaml`, `rtl/` or `packaging/config.yaml` is mirrored there, and a moved macro or a changed pad list also in the PREP-IC project `doc/prep-ic/chip_top.json`.
 <!-- template-only -->
-- `tutorial/` (template): the Quarto tutorial, `make -C tutorial` renders it locally.
+- `tutorial/` (template): the Quarto tutorial, `make -C tutorial` renders it locally. Its `fig-pdf` step converts the figure SVGs first, since the standalone Windows `rsvg-convert` ignores `-o` when Quarto passes `-a`, and Quarto then reuses `<name>.pdf` next to `<name>.svg`. CI converts them with its own librsvg.
 <!-- /template-only -->
 
 ## Environment and PDK

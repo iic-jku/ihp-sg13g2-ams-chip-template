@@ -61,10 +61,6 @@ MINRES ?= 1000
 # Override with: make <target> MINDELAY=<ps>
 MINDELAY ?= 1
 
-# Floating-point precision (significant digits) for xschem's ev function
-# Override with: make <target> EV_PRECISION=<digits>
-EV_PRECISION ?= 5
-
 # Set the waveform viewer GTKWave or Surfer (default: gtkwave)
 # Override with: make <target> WAVEFORM_VIEWER=<gtkwave|surfer>
 WAVEFORM_VIEWER ?= gtkwave
@@ -76,6 +72,10 @@ OPEN_ARGS ?=
 # Gate-level netlist that lec proves equivalent to the RTL (default: the committed final netlist)
 # Override with: make lec LEC_NETLIST=<netlist>
 LEC_NETLIST ?= final/nl/$(TOP).nl.v
+
+# FORCE=1 lets symbol-gl and symbol-rtl overwrite an existing symbol
+# Override with: make symbol-gl FORCE=1
+FORCE ?=
 
 # Folder structure
 COCOTB_DIR      := testbenches/cocotb
