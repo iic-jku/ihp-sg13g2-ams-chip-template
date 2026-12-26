@@ -760,6 +760,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 # 	librelane-magicdrc: full RTL-to-GDS. KLayout DRC skipped for runtime.
 	$(MAKE) -C $(MACROS_DIR)/counter librelane-magicdrc
 	$(MAKE) -C $(MACROS_DIR)/counter copy-final
+	$(MAKE) -C $(MACROS_DIR)/counter copy-netlist
 # 	Gate-level flows that depend on the LibreLane outputs above.
 	$(MAKE) -C $(MACROS_DIR)/counter lec
 	$(MAKE) -C $(MACROS_DIR)/counter lec-mutant
