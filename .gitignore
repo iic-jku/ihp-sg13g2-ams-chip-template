@@ -45,6 +45,7 @@ sim_build/
 /macros/*/verification/chipify/out
 /macros/*/schematic/xschem/simulations
 /macros/*/testbenches/xschem/simulations
+/macros/*/verification/lvs/*.magic.lvs/netgen_setup_*.tcl
 /macros/*/flow/final
 /macros/*/flow/eqy/*
 !/macros/*/flow/eqy/*.eqy
