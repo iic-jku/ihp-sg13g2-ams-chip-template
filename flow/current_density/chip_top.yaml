@@ -28,7 +28,7 @@ views:
 # The SRAM from the power of the gate-level cocotb simulation, whose switching activity gives it 11 times the
 # 276.9 uW of the LibreLane report's default activity. Its only fast library holds that power at 1.32 V, so the
 # current scales at least as C V f, with 1.65 / 1.32, to the chip's fast corner (its read energy grows faster).
-# The report's Pad group (4.87 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS
+# The report's Pad group (1.18 mW, the IO cells, most of it on IOVDD) is not in the budget yet, so IOVDD and IOVSS
 # are listed as pad nets without a current.
 nets:
   VDD:
@@ -36,8 +36,8 @@ nets:
       - cells: ["sg13g2_[a-z]*"]
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VDD
-        current_ma: 0.0076
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+        current_ma: 0.0083
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 13.7 uW over 1.65 V"
       - cells: ["sg13g2_decap_*"]
         pin: VDD
         current_ma: 0.2976
@@ -52,8 +52,8 @@ nets:
       - cells: ["sg13g2_[a-z]*"]
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VSS
-        current_ma: -0.0076
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+        current_ma: -0.0083
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 13.7 uW over 1.65 V"
       - cells: ["sg13g2_decap_*"]
         pin: VSS
         current_ma: -0.2976

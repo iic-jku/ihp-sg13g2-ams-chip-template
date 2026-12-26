@@ -3136,8 +3136,8 @@ nets:
       - cells: ["sg13g2_[a-z]*"]      # the standard cells (the IO library is uppercase after sg13g2_)
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VDD
-        current_ma: 0.0076
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+        current_ma: 0.0083
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 13.7 uW over 1.65 V"
       - cells: ["sg13g2_decap_*"]
         pin: VDD
         current_ma: 0.2976
