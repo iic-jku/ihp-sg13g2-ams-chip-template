@@ -3,10 +3,10 @@
 *   171065b4a55aa94354e2c1bf63bfa46b $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice
 *   9bf6332724e5557f75fd4b6e7e816eb6 $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_io/spice/sg13g2_io.spice
 *   eae6cc25600e1a8204cb6f6aa412c1d5 $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/cdl/RM_IHPSG13_1P_1024x32_c2_bm_bist.cdl
-*   6fedcfcd4fe7c20d05e3d1911233a858 macros/inverter/netlist/schematic/inverter_top_magic.spice
+*   5c302759b951e8de6bf2d17f172f1730 macros/inverter/netlist/schematic/inverter_top_magic.spice
 *   0ff6c76fe8bd9e54b60f04db268835a3 netlist/pnl/chip_top.pnl.v
 *   8b3a7bf6d2a2f9870bedf19f69ce52d3 macros/counter/final/pnl/counter_top.pnl.v
-*   9a44c23aff3b848b78b423b59d2132c0 layout/chip_top_logo_fill.gds.gz
+*   7f0d313f1a21a8b572e59d422eb55156 layout/chip_top_logo_fill.gds.gz
 * Changes against the inputs:
 *   rename: 54 cells take the names of their GDS
 *   chip_top: cells without devices left out: {'sg13g2_ip__bondpad_70x70': 32, 'sg13g2_ip__jku': 1, 'sg13g2_ip__jku_names': 1, 'sg13g2_ip__template_name': 1}

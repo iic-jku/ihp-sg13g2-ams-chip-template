@@ -3,10 +3,10 @@
 *   a1f2c0a4ef1fa08728eaaa7d4077a40c $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/cdl/sg13g2_stdcell.cdl
 *   607334ceb4dd387e560b8cf590b73780 $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_io/cdl/sg13g2_io.cdl
 *   eae6cc25600e1a8204cb6f6aa412c1d5 $PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/cdl/RM_IHPSG13_1P_1024x32_c2_bm_bist.cdl
-*   d10900facc49110abea1bdc6ed070488 macros/inverter/netlist/schematic/inverter_top_klayout.cdl
+*   8f2084d2adcc23dfc5a845ec9efe1b25 macros/inverter/netlist/schematic/inverter_top_klayout.cdl
 *   0ff6c76fe8bd9e54b60f04db268835a3 netlist/pnl/chip_top.pnl.v
 *   8b3a7bf6d2a2f9870bedf19f69ce52d3 macros/counter/final/pnl/counter_top.pnl.v
-*   9a44c23aff3b848b78b423b59d2132c0 layout/chip_top_logo_fill.gds.gz
+*   7f0d313f1a21a8b572e59d422eb55156 layout/chip_top_logo_fill.gds.gz
 * Changes against the inputs:
 *   card edit: R0 in RM_IHPSG13_1024x32_c2_1P_BITKIT_CELL: w=2.6e-07 -> w=2e-07
 *   card edit: R1 in RM_IHPSG13_1024x32_c2_1P_BITKIT_CELL: w=2.6e-07 -> w=2e-07

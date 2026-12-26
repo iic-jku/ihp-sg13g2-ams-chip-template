@@ -2,7 +2,7 @@
 # Written by sak-current-density.py view, do not edit, write it again instead.
 cell: inverter_top
 gds: ../../layout/inverter_top.gds
-gds_digest: bddca8babfbf86504fe80e8584c2aa303b3a76a81c5fc6efe0fa7d4a93c5aafd
+gds_digest: 5cdb4d63d81dd4559b34b0c33530e37e80cc50eed6bae45e08160a4aaae0f1d3
 states:
   default:
     source: 'testbenches/xschem/inverter_top_tb_current.sch: operating point at mos_ff, 1.65 V and 105 C, inputs at VDD/2'
