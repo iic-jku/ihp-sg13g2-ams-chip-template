@@ -1,4 +1,4 @@
-* PEX produced on Wed Dec 23 01:09:15 PM CET 2026 using /foss/tools/sak/sak-pex.sh with m=3 and s=1 (cthresh=0.01 fF, extresist threshold=10000 mOhm, minres=1000 mOhm, mindelay=1 ps)
+* PEX produced on Sat Dec 26 10:31:57 PM CET 2026 using /foss/tools/sak/sak-pex.sh with m=3 and s=1 (cthresh=0.01 fF, extresist threshold=10000 mOhm, minres=1000 mOhm, mindelay=1 ps)
 * NGSPICE file created from counter_top_pex.ext - technology: ihp-sg13g2
 
 .subckt counter_top_pex VDD VSS clock_i reset_n_i enable_i counter_value_o[0]
