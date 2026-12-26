@@ -1,6 +1,6 @@
 # sg13g2_ip__template_name
 
-A text logo reading `SG13G2 TEMPLATE`, for the bottom-left corner of the chip, rendered as a GDSII layout on a configurable metal layer (default `Metal5`) with `NoMetFiller` for the IHP SG13G2 130 nm CMOS process.
+A text logo reading `SG13G2 TEMPLATE`, for the bottom-left corner of the chip, rendered as a GDSII layout on a configurable metal layer (default `Metal5`) with `NoMetFiller` for the IHP SG13G2 130 nm SiGe BiCMOS process.
 
 ## Directory Structure
 

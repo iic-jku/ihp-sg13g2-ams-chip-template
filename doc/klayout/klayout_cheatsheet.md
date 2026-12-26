@@ -77,10 +77,16 @@ Every PCell is registered under the name of its `<name>_code.py` file in `libs.t
 
 Common `SG13_dev` PCells:
 
-- Transistors: `pmos`, `nmos` (low-voltage)
+- Transistors: `nmos`, `pmos` (low-voltage, 1.5 V) and `nmosHV`, `pmosHV` (high-voltage, 3.3 V), plus the RF variants `rfnmos`, `rfpmos`, `rfnmosHV`, `rfpmosHV`
 - Resistors: `rppd`, `rsil`, `rhigh`
-- Capacitors: `cmim`
-- Well/substrate contacts: `guard_ring`
+- Capacitors: `cmim`, `rfcmim` (MIM), `cmomi` (interdigitated metal-oxide-metal), `cmomf` (metal fringe), `moscap_n`, `moscap_p`
+- Varactor: `SVaricap`
+- Bipolar: the SiGe HBTs `npn13G2`, `npn13G2L`, `npn13G2V`, and `pnpMPA`
+- Inductors: `inductor2`, `inductor3`
+- Antenna diodes: `dantenna`, `dpantenna`. Schottky diode: `schottky`. ESD devices: `esd`
+- Well/substrate contacts: `guard_ring`, `ntap1`, `ptap1`
+- Pads and seal ring: `bondpad`, `sealring`
+- Filler exclusion: `NoFillerStack`
 - Vias:
   - `via_stack` from `SG13_dev`
   - `Via` from the `SG13_native_pcell_lib` library

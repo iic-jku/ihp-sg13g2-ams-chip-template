@@ -1,6 +1,6 @@
 # sg13g2_ip__rfpad_70x70
 
-An 80 µm × 250 µm RF pad cell for the IHP SG13G2 130 nm CMOS process, generated with the KLayout PCell engine. It takes the slot of `sg13g2_IOPadAnalog` plus its bondpad at one place of the pad ring, for a signal that needs less than half the load of that cell (204 fF against about 475 fF) and a defined return path under the pad. The chip does not use it by default.
+An 80 µm × 250 µm RF pad cell for the IHP SG13G2 130 nm SiGe BiCMOS process, generated with the KLayout PCell engine. It takes the slot of `sg13g2_IOPadAnalog` plus its bondpad at one place of the pad ring, for a signal that needs less than half the load of that cell (204 fF against about 475 fF) and a defined return path under the pad. The chip does not use it by default.
 
 ## Directory Structure
 

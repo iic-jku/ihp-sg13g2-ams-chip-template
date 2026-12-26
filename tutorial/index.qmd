@@ -874,8 +874,7 @@ A more accurate validation step is the gate-level mixed-signal simulation in Xsc
 make generate-xspice
 ```
 
-The conversion pipeline is `.spice → .xspice` (`spi2xspice.py`), followed by a pin-reorder pass with `sak-pin-reorder.py` (a SAK tool installed in the IIC-OSIC-TOOLS container) to match the Xschem symbol
-([`schematic/xschem/counter_top.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/schematic/xschem/)).
+The conversion pipeline is `.spice → .xspice` (`spi2xspice.py`), followed by a pin-reorder pass with `sak-pin-reorder.py` (a SAK tool installed in the IIC-OSIC-TOOLS container) to match the Xschem symbol ([`schematic/xschem/counter_top.sym`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/counter/schematic/xschem/)).
 
 ::: {.callout-note}
 The pins are matched **by name**: every pin in the Xschem symbol carries a `sim_pinname=<netlist_name>` property, so the alphabetically sorted ports of the extracted netlist are mapped correctly regardless of their order. Since `make build-top` regenerates the XSPICE model right after copying the netlists, the model always matches the current LibreLane run.
@@ -1079,8 +1078,7 @@ xschem
 xschem <testbench_name>.sch # load a testbench schematic directly at startup
 ```
 
-Four testbenches are available in
-[`testbenches/xschem/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/testbenches/xschem/).
+Four testbenches are available in [`testbenches/xschem/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/testbenches/xschem/).
 
 - [`inverter_tb_tran.sch`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/testbenches/xschem/inverter_tb_tran.sch), single-channel transient response (see @fig-inverter-tb-tran-schematic),
 - [`inverter_tb_ac_ol.sch`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/testbenches/xschem/inverter_tb_ac_ol.sch), open-loop ac characterisation (see @fig-inverter-tb-ac-ol-schematic),
@@ -1271,8 +1269,7 @@ You can now place the symbol in any schematic with `Ins`. The 4-channel [`invert
 
 ## Process Variation and Mismatch (CACE) {#sec-cace}
 
-[CACE](https://github.com/fossi-foundation/cace) drives Ngspice via a
-characterisation YAML file ([`verification/cace/inverter.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/verification/cace/inverter.yaml)) to run Monte Carlo simulations and produce process and mismatch variation plots.
+[CACE](https://github.com/fossi-foundation/cace) drives Ngspice via a characterisation YAML file ([`verification/cace/inverter.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/inverter/verification/cace/inverter.yaml)) to run Monte Carlo simulations and produce process and mismatch variation plots.
 
 ```sh
 make sim-cace
@@ -1675,7 +1672,7 @@ ke layout/inverter_top.klay.gds
 All four layout files, from the unit cell `inverter.gds` to the exported `inverter_top.gds`, also come from two KLayout Python scripts, see @sec-layout-scripts.
 
 ::: {.callout-warning}
-The export re-evaluates the PCells against the **installed** PDK, so device geometry can change without anyone touching the layout, and the exported file is the only place that shows it. The sibling SG13CMOS5L template hit this for real: for the identical stored parameters its `SG13_dev` `pmos` draws the `NWell` (`31/0`) 0.11 µm tighter on every side than the geometry frozen into its exported GDS, which pulled the two mirrored pmos wells away from the hand-drawn `NWell` straps that bridge them and produced four `NW.b1` markers (min. PWell width between NWell regions) that no sign-off target saw. Measured on the 2026.08 container, this PDK still draws the wider well, so the two are not interchangeable: a layout carried between the templates has to be re-exported under the target PDK and re-checked, not copied. Re-run DRC, LVS and PEX after every export.
+The export re-evaluates the PCells against the **installed** PDK, so device geometry can change without anyone touching the layout, and the exported file is the only place that shows it. The sibling SG13CMOS5L template hit this for real: for the identical stored parameters its `SG13_dev` `pmos` draws the `NWell` (`31/0`) 0.11 µm tighter on every side than the geometry frozen into its exported GDS, which pulled the two mirrored pmos wells away from the hand-drawn `NWell` straps that bridge them and produced four `NW.b1` markers (min. PWell width between NWell regions) that no sign-off target saw. Measured on the 2026.12 container (PDK `141fa84`), this PDK still draws the wider well, so the two are not interchangeable: a layout carried between the templates has to be re-exported under the target PDK and re-checked, not copied. Re-run DRC, LVS and PEX after every export.
 :::
 
 ::: {.callout-important}
@@ -1793,8 +1790,7 @@ make klayout-lvs [CELL=<cellname>]  # default CELL=inverter_top, uses CDL netlis
 make magic-lvs [CELL=<cellname>]    # default CELL=inverter_top, uses SPICE netlist exported from Xschem
 ```
 
-The schematic netlist is exported automatically by the matching `*-lvs-netlist` sub-target and moved to [`netlist/schematic/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/schematic/). The extracted layout netlist is moved to
-[`netlist/layout/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/layout/) and the reports are written into per-cell run folders (`<CELL>.magic.lvs/` for Magic + Netgen, `<CELL>.klayout.lvs/` for KLayout) inside [`verification/lvs/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/verification/lvs/). The run folders are wiped at the start of each run, so they always reflect the latest run only.
+The schematic netlist is exported automatically by the matching `*-lvs-netlist` sub-target and moved to [`netlist/schematic/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/schematic/). The extracted layout netlist is moved to [`netlist/layout/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/netlist/layout/) and the reports are written into per-cell run folders (`<CELL>.magic.lvs/` for Magic + Netgen, `<CELL>.klayout.lvs/` for KLayout) inside [`verification/lvs/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/macros/inverter/verification/lvs/). The run folders are wiped at the start of each run, so they always reflect the latest run only.
 
 Substrate and well contacts are not devices for LVS in either flow (KLayout skips the `ntap1` / `ptap1` device extraction, Magic extracts them as substrate connections), so the taps in the layout need no matching device in the schematic. A successful KLayout run prints:
 
@@ -2878,8 +2874,7 @@ To re-run only the top-level flow (for example after a change in [`config.yaml`]
 make build-top
 ```
 
-Internally, `build-top` runs `librelane-nodrc` (which also adds the chip logo and the fill structures), `copy-reports`, `manifest`, `copy-gds`, `copy-netlist`, `copy-render`,
-`render-gds` and `run-summary`. The final GDS is written to [`layout/chip_top_logo_fill.gds.gz`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/layout/chip_top_logo_fill.gds.gz).
+Internally, `build-top` runs `librelane-nodrc` (which also adds the chip logo and the fill structures), `copy-reports`, `manifest`, `copy-gds`, `copy-netlist`, `copy-render`, `render-gds` and `run-summary`. The final GDS is written to [`layout/chip_top_logo_fill.gds.gz`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/layout/chip_top_logo_fill.gds.gz).
 
 The renders generated by `sak-render.py`, which runs during the `render-gds` step, are located in [`render/img/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/render/img/). The verification reports (Yosys, antenna, STA, IR-drop, LVS, manufacturability) and the metrics of the run (`metrics.json`, `metrics.csv`) from the top-level LibreLane flow can be found in [`verification/reports/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/verification/reports/). The netlists are located in [`netlist/`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/tree/main/netlist/).
 
@@ -3136,8 +3131,8 @@ nets:
       - cells: ["sg13g2_[a-z]*"]      # the standard cells (the IO library is uppercase after sg13g2_)
         exclude: ["sg13g2_fill_*", "sg13g2_decap_*"]
         pin: VDD
-        current_ma: 0.0076
-        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 12.5 uW over 1.65 V"
+        current_ma: 0.0083
+        source: "stapostpnr_nom_fast_1p65V_m40C_power.rpt: logic groups less the clock leakage, 13.7 uW over 1.65 V"
       - cells: ["sg13g2_decap_*"]
         pin: VDD
         current_ma: 0.2976
