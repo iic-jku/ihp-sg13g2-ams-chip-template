@@ -1252,7 +1252,7 @@ The following netlist folders are exported:
 - `netlist/spice` -> `release/v.<VERSION>/netlist/spice`
 
 > [!NOTE]
-> `netlist/pex` is **not** copied by the `release` target. It holds the Magic-extracted top-level netlist (`chip_top_magic_pex_1.spice`, ~73 MB and ~566k lines even in the C-decoupled `EXT_MODE=1`). Since `release/` is committed to the repository, copying it would add those ~73 MB to every released version. The netlist stays available in `netlist/pex/`.
+> `netlist/pex` is **not** copied by the `release` target. It holds the Magic-extracted top-level netlist (`chip_top_magic_pex_1.spice`, ~75 MB and ~533k lines even in the C-decoupled `EXT_MODE=1`). Since `release/` is committed to the repository, copying it would add those ~75 MB to every released version. The netlist stays available in `netlist/pex/`.
 
 > [!NOTE]
 > `netlist/schematic` holds the reference netlists of the top-level LVS, written by `klayout-lvs-netlist` and `magic-lvs-netlist`. `netlist/layout` stays empty: the top-level LVS keeps its extracted layout netlists next to its reports in `verification/lvs/`, rebuilds them on every run and does not commit them. The `release` target does not copy it, since `make clean` deletes the folder and no target writes it again.
