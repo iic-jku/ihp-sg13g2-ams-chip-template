@@ -2209,28 +2209,6 @@
      stroke="rgb(13.28125%, 59.764099%, 0%)"
      stroke-opacity="1"
      stroke-miterlimit="10"
-     d="M 3547.695312 5867.773438 L 3759.179688 5867.773438 "
-     transform="matrix(0.1, 0, 0, -0.1, 0, 604)"
-     id="path305" />
-  <path
-     fill="none"
-     stroke-width="2.8324"
-     stroke-linecap="round"
-     stroke-linejoin="round"
-     stroke="rgb(13.28125%, 59.764099%, 0%)"
-     stroke-opacity="1"
-     stroke-miterlimit="10"
-     d="M 3547.695312 5867.773438 L 3547.695312 5807.382812 "
-     transform="matrix(0.1, 0, 0, -0.1, 0, 604)"
-     id="path306" />
-  <path
-     fill="none"
-     stroke-width="2.8324"
-     stroke-linecap="round"
-     stroke-linejoin="round"
-     stroke="rgb(13.28125%, 59.764099%, 0%)"
-     stroke-opacity="1"
-     stroke-miterlimit="10"
      d="M 987.226562 5784.726562 L 1002.304688 5784.726562 "
      transform="matrix(0.1, 0, 0, -0.1, 0, 604)"
      id="path307" />
@@ -5424,188 +5402,103 @@
        y="88.90524"
        id="use720" />
     <use
-       xlink:href="#glyph-2-0"
-       x="524.77473"
-       y="88.90524"
-       id="use721" />
-    <use
-       xlink:href="#glyph-2-0"
-       x="527.65698"
-       y="88.90524"
-       id="use722" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="530.53923"
-       y="88.90524"
-       id="use723" />
-    <use
-       xlink:href="#glyph-2-14"
-       x="533.42148"
-       y="88.90524"
-       id="use724" />
-    <use
-       xlink:href="#glyph-2-6"
-       x="536.30373"
-       y="88.90524"
-       id="use725" />
-    <use
-       xlink:href="#glyph-2-31"
-       x="539.18598"
-       y="88.90524"
-       id="use726" />
-    <use
-       xlink:href="#glyph-2-9"
-       x="542.06823"
-       y="88.90524"
-       id="use727" />
-    <use
-       xlink:href="#glyph-2-1"
-       x="544.95048"
-       y="88.90524"
-       id="use728" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="547.83273"
-       y="88.90524"
-       id="use729" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="550.71498"
-       y="88.90524"
-       id="use730" />
-    <use
        xlink:href="#glyph-2-5"
-       x="553.59723"
+       x="524.77473"
        y="88.90524"
        id="use731" />
     <use
        xlink:href="#glyph-2-6"
-       x="556.47948"
+       x="527.65698"
        y="88.90524"
        id="use732" />
     <use
        xlink:href="#glyph-2-7"
-       x="559.36173"
+       x="530.53923"
        y="88.90524"
        id="use733" />
     <use
        xlink:href="#glyph-2-8"
-       x="562.24398"
+       x="533.42148"
        y="88.90524"
        id="use734" />
     <use
        xlink:href="#glyph-2-9"
-       x="565.12623"
+       x="536.30373"
        y="88.90524"
        id="use735" />
     <use
        xlink:href="#glyph-2-7"
-       x="568.00848"
+       x="539.18598"
        y="88.90524"
        id="use736" />
     <use
        xlink:href="#glyph-2-32"
-       x="570.89073"
+       x="542.06823"
        y="88.90524"
        id="use737" />
     <use
        xlink:href="#glyph-2-33"
-       x="573.77298"
+       x="544.95048"
        y="88.90524"
        id="use738" />
     <use
        xlink:href="#glyph-2-11"
-       x="576.65523"
+       x="547.83273"
        y="88.90524"
        id="use739" />
     <use
-       xlink:href="#glyph-2-16"
-       x="579.53748"
-       y="88.90524"
-       id="use740" />
-    <use
-       xlink:href="#glyph-2-5"
-       x="582.41973"
-       y="88.90524"
-       id="use741" />
-    <use
-       xlink:href="#glyph-2-34"
-       x="585.30198"
-       y="88.90524"
-       id="use742" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="588.18423"
-       y="88.90524"
-       id="use743" />
-    <use
-       xlink:href="#glyph-2-17"
-       x="591.06648"
-       y="88.90524"
-       id="use744" />
-    <use
-       xlink:href="#glyph-2-6"
-       x="593.94873"
-       y="88.90524"
-       id="use745" />
-    <use
-       xlink:href="#glyph-2-14"
-       x="596.83098"
-       y="88.90524"
-       id="use746" />
-    <use
        xlink:href="#glyph-2-0"
-       x="599.71323"
+       x="550.71498"
        y="88.90524"
        id="use747" />
     <use
        xlink:href="#glyph-2-1"
-       x="602.59548"
+       x="553.59723"
        y="88.90524"
        id="use748" />
     <use
        xlink:href="#glyph-2-2"
-       x="605.47773"
+       x="556.47948"
        y="88.90524"
        id="use749" />
     <use
        xlink:href="#glyph-2-3"
-       x="608.35998"
+       x="559.36173"
        y="88.90524"
        id="use750" />
     <use
        xlink:href="#glyph-2-4"
-       x="611.24223"
+       x="562.24398"
        y="88.90524"
        id="use751" />
     <use
        xlink:href="#glyph-2-31"
-       x="614.12448"
+       x="565.12623"
        y="88.90524"
        id="use752" />
     <use
        xlink:href="#glyph-2-2"
-       x="617.00673"
+       x="568.00848"
        y="88.90524"
        id="use753" />
     <use
        xlink:href="#glyph-2-6"
-       x="619.88898"
+       x="570.89073"
        y="88.90524"
        id="use754" />
     <use
        xlink:href="#glyph-2-16"
-       x="622.77123"
+       x="573.77298"
        y="88.90524"
        id="use755" />
     <use
        xlink:href="#glyph-2-17"
-       x="625.65348"
+       x="576.65523"
        y="88.90524"
        id="use756" />
     <use
        xlink:href="#glyph-2-17"
-       x="628.53573"
+       x="579.53748"
        y="88.90524"
        id="use757" />
   </g>
@@ -6538,411 +6431,6 @@
        x="84.0383"
        y="282.985983"
        id="use926" />
-  </g>
-  <g
-     fill="rgb(13.28125%, 13.28125%, 13.28125%)"
-     fill-opacity="1"
-     id="g936">
-    <use
-       xlink:href="#glyph-0-3"
-       x="356.281"
-       y="15.06"
-       id="use927" />
-    <use
-       xlink:href="#glyph-0-11"
-       x="359.485101"
-       y="15.06"
-       id="use928" />
-    <use
-       xlink:href="#glyph-0-9"
-       x="362.689202"
-       y="15.06"
-       id="use929" />
-    <use
-       xlink:href="#glyph-0-12"
-       x="366.15751"
-       y="15.06"
-       id="use930" />
-    <use
-       xlink:href="#glyph-0-7"
-       x="368.828395"
-       y="15.06"
-       id="use931" />
-    <use
-       xlink:href="#glyph-0-8"
-       x="372.829919"
-       y="15.06"
-       id="use932" />
-    <use
-       xlink:href="#glyph-0-9"
-       x="376.567236"
-       y="15.06"
-       id="use933" />
-    <use
-       xlink:href="#glyph-0-6"
-       x="380.035544"
-       y="15.06"
-       id="use934" />
-    <use
-       xlink:href="#glyph-0-10"
-       x="383.239645"
-       y="15.06"
-       id="use935" />
-    <use
-       xlink:href="#glyph-0-2"
-       x="385.91053"
-       y="15.06"
-       id="use936" />
-  </g>
-  <g
-     fill="rgb(13.28125%, 13.28125%, 13.28125%)"
-     fill-opacity="1"
-     id="g1005">
-    <use
-       xlink:href="#glyph-2-0"
-       x="359.30248"
-       y="28.1229"
-       id="use937" />
-    <use
-       xlink:href="#glyph-2-2"
-       x="362.18473"
-       y="28.1229"
-       id="use938" />
-    <use
-       xlink:href="#glyph-2-8"
-       x="365.06698"
-       y="28.1229"
-       id="use939" />
-    <use
-       xlink:href="#glyph-2-5"
-       x="367.94923"
-       y="28.1229"
-       id="use940" />
-    <use
-       xlink:href="#glyph-2-1"
-       x="370.83148"
-       y="28.1229"
-       id="use941" />
-    <use
-       xlink:href="#glyph-2-34"
-       x="373.71373"
-       y="28.1229"
-       id="use942" />
-    <use
-       xlink:href="#glyph-2-31"
-       x="376.59598"
-       y="28.1229"
-       id="use943" />
-    <use
-       xlink:href="#glyph-2-9"
-       x="379.47823"
-       y="28.1229"
-       id="use944" />
-    <use
-       xlink:href="#glyph-2-4"
-       x="382.36048"
-       y="28.1229"
-       id="use945" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="385.24273"
-       y="28.1229"
-       id="use946" />
-    <use
-       xlink:href="#glyph-2-35"
-       x="388.12498"
-       y="28.1229"
-       id="use947" />
-    <use
-       xlink:href="#glyph-2-6"
-       x="391.00723"
-       y="28.1229"
-       id="use948" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="393.88948"
-       y="28.1229"
-       id="use949" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="396.77173"
-       y="28.1229"
-       id="use950" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="399.65398"
-       y="28.1229"
-       id="use951" />
-    <use
-       xlink:href="#glyph-2-23"
-       x="402.53623"
-       y="28.1229"
-       id="use952" />
-    <use
-       xlink:href="#glyph-2-31"
-       x="405.41848"
-       y="28.1229"
-       id="use953" />
-    <use
-       xlink:href="#glyph-2-36"
-       x="408.30073"
-       y="28.1229"
-       id="use954" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="411.18298"
-       y="28.1229"
-       id="use955" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="414.06523"
-       y="28.1229"
-       id="use956" />
-    <use
-       xlink:href="#glyph-2-2"
-       x="416.94748"
-       y="28.1229"
-       id="use957" />
-    <use
-       xlink:href="#glyph-2-18"
-       x="419.82973"
-       y="28.1229"
-       id="use958" />
-    <use
-       xlink:href="#glyph-2-23"
-       x="422.71198"
-       y="28.1229"
-       id="use959" />
-    <use
-       xlink:href="#glyph-2-37"
-       x="425.59423"
-       y="28.1229"
-       id="use960" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="428.47648"
-       y="28.1229"
-       id="use961" />
-    <use
-       xlink:href="#glyph-2-38"
-       x="431.35873"
-       y="28.1229"
-       id="use962" />
-    <use
-       xlink:href="#glyph-2-39"
-       x="434.24098"
-       y="28.1229"
-       id="use963" />
-    <use
-       xlink:href="#glyph-2-40"
-       x="437.12323"
-       y="28.1229"
-       id="use964" />
-    <use
-       xlink:href="#glyph-2-38"
-       x="440.00548"
-       y="28.1229"
-       id="use965" />
-    <use
-       xlink:href="#glyph-2-41"
-       x="442.88773"
-       y="28.1229"
-       id="use966" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="445.76998"
-       y="28.1229"
-       id="use967" />
-    <use
-       xlink:href="#glyph-2-1"
-       x="448.65223"
-       y="28.1229"
-       id="use968" />
-    <use
-       xlink:href="#glyph-2-2"
-       x="451.53448"
-       y="28.1229"
-       id="use969" />
-    <use
-       xlink:href="#glyph-2-3"
-       x="454.41673"
-       y="28.1229"
-       id="use970" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="457.29898"
-       y="28.1229"
-       id="use971" />
-    <use
-       xlink:href="#glyph-2-0"
-       x="460.18123"
-       y="28.1229"
-       id="use972" />
-    <use
-       xlink:href="#glyph-2-7"
-       x="463.06348"
-       y="28.1229"
-       id="use973" />
-    <use
-       xlink:href="#glyph-2-9"
-       x="465.94573"
-       y="28.1229"
-       id="use974" />
-    <use
-       xlink:href="#glyph-2-35"
-       x="468.82798"
-       y="28.1229"
-       id="use975" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="471.71023"
-       y="28.1229"
-       id="use976" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="474.59248"
-       y="28.1229"
-       id="use977" />
-    <use
-       xlink:href="#glyph-2-38"
-       x="477.47473"
-       y="28.1229"
-       id="use978" />
-    <use
-       xlink:href="#glyph-2-39"
-       x="480.35698"
-       y="28.1229"
-       id="use979" />
-    <use
-       xlink:href="#glyph-2-40"
-       x="483.23923"
-       y="28.1229"
-       id="use980" />
-    <use
-       xlink:href="#glyph-2-38"
-       x="486.12148"
-       y="28.1229"
-       id="use981" />
-    <use
-       xlink:href="#glyph-2-41"
-       x="489.00373"
-       y="28.1229"
-       id="use982" />
-    <use
-       xlink:href="#glyph-2-16"
-       x="491.88598"
-       y="28.1229"
-       id="use983" />
-    <use
-       xlink:href="#glyph-2-2"
-       x="494.76823"
-       y="28.1229"
-       id="use984" />
-    <use
-       xlink:href="#glyph-2-6"
-       x="497.65048"
-       y="28.1229"
-       id="use985" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="500.53273"
-       y="28.1229"
-       id="use986" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="503.41498"
-       y="28.1229"
-       id="use987" />
-    <use
-       xlink:href="#glyph-2-23"
-       x="506.29723"
-       y="28.1229"
-       id="use988" />
-    <use
-       xlink:href="#glyph-2-2"
-       x="509.17948"
-       y="28.1229"
-       id="use989" />
-    <use
-       xlink:href="#glyph-2-5"
-       x="512.06173"
-       y="28.1229"
-       id="use990" />
-    <use
-       xlink:href="#glyph-2-9"
-       x="514.94398"
-       y="28.1229"
-       id="use991" />
-    <use
-       xlink:href="#glyph-2-30"
-       x="517.82623"
-       y="28.1229"
-       id="use992" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="520.70848"
-       y="28.1229"
-       id="use993" />
-    <use
-       xlink:href="#glyph-2-38"
-       x="523.59073"
-       y="28.1229"
-       id="use994" />
-    <use
-       xlink:href="#glyph-2-39"
-       x="526.47298"
-       y="28.1229"
-       id="use995" />
-    <use
-       xlink:href="#glyph-2-40"
-       x="529.35523"
-       y="28.1229"
-       id="use996" />
-    <use
-       xlink:href="#glyph-2-38"
-       x="532.23748"
-       y="28.1229"
-       id="use997" />
-    <use
-       xlink:href="#glyph-2-41"
-       x="535.11973"
-       y="28.1229"
-       id="use998" />
-    <use
-       xlink:href="#glyph-2-16"
-       x="538.00198"
-       y="28.1229"
-       id="use999" />
-    <use
-       xlink:href="#glyph-2-2"
-       x="540.88423"
-       y="28.1229"
-       id="use1000" />
-    <use
-       xlink:href="#glyph-2-6"
-       x="543.76648"
-       y="28.1229"
-       id="use1001" />
-    <use
-       xlink:href="#glyph-2-0"
-       x="546.64873"
-       y="28.1229"
-       id="use1002" />
-    <use
-       xlink:href="#glyph-2-15"
-       x="549.53098"
-       y="28.1229"
-       id="use1003" />
-    <use
-       xlink:href="#glyph-2-23"
-       x="552.41323"
-       y="28.1229"
-       id="use1004" />
-    <use
-       xlink:href="#glyph-2-2"
-       x="555.29548"
-       y="28.1229"
-       id="use1005" />
   </g>
   <g
      fill="rgb(13.28125%, 13.28125%, 13.28125%)"
