@@ -22,9 +22,10 @@ Expected KLayout -rd parameters:
 import glob
 import json
 import os
-import sys
 
 import pya
+
+# Errors raise RuntimeError: under klayout -b -r, sys.exit with a message exits 0 and prints nothing
 
 # Libraries registered in this run by name, each read once from its renamed file
 registry = {}
@@ -46,7 +47,7 @@ def library_map(gds_path):
 def library_definitions(klib_path, seen=()):
     """Returns the (lib_name, lib_path) pairs of a library map, following its includes."""
     if klib_path in seen:
-        sys.exit(f"ERROR: {klib_path} includes itself")
+        raise RuntimeError(f"{klib_path} includes itself")
     with open(klib_path) as f:
         config = json.load(f)
     base = os.path.dirname(klib_path)
@@ -62,7 +63,7 @@ def library_definitions(klib_path, seen=()):
 def register_libraries(klib_path, seen=()):
     """Registers the libraries of a map, nested maps first so that every library reads with live references."""
     if klib_path in seen:
-        sys.exit(f"ERROR: the library maps below {klib_path} reference each other in a cycle")
+        raise RuntimeError(f"the library maps below {klib_path} reference each other in a cycle")
     for lib_name, lib_path in library_definitions(klib_path):
         if lib_path.endswith(".gds") and library_map(lib_path):
             register_libraries(library_map(lib_path), seen + (klib_path,))
@@ -87,7 +88,7 @@ def processing_order(gds_files):
     while len(order) < len(gds_files):
         ready = [p for p in gds_files if p not in order and dependencies[p] <= set(order)]
         if not ready:
-            sys.exit("ERROR: the library maps reference each other in a cycle: " + ", ".join(sorted(set(gds_files) - set(order))))
+            raise RuntimeError("the library maps reference each other in a cycle: " + ", ".join(sorted(set(gds_files) - set(order))))
         order += ready
     return order
 
@@ -157,10 +158,10 @@ def process(gds_path):
 def main():
     for parameter in ("layout", "old", "new"):
         if parameter not in globals():
-            sys.exit(f"ERROR: missing -rd {parameter}=<value>")
+            raise RuntimeError(f"missing -rd {parameter}=<value>")
     gds_files = sorted(os.path.abspath(p) for p in glob.glob(os.path.join(layout, "*.gds")))
     if not gds_files:
-        sys.exit(f"ERROR: no GDS file in {layout}")
+        raise RuntimeError(f"no GDS file in {layout}")
     for gds_path in processing_order(gds_files):
         print(f"--- {os.path.basename(gds_path)}")
         process(gds_path)

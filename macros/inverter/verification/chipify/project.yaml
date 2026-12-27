@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
+name: inverter
+description: Corner and mismatch sweeps of the inverter macro on the ihp-sg13g2 Open-PDK
+default_datasheet: inverter_corners.yaml
+datasheet_order: [inverter_corners.yaml, inverter_mismatch.yaml]

@@ -11,6 +11,7 @@ Same convention as the four `PAD_*` lists in [config.yaml](../flow/librelane/con
 Related documents:
 - Floorplan: [floorplan.md](floorplan.md)
 - Specifications: [specifications.md](specifications.md)
+- Package pin assignment and bond report: [packaging/result.md](../packaging/result.md)
 
 
 ## Top-level ports
@@ -124,7 +125,7 @@ The `output_PAD` bit-to-role mapping is fixed inside [chip_core.sv](../rtl/chip_
 | 7 | `output_PAD[14]`  | `g_outputs[14].output_pad`  | digital         | out       | `inverter1.vout3`                                           |
 | 8 | `output_PAD[15]`  | `g_outputs[15].output_pad`  | digital         | out       | `inverter1.vout4`                                           |
 
-`inverter2` has four channels in total. Only **channels 1 and 2** are exposed off-chip. Channels 3 and 4 have `vin3`, `vout3`, `vin4`, `vout4` tied to `VSS` inside [chip_core.sv](../rtl/chip_core.sv).
+`inverter2` has four channels in total. Only **channels 1 and 2** are exposed off-chip. Channels 3 and 4 have `vin3` and `vin4` tied to `VSS` and `vout3` and `vout4` open inside [chip_core.sv](../rtl/chip_core.sv), because an inverter with a low input drives its output high.
 
 The `sg13g2_IOPadAnalog` cell exposes two internal nodes per pad:
 
@@ -134,3 +135,10 @@ The `sg13g2_IOPadAnalog` cell exposes two internal nodes per pad:
 | `padbare` | **Direct** connection to the pad metal (only primary ESD diodes present) | Output signals: bypasses the resistor to minimise parasitic RC and signal distortion |
 
 `inverter2.vin1/vin2` are connected to `analog_PADRES[0:1]` (through the resistor) and `inverter2.vout1/vout2` are driven onto `analog_PADBARE[2:3]` (direct connection). In [chip_core.sv](../rtl/chip_core.sv), these appear as the corresponding core nets `analog_padres[0:1]` and `analog_padbare[2:3]`.
+
+Two details of the pad cell matter for the flow:
+
+- `padbare` is the core-side end of the pad metal. The PDK's `sg13g2_io` carries it as a LEF pin, a Liberty pin in all seven Liberty files, a Verilog port and, in the SPICE view, a 1 mOhm resistor `Rpadbare` to `pad`. The GDS and the CDL have no `padbare`, there it is the `pad` metal itself.
+- `padres` and `padbare` are exposed on Metal2 and Metal3 at the top edge of the 80 × 180 µm pad cell. The `pad` pin itself is drawn on Metal2 to Metal5, TopMetal1 and TopMetal2.
+
+The four analog nets are protected on the way from the pad to the macro: they are listed in `RSZ_DONT_TOUCH_LIST` so the resizer leaves them alone, and `DRT_ASSIGN_NDR` applies the `NDR_analog` non-default rule (0.5 µm width and spacing on Metal1 to Metal5) during detailed routing. `DRT_DISABLE_AUTO_TAPER` keeps this width all the way into the pins.

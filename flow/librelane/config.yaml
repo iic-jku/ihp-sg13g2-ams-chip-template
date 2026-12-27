@@ -21,9 +21,9 @@ meta:
     #KLayout.Antenna: null
     #Checker.KLayoutAntenna: null
 
-    # Disable KLayout density check
-    #KLayout.Density: null
-    #Checker.KLayoutDensity: null
+    # The GDS of the flow carries no fill, klayout-drc-regular and gdscheck-drc-regular check the density of chip_top_logo_fill
+    KLayout.Density: null
+    Checker.KLayoutDensity: null
 
     # Save time
     #OpenROAD.IRDropReport: null
@@ -31,16 +31,9 @@ meta:
     #Netgen.LVS: null
     #Checker.LVS: null
 
-    # Use Magic.Filler instead of KLayout.Filler
-    # This can help in some cases where the target
-    # density cannot be met using KLayout.
-    #KLayout.Filler: Magic.Filler
-
-    # Disable KLayout filler (all layers)
-    # TODO: add custom LibreLane step for filler insertion after ArtistIC added logo.
-    KLayout.Filler: null
-
-    # TODO: Add GDSFill
+    # Chip finishing from plugins/librelane_plugin_chip_finish.py: the logo and the fill go into chip_top_logo_fill.gds, the GDS of the flow stays unfilled. FILLER in the Makefile picks the fill tool.
+    KLayout.Filler: ChipFinish.Logo
+    +ChipFinish.Logo: ChipFinish.Fill
 
     # Disable setup-violation errors
     #Checker.SetupViolations: null
@@ -65,8 +58,8 @@ VERILOG_DEFINES: [FUNCTIONAL]
 # USE_SLANG: True
 # SLANG_ARGUMENTS: ['--keep-hierarchy']
 
-# Slightly smaller file sizes
-PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+# The sg13g2 PDK already defaults to KLayout for GDS streamout
+# PRIMARY_GDSII_STREAMOUT_TOOL: klayout
 
 # ================================================================
 # Padframe layout: 8 pads per side, 32 user bondpads in total.
@@ -118,10 +111,10 @@ PAD_SOUTH: [
 
 # East (bottom to top): inverter2 analog ch1/ch2 (4 pads), inverter1 digital out (4 pads)
 PAD_EAST: [
-    "g_analogs\\[0\\].analog_pad",      # analog_PAD[0]  = inv2_vin1  (via padres)
-    "g_analogs\\[1\\].analog_pad",      # analog_PAD[1]  = inv2_vin2  (via padres)
-    "g_analogs\\[2\\].analog_pad",      # analog_PAD[2]  = inv2_vout1 (via padbare)
-    "g_analogs\\[3\\].analog_pad",      # analog_PAD[3]  = inv2_vout2 (via padbare)
+    "g_analogs\\[0\\].analog_pad",      # analog_PAD[0]  = inverter2.vin1  (via padres)
+    "g_analogs\\[1\\].analog_pad",      # analog_PAD[1]  = inverter2.vin2  (via padres)
+    "g_analogs\\[2\\].analog_pad",      # analog_PAD[2]  = inverter2.vout1 (via padbare)
+    "g_analogs\\[3\\].analog_pad",      # analog_PAD[3]  = inverter2.vout2 (via padbare)
     "g_outputs\\[12\\].output_pad",     # output_PAD[12] = inv1_dout1
     "g_outputs\\[13\\].output_pad",     # output_PAD[13] = inv1_dout2
     "g_outputs\\[14\\].output_pad",     # output_PAD[14] = inv1_dout3
@@ -157,6 +150,43 @@ FP_SIZING: absolute
 DIE_AREA:  [0, 0, 1600, 1600]
 CORE_AREA: [365, 365, 1235, 1235]
 
+# Chip logo (ChipFinish.Logo), drawn on TopMetal2. LibreLane checks CHIP_FINISH_ARTISTIC_DIR when it loads this file, so every run needs make init-submodules first
+CHIP_FINISH_ARTISTIC_DIR: dir::../artistic/scripts
+CHIP_FINISH_LOGO_IMAGE: dir::../logo/chip_logo_mono.png
+CHIP_FINISH_LOGO_LAYER: "134/0"
+# Each image pixel becomes 2 um, so the 400 x 270 px image covers 800 x 540 um from this corner
+CHIP_FINISH_LOGO_POSITION: ["expr::$CORE_AREA[0] + 35", "expr::$CORE_AREA[1] + 165"]
+# Nofill rectangles on TopMetal2 and TopMetal1 keep the fill 20 um away from the logo
+CHIP_FINISH_LOGO_NOFILL_LAYERS: ["134/23", "126/23"]
+CHIP_FINISH_LOGO_NOFILL_MARGIN: 20
+
+# Fill (ChipFinish.Fill): every fill layer with its keep-outs: its drawing, the nofill datatype 23 and, on the metals, NoMetFiller (160/0) of the corner logos
+CHIP_FINISH_FILL_LAYERS:
+  "1/22": ["1/0", "1/23"]
+  "5/22": ["5/0", "5/23"]
+  "8/22": ["8/0", "8/23", "160/0"]
+  "10/22": ["10/0", "10/23", "160/0"]
+  "30/22": ["30/0", "30/23", "160/0"]
+  "50/22": ["50/0", "50/23", "160/0"]
+  "67/22": ["67/0", "67/23", "160/0"]
+  "126/22": ["126/0", "126/23", "160/0"]
+  "134/22": ["134/0", "134/23", "160/0"]
+
+# Distances between the KLayout fill shapes in um, set for the density windows of the regular KLayout DRC on this chip (PDK defaults: Metal1 and Metal2 1.5, Metal3 to Metal5 2.0). 0.75 puts Metal3 to Metal5 above the 60 % maximum. TopMetal1 and TopMetal2 share `distance`, which stays at the PDK default of 3.05 because TM1Fil.b and TM2Fil.b need 3.0.
+CHIP_FINISH_KLAYOUT_DISTANCES:
+  distance_m1: 0.75
+  distance_m2: 0.75
+  distance_m3: 1.25
+  distance_m4: 1.25
+  distance_m5: 1.25
+  distance: 3.05
+
+# Fill outside the area the seal ring (EdgeSeal, 39/0) encloses fails the step
+CHIP_FINISH_FILL_BOUNDARY_LAYER: "39/0"
+
+# The density checks of the regular KLayout DRC take the chip area from prBoundary (189/0), which the chip itself only carries inside its macros, so the filled chip gets the die outline on it
+CHIP_FINISH_DIE_OUTLINE_LAYER: "189/0"
+
 # Increase for more logic on your die
 PL_TARGET_DENSITY_PCT: 10
 GRT_ALLOW_CONGESTION:  true
@@ -175,6 +205,7 @@ IGNORE_DISCONNECTED_MODULES:
 - sg13g2_ip__bondpad_70x70
 - sg13g2_ip__jku
 - sg13g2_ip__jku_names
+- sg13g2_ip__template_name
 
 # PDN
 PDN_CORE_RING: True
@@ -202,35 +233,35 @@ PDN_MACRO_CONNECTIONS:
 - "i_chip_core.sram_0 VDD VSS VDDARRAY! VSS!"
 - "i_chip_core.sram_0 VDD VSS VDD! VSS!"
 
-# Custom pad files for PADBARE
-PAD_LEFS:           dir::../../ip/sg13g2_io_custom/lef/sg13g2_io.lef
-PAD_VERILOG_MODELS: dir::../../ip/sg13g2_io_custom/verilog/sg13g2_io.v
+# The IO Liberty files are listed in LIB below, one per corner.
+# Clear the PDK PAD_LIBS so that no IO Liberty file is read twice.
+PAD_LIBS: {}
 
 # Technology LIBs
 LIB:
   "*_fast_1p32V_m40C":
-    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_fast_1p32V_3p6V_m40C.lib
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib.gz
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_fast_1p32V_3p6V_m40C.lib.gz
 
   "*_fast_1p65V_m40C":
-    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p65V_m40C.lib
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_fast_1p65V_3p6V_m40C.lib
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p65V_m40C.lib.gz
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_fast_1p65V_3p6V_m40C.lib.gz
 
   "*_slow_1p08V_125C":
-    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_slow_1p08V_3p0V_125C.lib
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib.gz
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_slow_1p08V_3p0V_125C.lib.gz
 
   "*_slow_1p35V_125C":
-    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p35V_125C.lib
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_slow_1p35V_3p0V_125C.lib
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p35V_125C.lib.gz
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_slow_1p35V_3p0V_125C.lib.gz
 
   "*_typ_1p20V_25C":
-    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib.gz
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib.gz
 
   "*_typ_1p50V_25C":
-    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib
-    - dir::../../ip/sg13g2_io_custom/lib/sg13g2_io_typ_1p5V_3p3V_25C.lib
+    - pdk_dir::libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p50V_25C.lib.gz
+    - pdk_dir::libs.ref/sg13g2_io/lib/sg13g2_io_typ_1p5V_3p3V_25C.lib.gz
 
 # Corners
 STA_CORNERS:
@@ -243,17 +274,14 @@ STA_CORNERS:
 
 DEFAULT_CORNER: nom_typ_1p50V_25C
 
+# Sign-off STA times the hardened macros by their lib, as placement and timing repair do.
+# With nl and spef it reads the chip SPEF and then each macro SPEF, and each read drops the parasitics of the reads before it.
+STA_MACRO_PRIORITIZE_NL: false
+
 # Limit detailed routing to 10 iterations
 # DRT_OPT_ITERS: 10
 
 # Non-Default Rules (NDRs) for the following analog traces
-# Note for the AUTO_TAPER_NDR_NETS variable:
-# OpenROAD needs to be recompiled with the following patch when the AUTO_TAPER_NDR_NETS variable is changed from true (default) to false:
-# https://github.com/FPGA-Research/heichips25-tapeout/blob/main/nix/disable_auto_taper.patch
-# The AUTO_TAPER_NDR_NETS variable tells the detailed router whether it is allowed to automatically "shrink" those wide NDR wires to fit onto small pins.
-# When Enabled (1 or true - Default): The router will automatically taper the wide wire down to the minimum width of the pin's metal layer as it makes the final connection.
-# When Disabled (0 or false): The router will attempt to maintain the full NDR width all the way into the pin.
-# Pending issue to change AUTO_TAPER_NDR_NETS in the LibreLane `config.yaml`: https://github.com/The-OpenROAD-Project/OpenROAD/issues/10032
 NON_DEFAULT_RULES:
   # Rules for analog traces (inverter2 vin/vout pairs).
   # 0.5 um width and 0.5 um spacing on Metal1 through Metal5.
@@ -267,6 +295,13 @@ DRT_ASSIGN_NDR:
   "^.*PADRES.*$":  NDR_analog
   "^.*PADBARE.*$": NDR_analog
 
+# Disable the NDR auto-taper on analog traces
+# Default: The router tapers the wide wire down to the minimum metal width as it makes the final connection to a pin.
+# Disabled (nets matching these regular expressions): The router keeps the full NDR width all the way into the pin.
+DRT_DISABLE_AUTO_TAPER:
+- "^.*PADRES.*$"
+- "^.*PADBARE.*$"
+
 # Do not touch analog traces --> no optimization or buffering
 RSZ_DONT_TOUCH_LIST:
 - "analog_PADRES[0]"
@@ -275,6 +310,11 @@ RSZ_DONT_TOUCH_LIST:
 - "analog_PADBARE[3]"
 
 MACROS:
+  # The y of each core macro puts the macro and its FP_MACRO_VERTICAL_HALO of 10 um on a row with VSS at the bottom
+  # (N, y = 366.66 + k * 7.56) and over an even number of 3.78 um rows, so that the rows are cut at VSS rails only.
+  # A cut at a VDD rail leaves a concave NWell corner beside the halo, see doc/floorplan.md.
+  # The x of each counter is a multiple of 0.48 um, the Metal2 track pitch, so that a wire meets each pin of its
+  # north or south face at the pin's center. Off the grid the wire overhangs the pin and can leave a 0.19 um M2.b notch.
   # ----------------------------------------------------------------
   # 2 x counter_top
   # ----------------------------------------------------------------
@@ -297,13 +337,15 @@ MACROS:
       nom_typ_1p20V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p20V_25C/counter_top__nom_typ_1p20V_25C.lib
       nom_typ_1p50V_25C:   dir::../../macros/counter/final/lib/nom_typ_1p50V_25C/counter_top__nom_typ_1p50V_25C.lib
     instances:
-      # counter1: upper position in the mid-right core (drives output_PAD[3:0] / bidir_PAD[3:0])
+      # X a multiple of 0.48 um and Y of 0.42 um put the counter pins, which lie on the counter's own routing grid, on the chip's tracks.
+      # The counter LEF hides the counter's wiring next to a pin, so a wire landing off the pin center can form a Metal2 notch with it.
+      # counter1: upper position, about x-centered on the die (drives output_PAD[3:0] / bidir_PAD[3:0])
       i_chip_core.counter1:
-        location: ["expr::365 + 70 + 500", "expr::365 + 130 + 500"]
+        location: [expr::(0.48 * 1458), expr::(0.42 * 2374)]   # x = 699.84, y = 997.08
         orientation: N
-      # counter2: lower position in the mid-right core (drives output_PAD[11:4] = south pads)
+      # counter2: lower position in the mid-right core (drives output_PAD[11:4] = south pads). FS mirrors the pins, so the top edge Y + 100 is the multiple of 0.42 um.
       i_chip_core.counter2:
-        location: ["expr::365 + 70 + 500", "expr::365 + 130"]
+        location: [expr::(0.48 * 1948), expr::(0.42 * 1424) - 100]   # x = 935.04, y = 498.08
         orientation: FS
 
   # ----------------------------------------------------------------
@@ -323,20 +365,20 @@ MACROS:
       # for multiple corners. This is not ideal but it allows us to proceed with the tapeout 
       # without waiting for IHP to characterize more corners.
       "*_fast_1p32V_m40C":
-        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib.gz
       "*_fast_1p65V_m40C":
-        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib.gz
       "*_slow_1p08V_125C":
-        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_slow_1p08V_125C.lib
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_slow_1p08V_125C.lib.gz
       "*_slow_1p35V_125C":
-        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib.gz
       "*_typ_1p20V_25C":
-        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_typ_1p20V_25C.lib
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_typ_1p20V_25C.lib.gz
       "*_typ_1p50V_25C":
-        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib
+        - pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib.gz
     instances:
       i_chip_core.sram_0:
-        location: ["expr::365 + 70", "expr::365 + 130"]
+        location: ["expr::365 + 70", 493]
         orientation: N
 
   # ----------------------------------------------------------------
@@ -355,7 +397,7 @@ MACROS:
     instances:
       # inverter1: upper east position (digital outputs to east pads)
       i_chip_core.inverter1:
-        location: [expr::(0.48 * 2250), expr::(0.42 * 2024)]   # x = 1080.00, y = 850.08
+        location: [expr::(0.48 * 2250), expr::(0.42 * 2033)]   # x = 1080.00, y = 853.86
         orientation: N
       # inverter2: lower east position (analog channels to east pads)
       i_chip_core.inverter2:
@@ -395,11 +437,35 @@ MACROS:
         location: ["expr::$DIE_AREA[2] - 36.4 - 120.4", "expr::$DIE_AREA[3] - 36.4 - 120.4"]
         orientation: N
 
+  sg13g2_ip__template_name:
+    gds:
+      - dir::../../ip/sg13g2_ip__template_name/final/gds/sg13g2_ip__template_name.gds
+    lef:
+      - dir::../../ip/sg13g2_ip__template_name/final/lef/sg13g2_ip__template_name.lef
+    vh:
+      - dir::../../ip/sg13g2_ip__template_name/final/vh/sg13g2_ip__template_name.vh
+    lib:
+      "*":
+        - dir::../../ip/sg13g2_ip__template_name/final/lib/sg13g2_ip__template_name.lib
+    instances:
+      template_name:
+        location: ["expr::$DIE_AREA[0] + 36.4 + 20.4", "expr::$DIE_AREA[1] + 36.4 + 20.4"]
+        orientation: N
+
 MAGIC_GDS_FLATGLOB:
- # For DRC of SRAM macros
+ # For DRC of SRAM macros, as in the PDK's libs.tech/magic/read_sram_gds.tcl
  - "lvsres_*"
  - "VIA_M1_*"
  - "VIA_M2_*"
  - "*_CELL_CORNER"
+ - "*_BITKIT_CORNER"
  - "RSC_*"
  - "*_CELL_SUB"
+ # For DRC of the IO cells, as in the PDK's libs.tech/magic/read_io_gds.tcl
+ - "sg13g2_DCPDiode"
+ - "sg13g2_Clamp_P2N2D"
+ - "sg13g2_Clamp_P15N15D"
+ - "sg13g2_LevelDown"
+ - "sg13g2_LevelUp"
+ - "sg13g2_LevelUpInv"
+ - "sg13g2_RCClampInverter"

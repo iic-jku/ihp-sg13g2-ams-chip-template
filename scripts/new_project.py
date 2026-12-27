@@ -25,21 +25,21 @@ TEMPLATE_ONLY_PATHS = ["tutorial", ".github/workflows/quarto-publish.yml", "doc/
 # Emptied, the folder itself stays because `make release` writes into it
 TEMPLATE_ONLY_CONTENTS = ["release"]
 
-# Replaced by a fresh file
-EMPTIED_FILES = {"ToDo.md": "# ToDo List\n"}
-
 # Files that put the template's identity on the die
 IDENTITY_FILES = [
     ("ip/sg13g2_ip__jku_names/logo/jku_names.png", "the names of the template authors"),
+    ("ip/sg13g2_ip__template_name/logo/template_name.png", "the template name in the bottom-left corner"),
     ("flow/logo/chip_logo_mono.png", "the AMS CHIP artwork, drawn on TopMetal2"),
     ("ip/sg13g2_ip__jku/logo/jku_logo.png", "the JKU logo"),
 ]
 
 NEXT_STEPS = [
     "flow/librelane/config.yaml: DIE_AREA, the pad ring and the MACROS placements",
-    "packaging/config.yaml: the PINOUT map",
+    "packaging/config.yaml: the PINOUT map and GUARDED_PINS, which name the package pins of the template pads",
+    "flow/current_density/: the loads of the current budget, the currents of the template chip, each with the source to rerun",
     "doc/specifications.md, doc/pinout.md, doc/floorplan.md and the description in README.md",
     "the regression target in the Makefile tests the counter and inverter macros, point it at your own macros once you replace them",
+    "flow/lvs/config.yaml: the netlists of your own macros for the top-level LVS, once you replace the example macros",
 ]
 
 # How the new chip is built, the last of the next steps
@@ -100,11 +100,11 @@ def read_text(path):
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         return None
-    return (True, text[1:]) if text.startswith("﻿") else (False, text)
+    return (True, text[1:]) if text.startswith("\ufeff") else (False, text)
 
 
 def write_text(path, bom, text):
-    (ROOT / path).write_bytes((("﻿" if bom else "") + text).encode("utf-8"))
+    (ROOT / path).write_bytes((("\ufeff" if bom else "") + text).encode("utf-8"))
 
 
 def newline_of(text):
@@ -438,9 +438,6 @@ def make_plan(args):
 
     if "README.md" in text:
         text["README.md"] = edit_readme(text["README.md"], plan, rename)
-    plan.emptied = [f for f in EMPTIED_FILES if f in text]
-    for f in plan.emptied:
-        text[f] = EMPTIED_FILES[f].replace("\n", newline_of(original[f]))
 
     plan.dst, plan.replaced = {}, {}
     for f in kept:
@@ -558,8 +555,6 @@ def summary(plan):
     renamed = [src for src, dst in plan.dst.items() if dst != plan.moves.get(src, src)]
     rows.append(("renamed", f"{len(renamed)} files"))
     rows.append(("names replaced", f"{sum(plan.replaced.values())} in {len(plan.replaced)} files"))
-    if plan.emptied:
-        rows.append(("emptied", ", ".join(plan.emptied)))
     rows.append(("removed itself", f"{SELF} and the project target"))
     width = max(len(k) for k, _ in rows)
     return "\n".join(f"  {k.ljust(width)}  {v}" for k, v in rows)

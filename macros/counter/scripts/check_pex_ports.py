@@ -75,7 +75,7 @@ class Union:
         return self.find(a) == self.find(b)
 
 
-def check(path, verbose=False):
+def check(path, verbose=False, open_ports=()):
     """Return the list of problems found in one netlist."""
     problems = []
     for name, ports, elements in subcircuits(path):
@@ -89,6 +89,20 @@ def check(path, verbose=False):
             # only resistors carry DC current, capacitors do not
             if tokens[0][0].lower() == "r" and len(nodes) == 2:
                 dc.union(nodes[0], nodes[1])
+
+        # device terminals on each net, nets being nodes joined through resistors
+        terminals = {}
+        for tokens in elements:
+            if tokens[0][0].lower() not in ("r", "c"):
+                nodes = nodes_of(tokens)
+                model = tokens[len(nodes) + 1] if len(tokens) > len(nodes) + 1 else "?"
+                for i, node in enumerate(nodes):
+                    terminals.setdefault(dc.find(node), []).append((tokens[0], node, (model, i)))
+        port_nets = {dc.find(port) for port in ports}
+        # internal nets with one device terminal, or with the same one of several devices (the
+        # bulk of all fingers): nothing drives them
+        loose = [t[0] for net, t in terminals.items()
+                 if net not in port_nets and len({kind for _, _, kind in t}) == 1]
 
         for port in ports:
             if port not in used:
@@ -105,6 +119,18 @@ def check(path, verbose=False):
                     f"{path}: subcircuit '{name}' has {len(frags)} resistance fragments "
                     f"'{port}.*', but none of them is connected to port '{port}'."
                 )
+                continue
+            # A port that reaches no device is fine by itself (the well or substrate of an
+            # isolated device). With a loose device terminal next to it, the extraction has lost
+            # a connection. A lost net that different terminals share, like the output of an
+            # inverter, looks like any internal net and is not found.
+            if loose and port not in open_ports and dc.find(port) not in terminals:
+                problems.append(
+                    f"{path}: port '{port}' of subcircuit '{name}' reaches no device, and "
+                    f"nothing drives "
+                    + ", ".join(f"node '{node}' of {device}" for device, node, _ in loose)
+                    + ". The extraction has lost a connection."
+                )
 
         if verbose:
             res = sum(1 for t in elements if t[0][0].lower() == "r")
@@ -118,6 +144,9 @@ def main():
         description="Check that every port of a PEX netlist is connected to the circuit."
     )
     parser.add_argument("netlist", nargs="+", help="SPICE netlist(s) to check")
+    parser.add_argument("--open-port", action="append", default=[], metavar="PORT",
+                        help="port the layout leaves open on purpose, so it may reach no device "
+                             "(repeatable)")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="print the size of every subcircuit")
     args = parser.parse_args()
@@ -125,7 +154,7 @@ def main():
     problems = []
     for path in args.netlist:
         print(f"[INFO] Checking PEX netlist ports in {path} ...")
-        problems += check(path, args.verbose)
+        problems += check(path, args.verbose, args.open_port)
 
     for problem in problems:
         print(f"[ERROR] {problem}", file=sys.stderr)

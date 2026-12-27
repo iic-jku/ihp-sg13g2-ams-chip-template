@@ -1,4 +1,4 @@
-﻿# ihp-sg13g2 Inverter
+# ihp-sg13g2 Inverter
 
 <p align="center">
   <a href="render/img/inverter_top_white.png">
@@ -7,6 +7,8 @@
   <br>
   <em>Render of the ihp-sg13g2 inverter layout (54um x 82um).</em>
 </p>
+
+The top cell `inverter_top` is 54.18 µm × 81.92 µm and holds four `inverter` instances. A `VSS` ring frames them and a `VDD` ring sits inside it, both 2.2 µm wide, with the horizontal segments on Metal5 and the vertical segments on TopMetal1, joined by a 2 × 2 `TopVia1` array at each of the eight ring corners. The rails of the four inverters reach the vertical segments on Metal3 through ten via stacks up to TopMetal1. TopMetal2 is deliberately kept out of the macro, because it is the horizontal layer of the chip's power grid: the chip's TopMetal2 stripes cross the macro and feed the ring through the `inverter_top` grid in [pdn_cfg.tcl](../../flow/librelane/pdn_cfg.tcl), see [doc/floorplan.md](../../doc/floorplan.md).
 
 
 ## Directory Structure
@@ -58,6 +60,9 @@
 │     ├─ inverter_top_pex.sym
 │     └─ xschemrc
 ├─ 📁 scripts/
+│  ├─ 📁 layout/
+│  │  ├─ inverter.py
+│  │  └─ inverter_top.py
 │  ├─ 📁 sizing/
 │  │  ├─ 📁 data/
 │  │  ├─ 📁 figures/
@@ -77,6 +82,7 @@
 │     ├─ inverter_tb_ac_ol.sch
 │     ├─ inverter_tb_tran.sch
 │     ├─ inverter_tb_dc_vout.sch
+│     ├─ inverter_top_tb_current.sch
 │     ├─ inverter_top_tb_tran.sch
 │     └─ xschemrc
 ├─ 📁 verification/
@@ -85,6 +91,14 @@
 │  │  ├─ 📁 scripts/
 │  │  ├─ 📁 templates/
 │  │  └─ inverter.yaml
+│  ├─ 📁 chipify/
+│  │  ├─ 📁 datasheets/
+│  │  │  ├─ inverter_corners.yaml
+│  │  │  └─ inverter_mismatch.yaml
+│  │  ├─ 📁 templates/
+│  │  ├─ project.yaml
+│  │  ├─ settings.json
+│  │  └─ xschemrc
 │  ├─ 📁 drc/
 │  │  ├─ 📁 *.klayout.drc/
 │  │  ├─ 📁 *.magic.drc/
@@ -118,7 +132,7 @@ The `sim-xschem` target accepts an optional `TB=<testbenchname>` parameter (defa
 All targets that operate on a specific cell accept an optional `CELL=<cellname>` parameter. The default is the top-level cell (`inverter_top`).
 
 ```sh
-make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [EV_PRECISION=<digits>]
+make <target> [CELL=<cellname>] [LAYOUT_SOURCE=<script|manual>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [EV_PRECISION=<digits>]
 ```
 
 
@@ -129,7 +143,7 @@ Every target except `help` and `clean` needs the `ihp-sg13g2` PDK. A wrong `$PDK
 ```sh
 $ sak-pdk ihp-sg13cmos5l
 $ make klayout-drc
-Makefile:21: *** PDK is "ihp-sg13cmos5l", but this macro needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
+Makefile:31: *** PDK is "ihp-sg13cmos5l", but this macro needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
 ```
 
 The check is a parse-time conditional at the top of the Makefile, not a prerequisite of each target, so it costs nothing and cannot be forgotten when a target is added. `help` and `clean` are exempt, so the usage text and the cleanup still work under any PDK. `open` is not exempt: it launches Xschem, KLayout and Magic, which all read the selected PDK.
@@ -181,12 +195,33 @@ At most 400 buttons are drawn at once, because each one is an X window, and what
 
 ### Layout Sources and the Exported Tapeout GDS
 
-`layout/<TOP>.klay.gds` is the source of truth. It is the KLayout editing source: it references the PDK PCells and pulls the `inverter` cell in as a library through `layout/<TOP>.klay.klib`, so every device is still live and editable. `layout/<TOP>.gds` is exported from it with `File > Export Layout For Tapeout`, which resolves every PCell and library reference into a static cell, and it is what every build and sign-off target reads.
+`layout/<TOP>.klay.gds` is the source of truth. It is the KLayout editing source: it references the PDK PCells and pulls the `inverter` cell in as a library through `layout/<TOP>.klay.klib`, so every device is still live and editable. `layout/<TOP>.gds` is exported from it with `File > Export Layout For Tapeout`, which resolves every PCell and library reference into a static cell, and it is what every build and sign-off target reads. The KLayout Python scripts in [`scripts/layout/`](scripts/layout/) write the same files, see [Generate the Layout with KLayout Python Scripts](#generate-the-layout-with-klayout-python-scripts).
 
 > [!IMPORTANT]
 > Re-export after every layout change and never hand-edit `layout/<TOP>.gds`. Keeping the two in step by editing both is how they drift apart, and the drift is invisible because the sign-off targets only look at the exported file.
 
-The export re-evaluates the PCells against the **installed** PDK, so device geometry can change even though nobody touched the editing source, and the exported file is the only place that shows it. The sibling SG13CMOS5L template hit this for real: for the identical stored parameters its `SG13_dev` `pmos` draws the `NWell` (`31/0`) 0.11 µm tighter on every side than the geometry frozen into its exported GDS, which pulled the two mirrored pmos wells away from the hand-drawn `NWell` straps that bridge them and produced four `NW.b1` markers (min. PWell width between NWell regions) that no sign-off target saw. Measured on the 2026.08 container, this PDK still draws the wider well, so the two are not interchangeable: a layout carried between the templates has to be re-exported under the target PDK and re-checked, not copied. Re-run DRC, LVS and PEX after every export.
+The export re-evaluates the PCells against the **installed** PDK, so device geometry can change even though nobody touched the editing source, and the exported file is the only place that shows it. The sibling SG13CMOS5L template hit this for real: for the identical stored parameters its `SG13_dev` `pmos` draws the `NWell` (`31/0`) 0.11 µm tighter on every side than the geometry frozen into its exported GDS, which pulled the two mirrored pmos wells away from the hand-drawn `NWell` straps that bridge them and produced four `NW.b1` markers (min. PWell width between NWell regions) that no sign-off target saw. Measured on the 2026.12 container (PDK `141fa84`), this PDK still draws the wider well, so the two are not interchangeable: a layout carried between the templates has to be re-exported under the target PDK and re-checked, not copied. Re-run DRC, LVS and PEX after every export.
+
+
+### Generate the Layout with KLayout Python Scripts
+
+```sh
+make klayout-script CELL=inverter     # the unit cell
+make klayout-script-all               # the unit cell, then the macro
+```
+
+Two KLayout Python scripts in [`scripts/layout/`](scripts/layout/) draw the hand-drawn layout again, run in batch mode. The committed layout files are their output:
+
+| Script | Writes | Floorplan |
+| --- | --- | --- |
+| [`inverter.py`](scripts/layout/inverter.py) | `layout/inverter.gds` | the `nmos` row (`M1`) below the `pmos` row (`M2`), each one `SG13_dev` PCell whose outer fingers are the dummies `Mdummy1` and `Mdummy2`, the `VSS` and `VDD` rails on Metal1 to Metal3 below and above the rows, the drains on Metal3 combs joined by the `vout` bar, and the gates on two poly straps that Metal2 risers tie to the `vin` bar |
+| [`inverter_top.py`](scripts/layout/inverter_top.py) | `layout/inverter_top.klay.gds`, `layout/inverter_top.klay.klib`, `layout/inverter_top.gds` | four unit cells, every second one mirrored so that neighbours share a rail, inside the `VSS` and `VDD` rings on Metal5 (horizontal bars) and TopMetal1 (vertical bars), `vin<n>` on Metal2 at the left edge, `vout<n>` on Metal3 at the right edge, and `NWell` straps between the facing pmos rows |
+
+- The PCells stay live in `inverter.gds` and `inverter_top.klay.gds`, so both open and edit in KLayout as if drawn by hand. `inverter_top.gds` is written without PCell context, as `File > Export Layout For Tapeout` does.
+- Every coordinate follows from the device sizes of the schematic, the positions read back from the placed PCells and a few named constants. Two of them keep details of the hand drawing: the 1 µm supply pins of the unit cell sit 10 nm off its centre line, and the pmos drain via stacks right of the centre sit 0.19 µm higher than those left of it.
+- The scripts write no timestamps, so a rerun gives the same bytes and `git status` shows only real changes.
+- A script run overwrites all four files, a hand edit in KLayout included, and `make all` starts with one. For a layout drawn or edited by hand, set `LAYOUT_SOURCE ?= manual` at the top of the `Makefile`, or pass `LAYOUT_SOURCE=manual`: `klayout-script` and `klayout-script-all`, and so `make all` and the regression, then leave the layout as it is.
+- Like an export, a script run evaluates the PCells of the installed PDK. Rerun DRC, LVS and PEX after a PDK update.
 
 
 ### Layout File Extension Usage
@@ -200,6 +235,7 @@ The Makefile defines a `_GDS_EXT` variable that auto-selects the layout file ext
   - `magic-lvs`
   - `magic-drc`
   - `magic-pex`
+  - `gdscheck-drc`
 
 - Build targets always use `layout/<name>.gds`:
   - `check-boundary`
@@ -260,12 +296,14 @@ make sim-view-xschem SCRIPT=plot_inverter
 
 Runs [CACE](https://github.com/fossi-foundation/cace) characterization for the inverter macro using `verification/cace/inverter.yaml`.
 
-The `sim-cace` target runs these parameter sets in sequence:
+The `sim-cace` target runs these parameter sets in sequence, in one CACE run:
 - `ac_mm_params`
 - `ac_mc_params`
 - `ac_params`
 
-For each run, selected result plots are copied to `verification/cace/results/inverter/`, and temporary `_runs` folders are cleaned between runs. At the end, `_runs`, `_docs`, and `netlist` under `verification/cace/` are removed.
+The one run lists every result in its `summary.md`. The parameters run one at a time (`--parallel-parameters 1`) and in this order, since `ac_mm_params` and `ac_mc_params` both write `verification/cace/scripts/inverter_tb_ac.csv` and the file has to keep the Monte Carlo data.
+
+The summary of the run and selected result plots are copied to `verification/cace/results/inverter/`. At the end, `_runs`, `_docs`, and `netlist` under `verification/cace/` are removed.
 
 Run with:
 
@@ -273,11 +311,59 @@ Run with:
 make sim-cace
 ```
 
-Result plots are saved to:
+Results are saved to:
 - `verification/cace/results/inverter/`
+  - `summary.md`: every parameter with its limits, values, and pass/fail status
   - `Adc_ol_dB_mm.png`, `fcu_mm.png`
   - `Adc_ol_dB_mc.png`, `fcu_mc.png`
   - `Adc_ol_dB_vs_vdd.png`, `fcu_vs_vdd.png`
+
+> [!NOTE]
+> CACE characterizes the finished inverter. To sweep device sizes quickly during the design, the PDK ships the Xschem testbench `inv_sweep_tb.sch` in `$PDK_ROOT/ihp-sg13g2/libs.tech/xschem/sg13g2_tests/`. [IHP-Open-PDK PR 546](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/546), which added it, shows the testbench and its plots.
+> A `Ctrl`-click on its `SimulatePARALLEL` launcher runs `ngspice_parallel_sweep.py` from the same folder, which simulates every combination of the parameters swept in the `SWEEP_SETTINGS` code block on `nr_workers` parallel ngspice processes, writes the results to `simulations/results/` and plots them with Matplotlib.
+> The script reads the netlist from `./simulations/` and the PDK folder is read-only, so copy the testbench into `testbenches/xschem/` and start Xschem there. Set `nr_workers` to the number of CPU cores of your machine, the example sets 50.
+> The sweep runs only from the GUI, no Makefile target calls it.
+> To size a circuit across corners, the container ships [PyOPUS](https://codeberg.org/arpadbuermen/PyOPUS) with an `ihp-sg13g2` example, a Miller OTA simulated with VACASK, in `$TOOLS/pyopus/demo/design/miller-vacask-ihp/`. Copy that folder with `cp -r` to a folder of its own and run `mpirun -n 4 python3 02-nominal-design.py` there, which sizes the OTA in the typical corner in minutes, or `03-corner-based-design.py`, which sizes it in 17 corners and takes about an hour or longer on a laptop.
+
+
+### Chipify Simulations
+
+Runs the [Chipify](https://github.com/iic-jku/chipify) datasheets in `verification/chipify/datasheets/` on the testbench templates in `verification/chipify/templates/`:
+
+| Datasheet | Cases | Testbenches |
+| --- | --- | --- |
+| `inverter_corners.yaml` | 45: 5 MOS corners x 3 supply voltages (1.4 V, 1.5 V, 1.6 V) x 3 temperatures (-40 °C, 27 °C, 100 °C) | `inverter_tb_ac_ol`, `inverter_tb_dc_vout`, `inverter_tb_tran` |
+| `inverter_mismatch.yaml` | 200 seeds of the `tt_mismatch` corner at 1.5 V and 27 °C | `inverter_tb_ac_ol`, `inverter_tb_dc_vout` |
+
+Run with:
+
+```sh
+make sim-chipify
+```
+
+The limits are the ones of the CACE datasheet, an open-loop gain of at least 3 dB and a cut-off frequency of at least 1 MHz. The target fails when a case misses a limit or ends with an error (`--strict`).
+
+Results are saved to `verification/chipify/out/`, which git ignores:
+- `<datasheet>/simulation_results.csv`: one row per case with its parameters, measurements, and verdicts
+- `<datasheet>/analysis_data/`: the waveforms of every case
+- `<datasheet>/reports/<timestamp>/`: the plots (SVG) and the PDF report that the `reports:` block of the datasheet asks for
+- `reports/<timestamp>/`: one PDF report over both datasheets
+
+To look at the waveforms and results interactively, open the project in the Chipify GUI, which needs the container's X/VNC session:
+
+```sh
+make sim-view-chipify
+```
+
+To run a part of the sweep, call Chipify in its folder:
+
+```sh
+cd verification/chipify
+chipify-cli --batch datasheets --only inverter_corners   # one datasheet
+chipify-cli -c inverter_corners.yaml --case 0            # one case, keeps its netlists and logs in out/debug/
+```
+
+The templates are copies of `inverter_tb_ac_ol`, `inverter_tb_dc_vout` and `inverter_tb_tran` from `testbenches/xschem/`. Chipify renders each netlist as a Jinja2 template, so the swept values are placeholders: `{{ VDD }}`, `{{ temp }}`, `{{ Cload }}` and `{{ seed }}` in the `NGSPICE` block and the MOS corner `mos_{{ corner_mos }}` in the `MODEL` block. The copies leave out the operating point, the raw files, the plots, the data export, the `.save` file and the spare instances with the PEX `.include`, since Chipify collects the measurements and waveforms itself. When you change one of the three testbenches, carry the change into its template. To open a template in Xschem, start Xschem in `verification/chipify/` with `xschem templates/<tb>.sch`, so that it reads the `xschemrc` that Chipify uses.
 
 
 ### Simulate All
@@ -288,6 +374,7 @@ Runs all simulation steps in sequence:
 - `make sim-xschem TB=inverter_tb_dc_vout`
 - `make sim-xschem TB=inverter_top_tb_tran`
 - `make sim-cace`
+- `make sim-chipify`
 
 Invoke with:
 
@@ -296,8 +383,8 @@ make sim-all
 ```
 
 > [!NOTE]
-> The `sim-view-xschem` target is intentionally **not** called by `sim-all`.
-> It opens the generated Python figures, which blocks the shell until the window is closed.
+> The `sim-view-xschem` and `sim-view-chipify` targets are intentionally **not** called by `sim-all`.
+> They open the generated Python figures and the Chipify GUI, which block the shell until the window is closed.
 > They are designed for interactive use and must be called manually after the simulation has completed.
 
 
@@ -323,11 +410,13 @@ The chip flow derives the bounding box of every macro from this layer: Magic map
 
 ### Export LEF
 
-Exports a LEF file (`final/lef/<TOP>.lef`) from the top-level layout GDS in `layout/` using Magic with the `-hide` option:
+Exports a LEF file (`final/lef/<TOP>.lef`) from the top-level layout GDS in `layout/` using Magic with the `-hide` option. It also sets the direction of the signal pins, because the GDS carries no port attributes and the chip flow takes a pin without a direction for a signal input:
 
 ```sh
 make lef
 ```
+
+`-hide` writes one `PORT` per labelled pin rectangle (`<Metal>.pin`, datatype 2) and turns the rest of the macro into obstruction. Draw the pin rectangles of the power ring so that they do not overlap on one layer: rectangles that merge into an L shape are dropped from the LEF without a warning, and the chip flow then cannot connect the ring (`PDN-0232`, the macro grid contains no shapes). The `inverter_top` ring puts its horizontal segments on Metal5 and its vertical ones on TopMetal1, so the four segments of a supply net never overlap within a layer, and TopMetal2 stays free for the top-level power stripes, which cross the macro and land TopVia2 on the TopMetal1 segments. Check that `final/lef/<TOP>.lef` lists all four segments of each supply net as `PORT` after a layout change, two on `Metal5` and two on `TopMetal1`.
 
 
 ### Liberty Timing Library
@@ -381,27 +470,32 @@ make render-gds
 
 ### Design Rule Check (DRC)
 
-Runs DRC on the layout in `layout/`. Both flows use `sak-drc.sh`.
+Runs DRC on the layout in `layout/`. All three flows use `sak-drc.sh`.
 
-- `klayout-drc` and `magic-drc` use `layout/<CELL>.$(_GDS_EXT)` (`.gds` if present, otherwise `.klay.gds`)
+- `klayout-drc`, `magic-drc` and `gdscheck-drc` use `layout/<CELL>.$(_GDS_EXT)` (`.gds` if present, otherwise `.klay.gds`)
 
-Reports are written into per-cell run folders: `verification/drc/<CELL>.magic.drc/` (Magic) and `verification/drc/<CELL>.klayout.drc/` (KLayout, `.lyrdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only.
+Reports are written into per-cell run folders: `verification/drc/<CELL>.magic.drc/` (Magic), `verification/drc/<CELL>.klayout.drc/` (KLayout, `.lyrdb`) and `verification/drc/<CELL>.gdscheck.drc/` (gdscheck, `.lyrdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only.
 
-The `DRC_LEVEL` parameter selects the KLayout DRC level (`sak-drc.sh -l`). It is ignored by `magic-drc`, since Magic has no selectable rule decks and always runs the full rule set compiled into the PDK's Magic tech file:
+The `DRC_LEVEL` parameter selects the KLayout DRC level and the gdscheck suite (`sak-drc.sh -l`). It is ignored by `magic-drc`, since Magic has no selectable rule decks and always runs the full rule set compiled into the PDK's Magic tech file:
 
-- `precheck` = core FEOL + BEOL manufacturing rules only (fast iteration)
-- `macro` = block-in-isolation sign-off: `precheck` plus off-grid, zero-area, and pin/label checks (default)
-- `regular` = full-chip sign-off: all checks, including density and antenna
+- `precheck` = the foundry precheck rule set and the pin checks (fast iteration)
+- `macro` = block-in-isolation sign-off: the full FEOL and BEOL rules with off-grid, angle, recommended and pin checks, without chip-level density, the extra rules and antenna (default)
+- `regular` = full-chip sign-off: all checks, including density, the extra rules and antenna
+
+For the IHP Open-PDK, `sak-drc.sh` passes `--precheck_drc --no_density --no_offgrid --no_angle --disable_extra_rules --no_recommended` for `precheck`, `--no_density --disable_extra_rules` for `macro` and `--antenna` for `regular` to the PDK's `run_drc.py`, which adds the pin checks at every level:
 
 | Check | `precheck` | `macro` _(default)_ | `regular` |
 | --- | :---: | :---: | :---: |
-| FEOL + BEOL core rules | ✓ | ✓ | ✓ |
+| Foundry precheck rule set | ✓ | ✓ | ✓ |
+| Pin / label | ✓ | ✓ | ✓ |
+| Full FEOL + BEOL rules | – | ✓ | ✓ |
 | Off-grid / angle | – | ✓ | ✓ |
-| Zero-area / geometry | – | ✓ | ✓ |
-| Pin / label | – | ✓ | ✓ |
-| Recommended / extra rules | – | – | ✓ |
+| Recommended rules | – | ✓ | ✓ |
+| Extra rules | – | – | ✓ |
 | Density (full-chip fill) | – | – | ✓ |
 | Antenna | – | – | ✓ |
+
+The `DRC_JOBS` parameter (`sak-drc.sh -j`) sets how many jobs one run uses at most, by default 4 (or the CPU count if lower) for KLayout and every CPU the container may use for gdscheck. At `regular`, KLayout runs the four rule sets as parallel processes and writes the reports of the extra rules, the density and the antenna checks into the subfolders `maximal/`, `density/` and `antenna/` of the run folder. The [top-level README](../../README.md#design-rule-check-drc) describes what more jobs change.
 
 **KLayout DRC** runs a KLayout DRC at the selected `DRC_LEVEL`:
 
@@ -411,12 +505,30 @@ make klayout-drc CELL=inverter_top
 make klayout-drc CELL=inverter_top DRC_LEVEL=regular
 ```
 
-**Magic DRC** runs a Magic DRC with all subcells flattened (`sak-drc.sh -f "*"`):
+**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh -m`), hierarchically and without flattening any cell:
 
 ```sh
 make magic-drc
 make magic-drc CELL=inverter_top
 ```
+
+**gdscheck DRC** runs the standalone [gdscheck](https://github.com/aesc-silicon/gdscheck) engine (`sak-drc.sh -g`) at the selected `DRC_LEVEL`, `GDSCHECK_SUITE` or `GDSCHECK_DECKS`. The levels map onto its built-in suites: `precheck` runs `precheck` (which includes the density rules, so a single macro fails it), `macro` runs `core` (all geometric rules without density and antenna) and `regular` runs `main` (all rules). The `GDSCHECK_SUITE` parameter (`sak-drc.sh -s`) replaces this mapping and also reaches `density`, `antenna` and `recommended`. The `GDSCHECK_DECKS` parameter (`sak-drc.sh -D`) runs single rule decks instead, comma-separated, and `gdscheck list-decks --process ihp-sg13g2` lists them. The layer decks include their fill and density rules, so a deck run can fail on a rule that `macro` does not check: the inverter fails `GDSCHECK_DECKS=activ,gatpoly` on `AFil.g1`.
+
+```sh
+make gdscheck-drc
+make gdscheck-drc CELL=inverter_top
+make gdscheck-drc CELL=inverter_top GDSCHECK_SUITE=recommended
+make gdscheck-drc CELL=inverter GDSCHECK_DECKS=cont,via1
+```
+
+**gdscheck DRC of all main subcells** runs it for `inverter` and `inverter_top`:
+
+```sh
+make gdscheck-drc-all
+```
+
+> [!NOTE]
+> KLayout is the sign-off DRC, Magic and gdscheck give a second and a third opinion. The `pmos` cell is the `SG13_dev` `pmos` PCell with `guardRingType` `nwell`, which draws an nBuLay ring under the n+ tap ring. Magic reports `NBL.d` against the NWell next to that ring in `inverter_top` ([IHP-Open-PDK#1341](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1341)), while the KLayout deck and gdscheck pass both cells. Its `NBL.f` between the ring and the PMOS diffusion inside it ([IHP-Open-PDK#954](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/954), which gdscheck passes since [aesc-silicon/gdscheck#51](https://github.com/aesc-silicon/gdscheck/pull/51)) is gone in the `2026.12` image, whose PDK carries the fix [IHP-Open-PDK#1340](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1340). Until the `NBL.d` fix is in the container, `magic-drc` fails on `inverter_top`, so `magic-verify` and `make all` leave the Magic DRC out. See the [top-level README](../../README.md#design-rule-check-drc) for the background.
 
 
 ### Export Schematic Netlist for LVS
@@ -507,31 +619,41 @@ The `EXT_MODE` parameter selects the extraction mode:
 - `3` = full-RC (default)
 
 > [!NOTE]
-> For `klayout-pex`, `EXT_MODE=1` (C-decoupled) is not yet supported by kpex and automatically falls back to `EXT_MODE=2` (CC) with a warning.
+> For `klayout-pex`, `EXT_MODE=1` (C-decoupled) runs kpex in its mode `C`, which replaces each coupling capacitance by its full value from both nets to the substrate.
 
-The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: `magic-pex` sets it directly via the `sak-pex.sh` option `-n <CELL>_pex`, while for `klayout-pex` it is automatically renamed from `<CELL>` (kpex).
+The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.sh` option `-n <CELL>_pex`.
 
 Both targets start by running `symbol-pex` (see above), so `schematic/xschem/<CELL>_pex.sym` always reflects the current cell symbol. The `.subckt` pin order in the extracted SPICE file is then reordered with `sak-pin-reorder.py` (installed in the IIC-OSIC-TOOLS container) to match that symbol's pin positions. This ensures the PEX netlist can be used directly with the corresponding Xschem symbol for simulation regardless of the selected `EXT_MODE`.
 
-Both targets finish by running [`scripts/check_pex_ports.py`](scripts/check_pex_ports.py) on the netlist they just wrote. It verifies that every pin of the `.subckt` really reaches the circuit, and fails the target otherwise. Two cases are caught:
+Both targets finish by running [`scripts/check_pex_ports.py`](scripts/check_pex_ports.py) on the netlist they just wrote. It verifies that every pin of the `.subckt` really reaches the circuit, and fails the target otherwise. Three cases are caught:
 
 - A port that is declared in the `.subckt` line but referenced by no element at all. Whatever is wired to that pin from outside is then left floating.
 - A port whose net was split into `<port>.t<n>` and `<port>.n<n>` fragments by `extresist` (`EXT_MODE=3`), where none of the fragments is connected back to the port. The pin is then dangling even though the fragments themselves are wired up.
+- A port that reaches no device while nothing drives a device terminal on an internal net, for example an emitter or a bulk that the extraction cut off from its pin. A port without a device is fine by itself, such as the well or the substrate of an isolated device.
 
-Both produce a netlist that ngspice reads without a single warning while the cell behaves completely differently in simulation, so the check is worth the two seconds it costs. It can also be run by hand on any SPICE netlist:
+All three produce a netlist that ngspice reads without a single warning while the cell behaves completely differently in simulation, so the check is worth the two seconds it costs. It can also be run by hand on any SPICE netlist:
 
 ```sh
 python3 scripts/check_pex_ports.py netlist/pex/inverter_top_magic_pex_2.spice
 python3 scripts/check_pex_ports.py -v netlist/pex/*.spice     # -v also prints the size of each subcircuit
 ```
 
-**KLayout PEX** uses `kpex` with the Magic extraction engine currently (2.5D engine is work in progress):
+**KLayout PEX** uses `sak-pex.sh -k`, which extracts with the 2.5D engine of `kpex`. Both come with the image from `2026.11` on (kpex 0.10.0):
 
 ```sh
 make klayout-pex
 make klayout-pex CELL=inverter_top
 make klayout-pex CELL=inverter_top EXT_MODE=3
 ```
+
+On top of the extraction the target does four things:
+
+- It passes the CDL netlist of `klayout-lvs-netlist` as schematic (`sak-pex.sh -S`), so that kpex checks its own LVS netlist against the device classes and totals of the schematic. A mismatch fails the target in full-RC (`EXT_MODE=3`) and is only a warning in `EXT_MODE=1` and `2`. A cell without a schematic gets a dummy one.
+- It keeps MIM and MOM capacitors as devices with their models (`--blackbox y`), which kpex would otherwise replace by the extracted capacitance of their plates.
+- It reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`), which leaves far fewer elements and a faster simulation, and ngspice with `klu` can lose the operating point of an unreduced netlist (resistors below 1 mOhm).
+- It ties the substrate port `sub!` of the 2.5D netlist to `PEX_SUB_NET` (default `VSS`, `sak-pex.sh -g`), as Magic ties the substrate to `VSS`, so the netlist keeps the pins of `<CELL>_pex.sym`.
+
+With the PEX instance swapped in, `inverter_tb_ac_ol` on `inverter` reads a DC gain of 31.46 dB and a UGB of 106.2 MHz from the kpex full-RC netlist, against 31.34 dB and 106.5 MHz from the Magic one.
 
 **Magic PEX** uses `sak-pex.sh`, which extracts the parasitics with Magic (C-decoupled, C-coupled, or full-RC):
 
@@ -540,6 +662,8 @@ make magic-pex
 make magic-pex CELL=inverter_top
 make magic-pex CELL=inverter_top EXT_MODE=3
 ```
+
+In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh -c`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
 
 For full-RC extraction (`EXT_MODE=3`), `magic-pex` additionally exposes the three `extresist` tuning parameters of `sak-pex.sh`. They are ignored in `EXT_MODE=1`/`2`.
 
@@ -574,7 +698,7 @@ make klayout-verify-all
 
 ### Verify with Magic
 
-**Verify a single cell** by running DRC, LVS, and PEX in sequence:
+**Verify a single cell** by running LVS and PEX in sequence. The Magic DRC stays out of this target for now (see [Design Rule Check (DRC)](#design-rule-check-drc)), `make magic-drc` runs it:
 
 ```sh
 make magic-verify
@@ -588,27 +712,51 @@ make magic-verify-all
 ```
 
 
+### Via Redundancy and Current Density
+
+**Via redundancy** (`sak-via-redundancy.py`) reports the single cuts whose failure opens a net of a cell, each with a room test for a second cut, see [Via Redundancy and Current Density](../../README.md#via-redundancy-and-current-density) in the top-level README. It is a report and never stops a flow. The report and the marker database go to `verification/via_redundancy/`:
+
+```sh
+make check-via-redundancy
+make check-via-redundancy CELL=inverter
+```
+
+**Current view** writes `final/current/inverter_top.yaml`, the average current into each pin, from the operating point of [`inverter_top_tb_current.sch`](testbenches/xschem/inverter_top_tb_current.sch) at the worst case of the current limits: fast MOS at 1.65 V and 105 C, with every input at `VDD/2`, where each inverter draws its highest cross current. The chip's current budget reads it. The view records a digest of `layout/inverter_top.gds`, so the chip check refuses it once the layout changes. `CELL=<cellname>` writes the view of another cell from its testbench `<cellname>_tb_current.sch`:
+
+```sh
+make current-view
+```
+
+**Current density** (`sak-current-density.py check -v`) checks the macro against the limits of the process from its current view. A net whose current is below what one contact carries passes, and a net whose whole current fits through its narrowest wire and through every single cut passes the screen. Any other net stays unresolved, since solving it needs the current of every transistor, so its wiring is not checked, which a warning at the top of the report says. The report and the marker database go to `verification/current_density/`:
+
+```sh
+make check-current-density
+make check-current-density CELL=<cellname>
+```
+
+
 ### Verify, Build and Simulate All
 
-Runs the full flow in sequence: KLayout verification, Magic verification, top-level build deliverables, and simulations (`klayout-verify-all`, `magic-verify-all`, `build-top`, `sim-all`):
+Runs the full flow in sequence: the layouts from their KLayout scripts, KLayout verification, gdscheck DRC, Magic verification, top-level build deliverables, simulations, and the via redundancy, current view and current density (`klayout-script-all`, `klayout-verify-all`, `gdscheck-drc-all`, `magic-verify-all`, `build-top`, `sim-all`, `check-via-redundancy`, `current-view`, `check-current-density`):
 
 ```sh
 make all
 ```
 
-Verification runs first because DRC/LVS/PEX produce the fresh, pin-reordered PEX netlists from the current layout. The build follows, since the Verilog stub reads its pins from a PEX netlist. The simulations run **last**, so the `inverter_top` testbench includes the PEX netlist produced by this run, not by a previous one.
+The layout scripts run first, so every later step sees what they write, and they cannot move into `build-top`, which comes after the verification. With `LAYOUT_SOURCE=manual` they leave a hand-drawn layout as it is. Verification comes next because DRC/LVS/PEX produce the fresh, pin-reordered PEX netlists from the current layout. The build follows, since the Verilog stub reads its pins from a PEX netlist. The simulations run **last**, so the `inverter_top` testbench includes the PEX netlist produced by this run, not by a previous one.
 
 
 ### Clean
 
-`make clean` deletes all generated files and folders. The sources stay untouched: the schematics, symbols and testbenches, the layout in `layout/`, the scripts, the CACE configuration and templates, and `render/blender/`. Deleted are:
+`make clean` deletes all generated files and folders. The sources stay untouched: the schematics, symbols and testbenches, the layout in `layout/`, the scripts, the CACE configuration and templates, the Chipify datasheets, templates and settings, and `render/blender/`. Deleted are:
 
-- `final/` (GDS, LEF, Liberty and Verilog stub deliverables)
+- `final/` (GDS, LEF, Liberty, Verilog stub and current view deliverables)
 - `netlist/` (schematic, layout and PEX netlists)
 - `render/img/` (the layout renders)
-- `verification/drc/` and `verification/lvs/` (DRC and LVS reports)
+- `verification/drc/`, `verification/lvs/`, `verification/via_redundancy/` and `verification/current_density/` (DRC, LVS, via redundancy and current density reports)
 - `schematic/xschem/simulations/`, `testbenches/xschem/simulations/` and the `plot_simulations/` outputs (`data/`, `figures/`, `__pycache__/`)
 - the CACE outputs under `verification/cace/` (`_runs/`, `_docs/`, `netlist/`, `results/`, `templates/simulations/`)
+- the Chipify outputs in `verification/chipify/out/`
 
 Every target recreates the folders it writes to, so a clean rebuild is:
 
@@ -626,4 +774,4 @@ make all
 
 ## Start a New Analog Macro from This Template
 
-The inverter is meant to be the starting point for a new analog macro. It already carries the full analog flow: Xschem schematic and symbol, four testbenches, the KLayout layout, DRC, LVS and PEX, the LEF, Liberty and Verilog stub export, CACE characterization, and the plotting scripts. `make macro FROM=inverter NAME=<name>` in [`macros/`](../) copies and renames it, including the cells inside the GDS files and the `.klib` library map. See [Start a New Macro from an Existing One](../README.md#start-a-new-macro-from-an-existing-one) for what the target does, what is left to do afterwards, and where to register the macro at the chip top-level.
+The inverter is meant to be the starting point for a new analog macro. It already carries the full analog flow: Xschem schematic and symbol, four testbenches, the KLayout layout, DRC, LVS and PEX, the LEF, Liberty and Verilog stub export, CACE characterization, the Chipify corner and mismatch sweeps, and the plotting scripts. `make macro FROM=inverter NAME=<name>` in [`macros/`](../) copies and renames it, including the cells inside the GDS files and the `.klib` library map. See [Start a New Macro from an Existing One](../README.md#start-a-new-macro-from-an-existing-one) for what the target does, what is left to do afterwards, and where to register the macro at the chip top-level.

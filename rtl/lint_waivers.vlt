@@ -1,0 +1,23 @@
+// SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
+// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+// Description: Verilator waivers for `make lint-verilog`. The PDK models, the black boxes of the IO cells
+// (`*_bb.v`) and the generated macro stubs are read as they are, so their unused and undriven signals, file
+// names and specify blocks are not findings, and no file of the chip carries a timescale. The core leaves
+// two outputs of inverter2 open on purpose.
+`verilator_config
+
+// The pad instances differ from their ports only in case, `clk_pad` and `clk_PAD`, which LibreLane's pad list names
+lint_off -rule SIMILARNAME -file "*/chip_top.sv" -match "*clk_pad*"
+lint_off -rule SIMILARNAME -file "*/chip_top.sv" -match "*rst_n_pad*"
+
+lint_off -rule UNUSEDSIGNAL -file "*libs.ref*"
+lint_off -rule DECLFILENAME -file "*libs.ref*"
+lint_off -rule SPECIFYIGN -file "*libs.ref*"
+lint_off -rule UNUSEDSIGNAL -file "*_bb.v"
+lint_off -rule UNDRIVEN -file "*_bb.v"
+lint_off -rule DECLFILENAME -file "*_bb.v"
+lint_off -rule UNUSEDSIGNAL -file "*final/vh*"
+lint_off -rule UNDRIVEN -file "*final/vh*"
+lint_off -rule TIMESCALEMOD
+lint_off -rule PINCONNECTEMPTY -file "*chip_core.sv" -match "*vout3*"
+lint_off -rule PINCONNECTEMPTY -file "*chip_core.sv" -match "*vout4*"

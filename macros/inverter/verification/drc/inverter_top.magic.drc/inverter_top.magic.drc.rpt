@@ -1,5 +1,12 @@
 inverter_top
 ----------------------------------------
-[INFO] COUNT: 0
+Deep N-well spacing to N-well < 2.2um (NBL.d)
+----------------------------------------
+ 41.580um 55.190um 43.780um 57.390um
+ 10.400um 55.090um 12.600um 57.290um
+ 41.580um 24.630um 43.780um 26.830um
+ 10.400um 24.530um 12.600um 26.730um
+----------------------------------------
+[INFO] COUNT: 4
 [INFO] Should be divided by 3 or 4
 
