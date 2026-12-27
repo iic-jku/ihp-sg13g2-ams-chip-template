@@ -733,12 +733,10 @@ release: ## Copy the gds, netlist files and chip renders to the release folder a
 
 # Regression Target
 regression: ## Regression test target for IIC-OSIC-TOOLS
-# 	Analog macro: inverter (Xschem + CACE + Chipify + layout scripts + DRC/LVS/PEX + build-top)
+# 	Analog macro: inverter (Xschem + CACE + layout scripts + DRC/LVS/PEX + build-top)
 	$(MAKE) -C $(MACROS_DIR)/inverter sim-xschem TB=inverter_tb_dc_vout
 # 	ONE CACE run: the lightweight AC VDD sweep (no Monte-Carlo) to keep runtime short.
 	cd $(MACROS_DIR)/inverter/verification/cace && cace inverter.yaml -p ac_params && rm -rf _runs _docs netlist
-# 	ONE Chipify case: the nominal corner through all three testbenches, fails on a simulation error.
-	cd $(MACROS_DIR)/inverter/verification/chipify && chipify-cli -c inverter_corners.yaml --case 0
 # 	The layouts from their KLayout scripts, so the checks below run on what the scripts write with the installed PDK.
 	$(MAKE) -C $(MACROS_DIR)/inverter klayout-script-all
 # 	KLayout DRC, LVS and PEX and Magic LVS and PEX of the inverter_top cell.
@@ -799,6 +797,9 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) lec
 	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
 	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
+# 	ONE Chipify case of the inverter: the nominal corner through all three testbenches, fails on a simulation error.
+# 	Last, since Chipify 0.2.3 deletes /dev/null when it runs as root, as in CI, and LibreLane's Netgen LVS reads /dev/null (iic-jku/chipify#4).
+	cd $(MACROS_DIR)/inverter/verification/chipify && chipify-cli -c inverter_corners.yaml --case 0
 .PHONY: regression
 # ================================================================================================
 
