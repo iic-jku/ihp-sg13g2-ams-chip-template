@@ -774,6 +774,9 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb-overclock
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-power-cocotb
+# 	The power of the timed wrapper counter_top_sdf, from its own waveform through COCOTB_WAVE_TOP and POWER_SCOPE.
+	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-power-cocotb SDF=1 COCOTB_WAVE_TOP=counter_top_sdf POWER_SCOPE=counter_top_sdf/u_counter_top POWER_RPT=testbenches/cocotb/sim_build/sim_gl_power_cocotb_sdf.rpt
+	grep -q counter_top_sdf.vcd $(MACROS_DIR)/counter/testbenches/cocotb/sim_build/sim_gl_power_cocotb_sdf.rpt
 # 	Via redundancy, and the current view and current density of the final GDS, whose view the chip check below reads.
 	$(MAKE) -C $(MACROS_DIR)/counter check-via-redundancy
 	$(MAKE) -C $(MACROS_DIR)/counter current-view

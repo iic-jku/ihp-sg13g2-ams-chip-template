@@ -343,7 +343,7 @@ Every delay in the SDF file is a `min:typ:max` triple, and `SDF_TRIPLE` selects 
 - `SDF ERROR: ... Chosen value not defined` twice, for the `VOLTAGE` and `TEMPERATURE` lines of the header, which have no typical value (none with `SDF_TRIPLE=min` or `max`). Any other `SDF ERROR` means that a delay was not annotated.
 - `SDF WARNING: ... TIMINGCHECK not supported` once per flip-flop. Icarus Verilog annotates the delays but checks no setup, hold, recovery or removal time, so a timing violation shows only if a flip-flop captures a wrong value. Signoff rests on STA (`verification/stapostpnr_summary.rpt`).
 
-A clean log does not prove that the delays arrived. Open the waveform `testbenches/cocotb/sim_build/counter_top_sdf.fst` with `gtkwave` or `surfer` (`make sim-view-cocotb COCOTB_WAVE_TOP=counter_top_sdf`, a plain `make sim-view-cocotb` opens `counter_top.fst`) and check one path: the time from an edge of `clock_i` to the pin `CLK` of a flip-flop equals the sum of the `IOPATH` and `INTERCONNECT` delays along its clock path in the SDF file, each rounded to the 10 ps of the cell models (`` `timescale 1ns/10ps ``).
+A clean log does not prove that the delays arrived. Open the waveform `testbenches/cocotb/sim_build/counter_top_sdf.fst` with `gtkwave` or `surfer` (`make sim-view-cocotb COCOTB_WAVE_TOP=counter_top_sdf`, then add the signals by hand, since the view file names those of `counter_top`) and check one path: the time from an edge of `clock_i` to the pin `CLK` of a flip-flop equals the sum of the `IOPATH` and `INTERCONNECT` delays along its clock path in the SDF file, each rounded to the 10 ps of the cell models (`` `timescale 1ns/10ps ``).
 
 `make sim-gl-sdf-cocotb-overclock` checks without a waveform that the cell delays arrived. It does not see the wire delays of `-ginterconnect`: the cell delays alone fail the timed run at that period, so it also passes without them. At a clock period of `OVERCLOCK_PERIOD_NS` (0.5 ns), far below the delays of the netlist, the netlist without delays has to pass the testbench and the timed simulation has to fail it, with a failed test in `sim_build/results.xml`. A timed run whose SDF file was not annotated passes at any period, so the target fails on it. The timed simulation of `counter_top` passes at 2 ns and fails from 1 ns on at the typical corner, and at 0.5 ns at the typical, fast and slow corners. `sim-all` runs it before `sim-gl-sdf-cocotb`, so the waveform `counter_top_sdf.fst` it leaves behind is the one of the regular timed run.
 
@@ -369,7 +369,7 @@ A bench that simulates a wrapper around `counter_top` names the wrapper in `COCO
 ```sh
 make sim-gl-power-cocotb SDF=1 COCOTB_WAVE_TOP=counter_top_sdf \
   POWER_SCOPE=counter_top_sdf/u_counter_top \
-  POWER_RPT=verification/sim_gl_power_cocotb_sdf.rpt
+  POWER_RPT=testbenches/cocotb/sim_build/sim_gl_power_cocotb_sdf.rpt
 ```
 
 #### RTL Xschem Simulation
