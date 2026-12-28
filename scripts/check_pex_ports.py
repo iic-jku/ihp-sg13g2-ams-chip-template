@@ -8,6 +8,18 @@ import sys
 
 # Elements whose first two nodes are the only nodes.
 TWO_NODE = ("r", "c", "l", "v", "i", "d")
+# Devices that pass current between two ends: the channel of a MOS, the body of a resistor.
+MOS = re.compile(r"sg13_(lv|hv)_[np]mos")
+RES = re.compile(r"r(ppd|sil|high)")
+
+
+def far_end(model, i):
+    """Return the index of the other end of terminal i, or None if it is no such end."""
+    if MOS.fullmatch(model.lower()):
+        return {0: 2, 2: 0}.get(i)
+    if RES.fullmatch(model.lower()):
+        return {0: 1, 1: 0}.get(i)
+    return None
 
 
 def logical_lines(path):
@@ -91,20 +103,24 @@ def check(path, verbose=False, open_ports=()):
                 dc.union(nodes[0], nodes[1])
 
         # device terminals on each net, nets being nodes joined through resistors
-        terminals = {}
+        terminals, far = {}, {}
         for tokens in elements:
             if tokens[0][0].lower() not in ("r", "c"):
                 nodes = nodes_of(tokens)
                 model = tokens[len(nodes) + 1] if len(tokens) > len(nodes) + 1 else "?"
                 for i, node in enumerate(nodes):
                     terminals.setdefault(dc.find(node), []).append((tokens[0], node, (model, i)))
+                    j = far_end(model, i)
+                    if j is not None and j < len(nodes):
+                        far[tokens[0], i] = dc.find(nodes[j])
         port_nets = {dc.find(port) for port in ports}
         # internal nets with one device terminal, or with the same one of several devices (the
-        # bulk of all fingers): nothing drives them. The node between two MOS in series is driven
-        # through their channels, also when the netlist names it the source of both.
+        # bulk of all fingers): nothing drives them. A node between devices in series is driven
+        # through them, also when the netlist names it the same end of each, since the far ends
+        # of the devices differ.
         loose = [t[0] for net, t in terminals.items()
                  if net not in port_nets and len({kind for _, _, kind in t}) == 1
-                 and len({d for d, _, (m, i) in t if i in (0, 2) and "mos" in m.lower()}) < 2]
+                 and len({far.get((d, i)) for d, _, (_, i) in t} - {None}) < 2]
 
         for port in ports:
             if port not in used:
