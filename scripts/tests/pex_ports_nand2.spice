@@ -1,0 +1,13 @@
+* SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
+* SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+*
+* A NAND2 as Magic extracts it, for the PEX port check in make regression. The node a_1# between
+* the two NMOS is the source of both, and pin C reaches no device, like an unused input.
+.subckt nand2 A B C Y VDD VSS
+X0 Y A VDD VDD sg13_lv_pmos w=1u l=0.13u
+X1 VDD B.t0 Y VDD sg13_lv_pmos w=1u l=0.13u
+X2 Y A a_1# VSS sg13_lv_nmos w=1u l=0.13u
+X3 VSS B.t0 a_1# VSS sg13_lv_nmos w=1u l=0.13u
+R0 B B.t0 10
+C0 C VSS 0.1f
+.ends

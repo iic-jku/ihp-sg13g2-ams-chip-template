@@ -100,9 +100,11 @@ def check(path, verbose=False, open_ports=()):
                     terminals.setdefault(dc.find(node), []).append((tokens[0], node, (model, i)))
         port_nets = {dc.find(port) for port in ports}
         # internal nets with one device terminal, or with the same one of several devices (the
-        # bulk of all fingers): nothing drives them
+        # bulk of all fingers): nothing drives them. The node between two MOS in series is driven
+        # through their channels, also when the netlist names it the source of both.
         loose = [t[0] for net, t in terminals.items()
-                 if net not in port_nets and len({kind for _, _, kind in t}) == 1]
+                 if net not in port_nets and len({kind for _, _, kind in t}) == 1
+                 and len({d for d, _, (m, i) in t if i in (0, 2) and "mos" in m.lower()}) < 2]
 
         for port in ports:
             if port not in used:
