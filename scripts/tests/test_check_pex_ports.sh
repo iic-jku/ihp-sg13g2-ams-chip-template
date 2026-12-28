@@ -5,7 +5,12 @@
 # driven, so an unused pin passes, and every lost connection fails.
 # Usage: test_check_pex_ports.sh <check_pex_ports.py> [<check_pex_ports.py> ...]
 
+if [ $# -eq 0 ]; then
+    echo "Usage: $0 <check_pex_ports.py> [<check_pex_ports.py> ...]"
+    exit 2
+fi
 DIR=$(mktemp -d)
+trap 'rm -rf "$DIR"' EXIT
 ERROR=0
 
 # check <script> <name> <expected exit> <text the output has to contain> <netlist>
@@ -79,6 +84,35 @@ R0 SUB SUB.n9 10
 .ends
 EOS
 
+# Fail: pin D cut from two NMOS in parallel, whose far ends are fragments of the net S
+cat > "$DIR/fragments.spice" <<'EOS'
+.subckt fragments D G S VSS
+X0 D.t0 G S.t0 VSS sg13_lv_nmos w=1u l=0.13u
+X1 D.t0 G S.t1 VSS sg13_lv_nmos w=1u l=0.13u
+R1 S S.t0 5
+R2 S.t0 S.t1 5
+R0 D D.n9 10
+.ends
+EOS
+
+# Fail: pin SUB cut from the bulk of two NMOS with different drains
+cat > "$DIR/wells.spice" <<'EOS'
+.subckt wells A Y1 Y2 S SUB
+X0 Y1 A S SUB.t0 sg13_lv_nmos w=1u l=0.13u
+X1 Y2 A S SUB.t0 sg13_lv_nmos w=1u l=0.13u
+R0 SUB SUB.n9 10
+.ends
+EOS
+
+# Fail: pin VDD cut from two standard cells, which are no transistors
+cat > "$DIR/rail.spice" <<'EOS'
+.subckt rail A1 A2 Y1 Y2 VDD VSS
+X0 VDD.t0 A1 Y1 VSS sg13cmos5l_inv_1
+X1 VDD.t0 A2 Y2 VSS sg13cmos5l_inv_1
+R0 VDD VDD.n9 10
+.ends
+EOS
+
 # Fail: pin S cut from the source of one NMOS
 cat > "$DIR/source.spice" <<'EOS'
 .subckt source D G S VSS
@@ -95,10 +129,12 @@ for script in "$@"; do
     check "$script" "parallel drains cut" 1 "port 'D' of subcircuit 'parallel' reaches no device" "$DIR/parallel.spice"
     check "$script" "bulk of two fingers cut" 1 "port 'SUB' of subcircuit 'bulk' reaches no device" "$DIR/bulk.spice"
     check "$script" "source cut" 1 "port 'S' of subcircuit 'source' reaches no device" "$DIR/source.spice"
+    check "$script" "parallel drains cut, fragments" 1 "port 'D' of subcircuit 'fragments' reaches no device" "$DIR/fragments.spice"
+    check "$script" "bulk of two devices cut" 1 "port 'SUB' of subcircuit 'wells' reaches no device" "$DIR/wells.spice"
+    check "$script" "cell rail cut" 1 "port 'VDD' of subcircuit 'rail' reaches no device" "$DIR/rail.spice"
 done
 
-rm -rf "$DIR"
 if [ $ERROR -eq 0 ]; then
-    echo "[INFO] All 7 cases passed in each copy of check_pex_ports.py."
+    echo "[INFO] All 10 cases passed in each copy of check_pex_ports.py."
 fi
 exit $ERROR

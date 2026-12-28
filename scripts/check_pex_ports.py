@@ -141,7 +141,8 @@ def check(path, verbose=False, open_ports=()):
             # A port that reaches no device is fine by itself (the well or substrate of an
             # isolated device). With a loose device terminal next to it, the extraction has lost
             # a connection. A lost net that different terminals share, like the output of an
-            # inverter, looks like any internal net and is not found.
+            # inverter, looks like any internal net and is not found, and so does a port cut at a
+            # node between devices in series, such as the tap of a resistor divider.
             if loose and port not in open_ports and dc.find(port) not in terminals:
                 problems.append(
                     f"{path}: port '{port}' of subcircuit '{name}' reaches no device, and "
