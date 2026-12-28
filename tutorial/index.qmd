@@ -3024,7 +3024,7 @@ The verdict of the PDK deck is not the verdict here: the deck fails the comparis
 top-level LVS of chip_top_logo_fill, klayout: PASS
 verdict of sak-lvs.py --engine klayout --join-nets VSS,IOVSS: exit code 0
 circuit pairs: 89 Match
-port mismatches inside matched pairs: 1, all accepted by sak-lvs.sh
+port mismatches inside matched pairs: 1, all accepted by sak-lvs.py
 devices in the reference, counted flat: 400779
 ```
 
