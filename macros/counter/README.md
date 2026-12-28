@@ -491,7 +491,7 @@ To copy the Yosys synthesis checks, antenna reports, post-PnR timing summary, pe
 make copy-reports
 ```
 
-This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors.
+This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors. A DRC report comes only from a run with its DRC step (`librelane-magicdrc` has no KLayout DRC), and a copy of an earlier run is removed. The reports of the other targets in `verification/` stay.
 
 
 ### Summarize the Run
@@ -1086,7 +1086,7 @@ TopMetal2 Y 0.0 4.0
 | `make sim-gl-sdf-cocotb` | stops, because `SDF_CORNER` names a corner of IHP LV | stops for the same reason |
 
 > [!WARNING]
-> `make copy-reports` deletes `verification/` before it stops, and `make copy-final` and `make copy-netlist` overwrite committed files. Restore them with `git restore .` in this folder after trying another library.
+> `make copy-reports` has overwritten the Yosys, antenna and STA summary reports in `verification/` when it stops, and `make copy-final` and `make copy-netlist` overwrite committed files. Restore them with `git restore .` in this folder after trying another library.
 
 > [!IMPORTANT]
 > <details>
