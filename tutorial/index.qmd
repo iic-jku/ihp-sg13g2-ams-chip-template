@@ -484,7 +484,7 @@ foreach netlist $::env(POWER_NETLISTS) {
 link_design $::env(POWER_TOP)
 read_spef $::env(POWER_SPEF)
 read_sdc $::env(POWER_SDC)
-read_vcd -scope $::env(POWER_TOP) $::env(POWER_VCD)
+read_vcd -scope $::env(POWER_SCOPE) $::env(POWER_VCD)
 report_activity_annotation >> $rpt
 report_power -digits 3 >> $rpt
 ```

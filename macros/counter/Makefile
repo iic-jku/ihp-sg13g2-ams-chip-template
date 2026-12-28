@@ -253,6 +253,7 @@ POWER_SPEF        := $(FINAL_DIR)/spef/nom/$(TOP).nom.spef
 POWER_SDC         := $(FINAL_DIR)/sdc/$(TOP).sdc
 POWER_RPT         := $(REPORT_DIR)/sim_gl_power_cocotb.rpt
 # A bench that simulates a wrapper around TOP names the wrapper in COCOTB_WAVE_TOP, which names the waveform file, and the path of TOP in it in POWER_SCOPE
+# Override with: make <target> COCOTB_WAVE_TOP=<wrapper> POWER_SCOPE=<wrapper>/<instance of TOP>
 COCOTB_WAVE_TOP   := $(TOP)
 POWER_SCOPE       := $(TOP)
 
@@ -261,6 +262,8 @@ sim-gl-power-cocotb: ## Estimate the power of the final netlist with OpenSTA fro
 		echo "No SDC $(POWER_SDC) found. Run 'make build-top' (or 'make copy-final') first."; \
 		exit 1; \
 	fi
+# No waveform of an earlier run: fst2vcd fails when the simulation writes another file than COCOTB_WAVE_TOP names
+	rm -f $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).fst $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd
 	$(MAKE) sim-gl-cocotb CELL=$(TOP)
 	fst2vcd -f $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).fst -o $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd
 	mkdir -p $(REPORT_DIR)
