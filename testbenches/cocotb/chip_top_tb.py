@@ -46,7 +46,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import Timer, RisingEdge, ClockCycles
 from cocotb.handle import Immediate
 from cocotb.types import LogicArray, Range
-from cocotb_tools.runner import get_runner
+from cocotb_tools.runner import get_results, get_runner
 
 sim      = os.getenv("SIM", "icarus")
 pdk_root = os.getenv("PDK_ROOT", Path("~/.ciel").expanduser())
@@ -350,12 +350,17 @@ def chip_top_runner():
 
     plusargs = []
 
-    runner.test(
+    results_xml = runner.test(
         hdl_toplevel=hdl_toplevel,
         test_module="chip_top_tb",
         plusargs=plusargs,
         waves=True,
     )
+
+    # Outside pytest a failing test leaves the exit status at 0, so check the results
+    num_tests, num_failed = get_results(results_xml)
+    if num_failed:
+        raise SystemExit(f"FAIL: {num_failed} of {num_tests} tests failed")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@
   <em>Render of the ihp-sg13g2 inverter layout (54um x 82um).</em>
 </p>
 
+The top cell `inverter_top` is 54.18 µm × 81.92 µm and holds four `inverter` instances. A `VSS` ring frames them and a `VDD` ring sits inside it, both 2.2 µm wide, with the horizontal segments on Metal5 and the vertical segments on TopMetal1, joined by a 2 × 2 `TopVia1` array at each of the eight ring corners. The rails of the four inverters reach the vertical segments on Metal3 through ten via stacks up to TopMetal1. TopMetal2 is deliberately kept out of the macro, because it is the horizontal layer of the chip's power grid: the chip's TopMetal2 stripes cross the macro and feed the ring through the `inverter_top` grid in [pdn_cfg.tcl](../../flow/librelane/pdn_cfg.tcl), see [doc/floorplan.md](../../doc/floorplan.md).
+
 
 ## Directory Structure
 
@@ -141,7 +143,7 @@ Every target except `help` and `clean` needs the `ihp-sg13g2` PDK. A wrong `$PDK
 ```sh
 $ sak-pdk ihp-sg13cmos5l
 $ make klayout-drc
-Makefile:21: *** PDK is "ihp-sg13cmos5l", but this macro needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
+Makefile:31: *** PDK is "ihp-sg13cmos5l", but this macro needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
 ```
 
 The check is a parse-time conditional at the top of the Makefile, not a prerequisite of each target, so it costs nothing and cannot be forgotten when a target is added. `help` and `clean` are exempt, so the usage text and the cleanup still work under any PDK. `open` is not exempt: it launches Xschem, KLayout and Magic, which all read the selected PDK.
@@ -198,7 +200,7 @@ At most 400 buttons are drawn at once, because each one is an X window, and what
 > [!IMPORTANT]
 > Re-export after every layout change and never hand-edit `layout/<TOP>.gds`. Keeping the two in step by editing both is how they drift apart, and the drift is invisible because the sign-off targets only look at the exported file.
 
-The export re-evaluates the PCells against the **installed** PDK, so device geometry can change even though nobody touched the editing source, and the exported file is the only place that shows it. The sibling SG13CMOS5L template hit this for real: for the identical stored parameters its `SG13_dev` `pmos` draws the `NWell` (`31/0`) 0.11 µm tighter on every side than the geometry frozen into its exported GDS, which pulled the two mirrored pmos wells away from the hand-drawn `NWell` straps that bridge them and produced four `NW.b1` markers (min. PWell width between NWell regions) that no sign-off target saw. Measured on the 2026.08 container, this PDK still draws the wider well, so the two are not interchangeable: a layout carried between the templates has to be re-exported under the target PDK and re-checked, not copied. Re-run DRC, LVS and PEX after every export.
+The export re-evaluates the PCells against the **installed** PDK, so device geometry can change even though nobody touched the editing source, and the exported file is the only place that shows it. The sibling SG13CMOS5L template hit this for real: for the identical stored parameters its `SG13_dev` `pmos` draws the `NWell` (`31/0`) 0.11 µm tighter on every side than the geometry frozen into its exported GDS, which pulled the two mirrored pmos wells away from the hand-drawn `NWell` straps that bridge them and produced four `NW.b1` markers (min. PWell width between NWell regions) that no sign-off target saw. Measured on the 2026.12 container (PDK `141fa84`), this PDK still draws the wider well, so the two are not interchangeable: a layout carried between the templates has to be re-exported under the target PDK and re-checked, not copied. Re-run DRC, LVS and PEX after every export.
 
 
 ### Generate the Layout with KLayout Python Scripts
@@ -208,7 +210,7 @@ make klayout-script CELL=inverter     # the unit cell
 make klayout-script-all               # the unit cell, then the macro
 ```
 
-Two KLayout Python scripts in [`scripts/layout/`](scripts/layout/) draw the hand-drawn layout again, run in batch mode like the layout scripts of the [vco](../vco/README.md#generate-the-layouts-with-klayout-python-scripts). The committed layout files are their output:
+Two KLayout Python scripts in [`scripts/layout/`](scripts/layout/) draw the hand-drawn layout again, run in batch mode. The committed layout files are their output:
 
 | Script | Writes | Floorplan |
 | --- | --- | --- |
@@ -414,6 +416,8 @@ Exports a LEF file (`final/lef/<TOP>.lef`) from the top-level layout GDS in `lay
 make lef
 ```
 
+`-hide` writes one `PORT` per labelled pin rectangle (`<Metal>.pin`, datatype 2) and turns the rest of the macro into obstruction. Draw the pin rectangles of the power ring so that they do not overlap on one layer: rectangles that merge into an L shape are dropped from the LEF without a warning, and the chip flow then cannot connect the ring (`PDN-0232`, the macro grid contains no shapes). The `inverter_top` ring puts its horizontal segments on Metal5 and its vertical ones on TopMetal1, so the four segments of a supply net never overlap within a layer, and TopMetal2 stays free for the top-level power stripes, which cross the macro and land TopVia2 on the TopMetal1 segments. Check that `final/lef/<TOP>.lef` lists all four segments of each supply net as `PORT` after a layout change, two on `Metal5` and two on `TopMetal1`.
+
 
 ### Liberty Timing Library
 
@@ -524,7 +528,7 @@ make gdscheck-drc-all
 ```
 
 > [!NOTE]
-> KLayout is the sign-off DRC, Magic and gdscheck give a second and a third opinion. The `pmos` cell is the `SG13_dev` `pmos` PCell with `guardRingType` `nwell`, which draws an nBuLay ring under the n+ tap ring. Magic reports `NBL.f` between that ring and the PMOS diffusion inside it and `NBL.d` against the NWell next to it, while the KLayout deck and gdscheck pass both cells ([IHP-Open-PDK#954](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/954), gdscheck since [aesc-silicon/gdscheck#51](https://github.com/aesc-silicon/gdscheck/pull/51)). Until the fix is in the container, `magic-drc` fails on both cells, so `magic-verify` and `make all` leave the Magic DRC out. See the [top-level README](../../README.md#design-rule-check-drc) for the background.
+> KLayout is the sign-off DRC, Magic and gdscheck give a second and a third opinion. The `pmos` cell is the `SG13_dev` `pmos` PCell with `guardRingType` `nwell`, which draws an nBuLay ring under the n+ tap ring. Magic reports `NBL.d` against the NWell next to that ring in `inverter_top` ([IHP-Open-PDK#1341](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1341)), while the KLayout deck and gdscheck pass both cells. Its `NBL.f` between the ring and the PMOS diffusion inside it ([IHP-Open-PDK#954](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/954), which gdscheck passes since [aesc-silicon/gdscheck#51](https://github.com/aesc-silicon/gdscheck/pull/51)) is gone in the `2026.12` image, whose PDK carries the fix [IHP-Open-PDK#1340](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1340). Until the `NBL.d` fix is in the container, `magic-drc` fails on `inverter_top`, so `magic-verify` and `make all` leave the Magic DRC out. See the [top-level README](../../README.md#design-rule-check-drc) for the background.
 
 
 ### Export Schematic Netlist for LVS

@@ -1,84 +1,132 @@
-* PEX produced on Wed Aug 26 09:49:24 AM CEST 2026 using /foss/tools/sak/sak-pex.sh with m=3 and s=1 (extresist threshold=10000 mOhm, minres=1000 mOhm, mindelay=1 ps)
+* PEX produced on Sat Dec 26 10:34:51 PM CET 2026 using /foss/tools/sak/sak-pex.sh with m=3 and s=1 (cthresh=0.01 fF, extresist threshold=10000 mOhm, minres=1000 mOhm, mindelay=1 ps)
 * NGSPICE file created from inverter_pex.ext - technology: ihp-sg13g2
 
 .subckt inverter_pex VDD vin vout VSS
-X0 VSS vin vout VSS.t12 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X1 VSS.t27 VSS.t25 VSS.t21 VSS.t26 sg13_lv_nmos ad=0.19p pd=1.38u as=0 ps=0 w=1u l=1u
+X0 VSS.t25 vin vout VSS.t24 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X1 VSS.t7 VSS.t4 VSS.t6 VSS.t5 sg13_lv_nmos ad=0.19p pd=1.38u as=0 ps=0 w=1u l=1u
 X2 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X3 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X4 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
-X5 vout vin VSS VSS.t11 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X6 vout vin VSS.t1 VSS.t0 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X5 vout vin VSS.t22 VSS.t23 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X6 vout vin VSS.t3 VSS.t8 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
 X7 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
-X8 VSS.t1 VSS.t22 VSS.t24 VSS.t23 sg13_lv_nmos ad=0.34p pd=2.68u as=0 ps=0 w=1u l=1u
-X9 VSS vin vout VSS.t16 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X10 vout vin VSS VSS.t15 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X8 VSS.t3 VSS.t0 VSS.t2 VSS.t1 sg13_lv_nmos ad=0.34p pd=2.68u as=0 ps=0 w=1u l=1u
+X9 VSS.t31 vin vout VSS.t30 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X10 vout vin VSS.t28 VSS.t29 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
 X11 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X12 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
-X13 VSS vin vout VSS.t6 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X14 VSS.t21 vin vout VSS.t20 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X13 VSS.t16 vin vout VSS.t15 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X14 VSS.t6 vin vout VSS.t36 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
 X15 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X16 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X17 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X18 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
-X19 VSS vin vout VSS.t10 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X20 vout vin VSS VSS.t19 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X19 VSS.t22 vin vout VSS.t21 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X20 vout vin VSS.t34 VSS.t35 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
 X21 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X22 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X23 VDD VDD VDD VDD sg13_lv_pmos ad=2.04p pd=12.68u as=0.14199n ps=0.28418m w=6u l=1u
-X24 vout vin VSS VSS.t5 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X25 VSS vin vout VSS.t14 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X24 vout vin VSS.t13 VSS.t14 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X25 VSS.t28 vin vout VSS.t27 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
 X26 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X27 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
-X28 VSS vin vout VSS.t4 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X28 VSS.t13 vin vout VSS.t12 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
 X29 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
-X30 VSS vin vout VSS.t18 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X31 VSS vin vout VSS.t2 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X32 vout vin VSS VSS.t9 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X33 vout vin VSS VSS.t3 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X34 vout vin VSS VSS.t17 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X30 VSS.t34 vin vout VSS.t33 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X31 VSS.t10 vin vout VSS.t9 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X32 vout vin VSS.t19 VSS.t20 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X33 vout vin VSS.t10 VSS.t11 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X34 vout vin VSS.t31 VSS.t32 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
 X35 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X36 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
-X37 VSS vin vout VSS.t8 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X37 VSS.t19 vin vout VSS.t18 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
 X38 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X39 VDD VDD VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=0 ps=0 w=6u l=1u
 X40 vout vin VDD VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
 X41 VDD vin vout VDD sg13_lv_pmos ad=1.14p pd=6.38u as=1.14p ps=6.38u w=6u l=1u
-X42 vout vin VSS VSS.t7 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-X43 vout vin VSS VSS.t13 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
-R0 VSS VSS.t19 25.8408
-R1 VSS VSS.t18 33.0473
-R2 VSS VSS.t15 47.4578
-R3 VSS VSS.t10 49.8593
-R4 VSS VSS.t13 51.0616
-R5 VSS.t7 VSS 49.8599
-R6 VSS.t26 VSS 7.82754
-R7 VSS VSS.t17 39.0515
-R8 VSS VSS.t12 51.0605
-R9 VSS VSS.t11 49.8592
-R10 VSS.t9 VSS 51.0607
-R11 VSS.t8 VSS 51.0614
-R12 VSS.t6 VSS 47.4576
-R13 VSS VSS.t3 33.0473
-R14 VSS.t2 VSS 25.8412
-R15 VSS.t27 VSS.t25 5.66439
-R16 VSS.t25 VSS.t21 5.6636
-R17 VSS.t20 VSS 17.4347
-R18 VSS.t1 VSS.t22 5.66439
-R19 VSS.t22 VSS.t24 5.6636
-R20 VSS VSS.t23 7.82586
-R21 VSS.t14 VSS 49.8596
-R22 VSS.t0 VSS 17.4347
-R23 VSS VSS.t4 39.0513
-R24 VSS VSS.t16 43.8554
-R25 VSS VSS.t22 1.21296
-R26 VSS.t25 VSS 1.21296
-R27 VSS.t5 VSS 43.8555
-R28 VSS VSS.t25 1.69868
-R29 VSS VSS.t22 1.17168
-C0 vin VDD 25.795f
-C1 vout VDD 8.86472f
-C2 vout vin 15.6916f
-C3 vout VSS 9.27611f
+X42 vout vin VSS.t16 VSS.t17 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+X43 vout vin VSS.t25 VSS.t26 sg13_lv_nmos ad=0.19p pd=1.38u as=0.19p ps=1.38u w=1u l=1u
+R0 VSS.t5 VSS.t0 7.82722
+R1 VSS.t0 VSS.t24 51.0607
+R2 VSS.t0 VSS.t23 49.8592
+R3 VSS.t0 VSS.t20 51.0607
+R4 VSS.t0 VSS.t18 51.0604
+R5 VSS.t0 VSS.t17 49.8595
+R6 VSS.t0 VSS.t15 47.4577
+R7 VSS.t0 VSS.t14 43.855
+R8 VSS.t0 VSS.t12 39.0513
+R9 VSS.t0 VSS.t11 33.0467
+R10 VSS.t0 VSS.t9 25.8412
+R11 VSS.t0 VSS.t8 17.4347
+R12 VSS.t21 VSS.t0 49.8602
+R13 VSS.t26 VSS.t0 51.0615
+R14 VSS.t27 VSS.t0 49.8596
+R15 VSS.t29 VSS.t0 47.4578
+R16 VSS.t30 VSS.t0 43.8551
+R17 VSS.t32 VSS.t0 39.0515
+R18 VSS.t33 VSS.t0 33.0469
+R19 VSS.t35 VSS.t0 25.8414
+R20 VSS.t36 VSS.t0 17.4339
+R21 VSS.t0 VSS.t1 7.82642
+R22 VSS.n1 VSS.t4 1.06489
+R23 VSS.n7 VSS.t16 2.4821
+R24 VSS.t28 VSS.n3 2.4821
+R25 VSS.n2 VSS.t31 2.4821
+R26 VSS.n4 VSS.t16 0.201663
+R27 VSS.n5 VSS.t28 0.201663
+R28 VSS.n6 VSS.t34 0.201663
+R29 VSS.n3 VSS.n2 0.16242
+R30 VSS VSS.n0 0.0682949
+R31 VSS.t22 VSS.n0 0.0394179
+R32 VSS.t2 VSS.t3 70.4032
+R33 VSS.t2 VSS.t0 6.75442
+R34 VSS.t3 VSS.t0 6.7563
+R35 VSS.t10 VSS.t0 0.439363
+R36 VSS.t0 VSS.n6 1.34307
+R37 VSS.t0 VSS.t4 0.674052
+R38 VSS.n6 VSS.t4 0.238878
+R39 VSS.t0 VSS.t22 1.28441
+R40 VSS.t25 VSS.n3 5.12563
+R41 VSS.t25 VSS.n0 5.12563
+R42 VSS.n3 VSS.n0 0.334905
+R43 VSS.t19 VSS.n0 5.12563
+R44 VSS.t19 VSS.n7 5.12563
+R45 VSS.n0 VSS.n7 0.334905
+R46 VSS.t34 VSS.n1 5.89957
+R47 VSS.t34 VSS.n2 4.56363
+R48 VSS.n1 VSS.n2 0.385403
+R49 VSS.t0 VSS.n4 0.614056
+R50 VSS.t0 VSS.n5 1.26322
+R51 VSS.n1 VSS.t0 43.3686
+R52 VSS.n1 VSS.t6 196.631
+R53 VSS.t0 VSS.t6 151.276
+R54 VSS.n4 VSS.t10 1.63895
+R55 VSS.n4 VSS.t13 0.532114
+R56 VSS.t0 VSS.t13 1.08784
+R57 VSS.t10 VSS.t13 1.79125
+R58 VSS.n4 VSS.t22 0.529745
+R59 VSS.n4 VSS.t19 0.597974
+R60 VSS.t22 VSS.t19 0.597984
+R61 VSS.t0 VSS.t19 7.08552
+R62 VSS.n5 VSS.t22 0.529745
+R63 VSS.n5 VSS.t25 0.597984
+R64 VSS.t0 VSS.t25 7.08552
+R65 VSS.t22 VSS.t25 0.597974
+R66 VSS.n6 VSS.n5 0.529725
+R67 VSS.n6 VSS.t31 0.59796
+R68 VSS.t0 VSS.t31 7.08545
+R69 VSS.n5 VSS.t31 0.597988
+R70 VSS.t0 VSS.n7 1.79386
+R71 VSS.t10 VSS.n7 3.66099
+R72 VSS.t13 VSS.n7 3.05491
+R73 VSS.t6 VSS.t4 6.13473
+R74 VSS.t0 VSS.t7 504.37
+R75 VSS.t4 VSS.t7 5.79679
+C0 VDD vin 26.8114f
+C1 VDD vout 13.1562f
+C2 vin vout 16.3629f
+C3 vout VSS 4.15087f
+C4 vin VSS 13.6498f
+C5 VDD VSS 3.43244f
 .ends
 

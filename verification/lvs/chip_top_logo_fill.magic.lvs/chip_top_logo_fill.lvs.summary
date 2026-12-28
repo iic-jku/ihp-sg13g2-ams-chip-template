@@ -3,4 +3,4 @@ verdict of sak-lvs.sh --engine magic --hierarchical --flatten sg13g2_LevelUp,sg1
 final result: Circuits match uniquely.
 cells that did not match on the first try (Netgen then flattens them): 0
 cells matched with port errors: 6, all accepted by sak-lvs.sh
-devices in the reference, counted flat: 89713
+devices in the reference, counted flat: 89691

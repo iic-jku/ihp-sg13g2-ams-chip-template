@@ -52,6 +52,10 @@ format:
     lightbox: true
     # Keep the dash widths of every pipe table: the HTML default (auto) drops them in tables with a link, and code spans then break mid-word
     tbl-colwidths: true
+    # Wrap code spans in tight list items as in paragraphs: Quarto keeps code on one line outside p, dd and td, so a long span runs past the text column
+    include-in-header:
+      text: |
+        <style>li code:not(.sourceCode) { white-space: pre-wrap; }</style>
     include-after-body:
       text: |
         <script>
