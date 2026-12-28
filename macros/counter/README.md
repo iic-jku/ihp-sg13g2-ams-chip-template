@@ -364,6 +364,8 @@ The estimate has two limits:
 - It is the mean over the whole testbench run. To estimate one operating mode, run a test that stays in that mode.
 - The gate-level simulation has no delays, so glitches cost no power.
 
+A bench that simulates a wrapper around `counter_top` names the wrapper in `COCOTB_WAVE_TOP` of the `Makefile`, since the waveform file carries its name, and the path of `counter_top` in it in `POWER_SCOPE`. Both default to `counter_top`, and `make sim-view-cocotb` opens the waveform of `COCOTB_WAVE_TOP` as well. The timed simulation of `SDF=1` runs such a wrapper, so it also gives the power with the glitches: `make sim-gl-power-cocotb SDF=1 COCOTB_WAVE_TOP=counter_top_sdf POWER_SCOPE=counter_top_sdf/u_counter_top` reports 106.8 µW against 103.8 µW without delays.
+
 #### RTL Xschem Simulation
 
 Runs the RTL in the Xschem testbench `testbenches/xschem/<CELL>_tb_tran_rtl.sch`, before any LibreLane run. Ngspice simulates the testbench, and Icarus Verilog or Verilator runs the RTL inside it as the XSPICE code model `d_cosim`:

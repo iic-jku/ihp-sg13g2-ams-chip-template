@@ -129,7 +129,7 @@ _LINT_SRCS = $(if $(filter $(CELL),$(TOP)),$(SRC_DIR)/constants.sv $(MODULES_SYN
 _TB_EXT = $(if $(wildcard $(VERILOG_TB_DIR)/$(CELL)_tb.sv),sv,v)
 
 # Waveform of a cocotb run: Icarus Verilog writes sim_build/<CELL>.fst, Verilator sim_build/dump.fst
-_COCOTB_FST = $(COCOTB_DIR)/sim_build/$(if $(filter verilator,$(SIM)),dump,$(CELL)).fst
+_COCOTB_FST = $(COCOTB_DIR)/sim_build/$(if $(filter verilator,$(SIM)),dump,$(if $(filter $(TOP),$(CELL)),$(COCOTB_WAVE_TOP),$(CELL))).fst
 
 
 # Help Target
@@ -252,6 +252,9 @@ POWER_MACRO_SPEFS :=
 POWER_SPEF        := $(FINAL_DIR)/spef/nom/$(TOP).nom.spef
 POWER_SDC         := $(FINAL_DIR)/sdc/$(TOP).sdc
 POWER_RPT         := $(REPORT_DIR)/sim_gl_power_cocotb.rpt
+# A bench that simulates a wrapper around TOP names the wrapper in COCOTB_WAVE_TOP, which names the waveform file, and the path of TOP in it in POWER_SCOPE
+COCOTB_WAVE_TOP   := $(TOP)
+POWER_SCOPE       := $(TOP)
 
 sim-gl-power-cocotb: ## Estimate the power of the final netlist with OpenSTA from the switching activity of the gate-level cocotb simulation
 	@if [ ! -f $(POWER_SDC) ]; then \
@@ -259,10 +262,10 @@ sim-gl-power-cocotb: ## Estimate the power of the final netlist with OpenSTA fro
 		exit 1; \
 	fi
 	$(MAKE) sim-gl-cocotb CELL=$(TOP)
-	fst2vcd -f $(COCOTB_DIR)/sim_build/$(TOP).fst -o $(COCOTB_DIR)/sim_build/$(TOP).vcd
+	fst2vcd -f $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).fst -o $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd
 	mkdir -p $(REPORT_DIR)
-	POWER_TOP=$(TOP) POWER_LIBS="$(POWER_LIBS)" POWER_NETLISTS="$(POWER_NETLISTS)" POWER_MACRO_SPEFS="$(POWER_MACRO_SPEFS)" \
-	POWER_SPEF=$(POWER_SPEF) POWER_SDC=$(POWER_SDC) POWER_VCD=$(COCOTB_DIR)/sim_build/$(TOP).vcd POWER_RPT=$(POWER_RPT) \
+	POWER_TOP=$(TOP) POWER_SCOPE=$(POWER_SCOPE) POWER_LIBS="$(POWER_LIBS)" POWER_NETLISTS="$(POWER_NETLISTS)" POWER_MACRO_SPEFS="$(POWER_MACRO_SPEFS)" \
+	POWER_SPEF=$(POWER_SPEF) POWER_SDC=$(POWER_SDC) POWER_VCD=$(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd POWER_RPT=$(POWER_RPT) \
 		sta -no_init -no_splash -exit $(SCRIPTS_DIR)/sim_gl_power.tcl
 	cat $(POWER_RPT)
 .PHONY: sim-gl-power-cocotb
