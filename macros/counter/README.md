@@ -491,7 +491,7 @@ To copy the Yosys synthesis checks, antenna reports, post-PnR timing summary, pe
 make copy-reports
 ```
 
-This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors. It first removes the reports and the run summary of the earlier run, so that a copy that stops leaves no mix of two runs, and keeps the reports of the other targets in `verification/`. A DRC report comes only from a run with its DRC step (`librelane-magicdrc` has no KLayout DRC).
+This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors. It first removes the reports and the run summary that are there, so that a copy that stops leaves no mix of two runs, and keeps the reports of the other targets in `verification/`. A DRC report comes only from a run with its DRC step (`librelane-magicdrc` has no KLayout DRC).
 
 
 ### Summarize the Run
@@ -502,7 +502,7 @@ To summarize the latest LibreLane run with `sak-run-summary.py` in `verification
 make run-summary
 ```
 
-It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-magicdrc` skips the KLayout DRC), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` removes the summary of the earlier run, so run `run-summary` after it. `--max 0` lists every step, so the slowest steps are those of the whole run and not of its first 20.
+It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-magicdrc` skips the KLayout DRC), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` removes the run summary that is there, so run `run-summary` after it. `--max 0` lists every step, so the slowest steps are those of the whole run and not of its first 20.
 
 
 ### Copy the Final Folders
