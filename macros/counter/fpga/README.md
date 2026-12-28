@@ -96,6 +96,7 @@ include $(TOP_FPGA_DIR)/fpga.mk
 | `TOP` | mandatory | Synthesis top module and instance name |
 | `MODULES_SYNTH` | mandatory | Ordered source file list for `TOP`, here just `$(DUT_SRCS)` |
 | `PCF_FILE` | mandatory | Board pin constraint file |
+| `LINT_EXTRA` | optional | Files that only `make lint-verilog` of `TOP` reads, such as `$(shell yosys-config --datdir)/ecp5/cells_bb.v` with the ports of the ECP5 primitives, when a board top instantiates one (a PLL). Synthesis takes the real cells from Yosys |
 | `ARCH` | mandatory | Selects the `arch/<arch>.mk` fragment |
 | `ICE40_DEVICE`, `ECP5_DEVICE` | mandatory | Device and package, whichever the board's architecture uses |
 | `OPENFPGALOADER_BOARD` | mandatory | openFPGALoader board profile, unless `LOAD_CMD`/`FLASH_CMD` are set instead |
@@ -170,7 +171,7 @@ make lint-verilog CELL=counter
 make lint-verilog-all
 ```
 
-`make lint-verilog` defaults to `CELL=counter_top` and checks `constants.sv`, `counter.sv` and `counter_top.sv`. `make lint-verilog CELL=<cellname>` checks `constants.sv` together with `../rtl/<cellname>.sv` or `../rtl/<cellname>.v`. `make lint-verilog-all` runs both checks in sequence.
+`make lint-verilog` defaults to `CELL=counter_top` and checks `constants.sv`, `counter.sv` and `counter_top.sv`. For `TOP` it passes `--top-module` and reads the files of `LINT_EXTRA` first, so a board top that instantiates an FPGA primitive lints against its black box. `make lint-verilog CELL=<cellname>` checks `constants.sv` together with `../rtl/<cellname>.sv` or `../rtl/<cellname>.v`. `make lint-verilog-all` runs both checks in sequence.
 
 
 ### Synthesis
