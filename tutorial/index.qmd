@@ -738,7 +738,7 @@ With these changes `make librelane` runs through on all three libraries with 0 D
 | `make sim-gl-cocotb` | passes with `SCL=sg13g2_stdcell_hv` | fails with `SCL=ez130_8t`: the library has no `sg13g2_udp.v` and no Verilog models for `WELLTAP` and `FILLER*`. It passes after dropping that source and adding empty modules |
 
 ::: {.callout-warning}
-`make copy-reports` has overwritten the Yosys, antenna and STA summary reports in `verification/` when it stops, and `make copy-final` and `make copy-netlist` overwrite committed files. Restore them with `git restore .` in `macros/counter/` after trying another library.
+`make copy-reports` stops at the first corner the library lacks, after it has removed the reports of the earlier run, and `make copy-final` and `make copy-netlist` overwrite committed files. Restore them with `git restore .` in `macros/counter/` after trying another library.
 :::
 
 ::: {.callout-important collapse="true"}
