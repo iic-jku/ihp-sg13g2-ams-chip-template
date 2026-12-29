@@ -536,6 +536,22 @@ The testbench is located in `testbenches/cocotb/chip_top_tb.py`. To run the RTL 
 make sim-rtl-cocotb
 ```
 
+To run the RTL simulation with the transistors of the analog macros, use:
+
+```sh
+make sim-ams-cocotb
+make sim-ams-cocotb AMS_NETLIST=macros/inverter/netlist/pex/inverter_top_magic_pex_3.spice
+```
+
+In the other cocotb runs the inverter macros are empty stubs, so their outputs are X. Here [SpiceBind](https://github.com/themperek/spicebind) couples Icarus Verilog to ngspice, which simulates both `inverter_top` instances from their schematic netlist or from the netlist in `AMS_NETLIST`, at the `mos_tt` corner, 1.5 V and 27 °C. Two tests check the paths from pad to pad: `bidir_PAD[3:0]` through `inverter1` to `output_PAD[15:12]`, and `analog_PAD[1:0]` through `inverter2` to `analog_PAD[3:2]`. The testbench writes three files to `testbenches/cocotb/sim_build/`:
+
+- `inverter_top.v`, a stub with `input` and `output` ports, because SpiceBind skips the `inout` ports of `macros/inverter/final/vh/inverter_top.vh`. The directions come from the LEF of the macro.
+- `chip_top_ams.sp`, the ngspice deck with both instances.
+- `sg13g2_io.v`, the IO cell models of the PDK with `tran` switches in `sg13g2_IOPadAnalog`. The PDK model joins `pad`, `padres` and `padbare` with pairs of assignments that never leave X.
+
+> [!NOTE]
+> The run checks the function, not the timing. The largest ngspice step (`AMS_TSTEP`, 1 ns) hides the inverter delay of about 0.1 ns. With 10 ps the delay is within 0.05 ns of a plain ngspice run, but the simulation takes minutes instead of seconds.
+
 To run the gate-level (GL) simulation with cocotb, use:
 
 ```sh
@@ -594,7 +610,7 @@ make sim-view-cocotb WAVEFORM_VIEWER=surfer                   # use Surfer inste
 Each cocotb simulation folder contains a pre-configured waveform layout file (`<CELL>_tb.gtkw` for GTKWave, `<CELL>_tb.surf.ron` for Surfer).
 The view target loads it automatically together with the current `.fst`, so signal formatting is preserved across runs.
 
-To run all non-interactive simulation targets in sequence (RTL cocotb, GL cocotb, the power estimate from GL cocotb and GL Xschem), use:
+To run all non-interactive simulation targets in sequence (RTL cocotb, AMS cocotb, GL cocotb, the power estimate from GL cocotb and GL Xschem), use:
 
 ```sh
 make sim-all
@@ -1331,6 +1347,7 @@ The following tools and flows are checked:
 | cocotb (RTL + gate-level + timed gate-level with the SDF delays, and the check that they arrive) | counter `sim-rtl-cocotb`, `sim-gl-cocotb`, `sim-gl-sdf-cocotb`, `sim-gl-sdf-cocotb-overclock` |
 | `fst2vcd` + OpenSTA power from the gate-level waveform (`read_vcd`, `report_power`) | counter `sim-gl-power-cocotb` |
 | `verilog2sym.py` (Xschem symbol check) + Xschem + ngspice `d_cosim` with Icarus Verilog and Verilator (`vlnggen`), the RTL inside an analog testbench | counter `sim-rtl-xschem`, `sim-rtl-xschem SIM=verilator` |
+| SpiceBind (cocotb with Icarus Verilog, coupled to ngspice) | chip `sim-ams-cocotb` |
 | Yosys + nextpnr-ice40 + icepack (FPGA) | counter `build-fpga` |
 | LibreLane (OpenROAD / Yosys / KLayout streamout / Netgen LVS) | counter `librelane-magicdrc`, chip `librelane-nodrc` |
 | gdscheck DRC (`main` suite) + KLayout DRC (`precheck` level) of the whole chip | `gdscheck-drc-regular`, `klayout-drc-minimum` on the `chip_top_logo_fill.gds.gz` of the run, after `copy-gds` |

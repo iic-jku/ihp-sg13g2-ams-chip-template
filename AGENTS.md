@@ -45,7 +45,8 @@ make add-logo-fill FILLER=gdsfill  # redo only logo and fill on the last LibreLa
 make lint-verilog                  # Verilator lint of the chip RTL against the IO cells, the SRAM model and the macro stubs
 make lec                           # EQY proof of the chip netlist against the RTL (macros, SRAM, IO cells as black boxes)
 make sim-rtl-cocotb                # chip RTL simulation (cocotb on Icarus Verilog)
-make sim-all                       # RTL and gate-level cocotb, gate-level power, gate-level Xschem/ngspice
+make sim-ams-cocotb                # chip RTL simulation with the inverter macros in ngspice (SpiceBind)
+make sim-all                       # RTL, AMS and gate-level cocotb, gate-level power, gate-level Xschem/ngspice
 make sim-gl-power-cocotb           # OpenSTA power of the chip from the gate-level cocotb waveform
 make klayout-drc-regular           # full KLayout DRC of layout/chip_top_logo_fill.gds.gz
 make klayout-lvs CELL=<cell>       # top-level KLayout LVS of layout/<cell>.gds.gz (chip_top or chip_top_logo_fill)
