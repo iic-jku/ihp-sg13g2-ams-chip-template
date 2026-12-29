@@ -101,25 +101,17 @@ $(BUILD_DIR)/$(TOP)_generic.json: $(MODULES_SYNTH) | $(BUILD_DIR)
 
 
 # Visualization Targets
-visualize: $(BUILD_DIR)/$(TOP).pdf ## Generate a visualization PDF from the technology-mapped netlist
+visualize: $(BUILD_DIR)/$(TOP).svg ## Draw the technology-mapped netlist as an SVG schematic
 .PHONY: visualize
 
-# netlistsvg cannot render inout ports, so visualise a COPY of the netlist:
-# rewriting $(TOP).json in place would corrupt the netlist that the place-and-route uses in `pr`.
-$(BUILD_DIR)/$(TOP).pdf: $(BUILD_DIR)/$(TOP).json
-	sed -e 's/inout/output/g' $(BUILD_DIR)/$(TOP).json > $(BUILD_DIR)/$(TOP)_viz.json
-	netlistsvg $(BUILD_DIR)/$(TOP)_viz.json -o $(BUILD_DIR)/$(TOP).svg
-	svgo $(BUILD_DIR)/$(TOP).svg
-	rsvg-convert -f pdf -o $(BUILD_DIR)/$(TOP).pdf $(BUILD_DIR)/$(TOP).svg
+$(BUILD_DIR)/$(TOP).svg: $(BUILD_DIR)/$(TOP).json
+	sak-net2svg.py $(BUILD_DIR)/$(TOP).json $(BUILD_DIR)/$(TOP).svg $(TOP)
 
-visualize_generic: $(BUILD_DIR)/$(TOP)_generic.pdf ## Generate a visualization PDF from the generic netlist
+visualize_generic: $(BUILD_DIR)/$(TOP)_generic.svg ## Draw the generic netlist as an SVG schematic
 .PHONY: visualize_generic
 
-$(BUILD_DIR)/$(TOP)_generic.pdf: $(BUILD_DIR)/$(TOP)_generic.json
-	sed -e 's/inout/output/g' $(BUILD_DIR)/$(TOP)_generic.json > $(BUILD_DIR)/$(TOP)_generic_viz.json
-	netlistsvg $(BUILD_DIR)/$(TOP)_generic_viz.json -o $(BUILD_DIR)/$(TOP)_generic.svg
-	svgo $(BUILD_DIR)/$(TOP)_generic.svg
-	rsvg-convert -f pdf -o $(BUILD_DIR)/$(TOP)_generic.pdf $(BUILD_DIR)/$(TOP)_generic.svg
+$(BUILD_DIR)/$(TOP)_generic.svg: $(BUILD_DIR)/$(TOP)_generic.json
+	sak-net2svg.py $(BUILD_DIR)/$(TOP)_generic.json $(BUILD_DIR)/$(TOP)_generic.svg $(TOP) -- --expand all
 # ================================================================================================
 
 
