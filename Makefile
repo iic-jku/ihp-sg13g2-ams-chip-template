@@ -768,10 +768,10 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-cocotb
 	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-xschem
 	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-xschem SIM=verilator
+	$(MAKE) -C $(MACROS_DIR)/counter build-fpga
 # 	The schematics of the RTL and of both FPGA netlists, so that a broken sak-net2svg.py fails the regression.
 	$(MAKE) -C $(MACROS_DIR)/counter render-rtl
 	$(MAKE) -C $(MACROS_DIR)/counter/fpga visualize visualize_generic
-	$(MAKE) -C $(MACROS_DIR)/counter build-fpga
 # 	librelane-magicdrc: full RTL-to-GDS. KLayout DRC skipped for runtime, so copy-reports copies the Magic DRC report only.
 	$(MAKE) -C $(MACROS_DIR)/counter librelane-magicdrc
 	$(MAKE) -C $(MACROS_DIR)/counter copy-reports
