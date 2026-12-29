@@ -742,6 +742,8 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 # 	KLayout DRC, LVS and PEX and Magic LVS and PEX of the inverter_top cell.
 	$(MAKE) -C $(MACROS_DIR)/inverter klayout-verify CELL=inverter_top
 	$(MAKE) -C $(MACROS_DIR)/inverter magic-verify CELL=inverter_top
+# 	The PEX port check, all three copies: nodes between devices in series pass, lost connections fail.
+	bash $(SCRIPTS_DIR)/tests/test_check_pex_ports.sh $(SCRIPTS_DIR)/check_pex_ports.py $(MACROS_DIR)/counter/scripts/check_pex_ports.py $(MACROS_DIR)/inverter/scripts/check_pex_ports.py
 	$(MAKE) -C $(MACROS_DIR)/inverter build-top
 # 	Via redundancy, and the current view and current density of the layout the scripts just wrote.
 	$(MAKE) -C $(MACROS_DIR)/inverter check-via-redundancy
