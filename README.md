@@ -1332,6 +1332,7 @@ The following tools and flows are checked:
 | `fst2vcd` + OpenSTA power from the gate-level waveform (`read_vcd`, `report_power`) | counter `sim-gl-power-cocotb` |
 | `verilog2sym.py` (Xschem symbol check) + Xschem + ngspice `d_cosim` with Icarus Verilog and Verilator (`vlnggen`), the RTL inside an analog testbench | counter `sim-rtl-xschem`, `sim-rtl-xschem SIM=verilator` |
 | Yosys + nextpnr-ice40 + icepack (FPGA) | counter `build-fpga` |
+| netlistsvg (`sak-net2svg.py`) | counter `render-rtl`, `visualize` and `visualize_generic` in its `fpga/` |
 | LibreLane (OpenROAD / Yosys / KLayout streamout / Netgen LVS) | counter `librelane-magicdrc`, chip `librelane-nodrc` |
 | gdscheck DRC (`main` suite) + KLayout DRC (`precheck` level) of the whole chip | `gdscheck-drc-regular`, `klayout-drc-minimum` on the `chip_top_logo_fill.gds.gz` of the run, after `copy-gds` |
 | Magic DRC (sign-off, run inside LibreLane) | counter `librelane-magicdrc` |
@@ -1365,6 +1366,7 @@ make clean-all    # chip top-level, IPs and macros
 ```sh
 make clean-all
 make all
+make -C macros/counter render-rtl   # not part of make all
 ```
 
 > [!WARNING]
