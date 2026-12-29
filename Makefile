@@ -248,28 +248,36 @@ POWER_MACRO_SPEFS := counter_top $(MACROS_DIR)/counter/final/spef/nom/counter_to
 POWER_SPEF        := $(NET_SPEF_DIR)/$(TOP).nom.spef
 POWER_SDC         := $(NET_SDC_DIR)/$(TOP).sdc
 POWER_RPT         := $(REPORT_DIR)/sim_gl_power_cocotb.rpt
+# A bench that simulates a wrapper around TOP names the wrapper in COCOTB_WAVE_TOP, which names the waveform file, and the path of TOP in it in POWER_SCOPE
+# Override with: make <target> COCOTB_WAVE_TOP=<wrapper> POWER_SCOPE=<wrapper>/<instance of TOP>
+COCOTB_WAVE_TOP   := $(TOP)
+POWER_SCOPE       := $(TOP)
+# The waveform that sim-view-cocotb opens, the one of COCOTB_WAVE_TOP for CELL=TOP
+_COCOTB_FST       = $(COCOTB_DIR)/sim_build/$(if $(filter $(TOP),$(CELL)),$(COCOTB_WAVE_TOP),$(CELL)).fst
 
 sim-gl-power-cocotb: ## Estimate the power of the chip with OpenSTA from the switching activity of the gate-level cocotb simulation
 	@if [ ! -f $(POWER_SDC) ]; then \
 		echo "No SDC $(POWER_SDC) found. Run 'make build-top' (or 'make copy-netlist') first."; \
 		exit 1; \
 	fi
+# No waveform of an earlier run: fst2vcd fails when the simulation writes another file than COCOTB_WAVE_TOP names
+	rm -f $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).fst $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd
 	$(MAKE) sim-gl-cocotb CELL=$(TOP)
-	fst2vcd -f $(COCOTB_DIR)/sim_build/$(TOP).fst -o $(COCOTB_DIR)/sim_build/$(TOP).vcd
+	fst2vcd -f $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).fst -o $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd
 	mkdir -p $(REPORT_DIR)
-	POWER_TOP=$(TOP) POWER_LIBS="$(POWER_LIBS)" POWER_NETLISTS="$(POWER_NETLISTS)" POWER_MACRO_SPEFS="$(POWER_MACRO_SPEFS)" \
-	POWER_SPEF=$(POWER_SPEF) POWER_SDC=$(POWER_SDC) POWER_VCD=$(COCOTB_DIR)/sim_build/$(TOP).vcd POWER_RPT=$(POWER_RPT) \
+	POWER_TOP=$(TOP) POWER_SCOPE=$(POWER_SCOPE) POWER_LIBS="$(POWER_LIBS)" POWER_NETLISTS="$(POWER_NETLISTS)" POWER_MACRO_SPEFS="$(POWER_MACRO_SPEFS)" \
+	POWER_SPEF=$(POWER_SPEF) POWER_SDC=$(POWER_SDC) POWER_VCD=$(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd POWER_RPT=$(POWER_RPT) \
 		sta -no_init -no_splash -exit $(SCRIPTS_DIR)/sim_gl_power.tcl
 	cat $(POWER_RPT)
 .PHONY: sim-gl-power-cocotb
 
 sim-view-cocotb: ## View CELL cell cocotb simulation waveforms (usage: make sim-view-cocotb [CELL=<cellname>] [WAVEFORM_VIEWER=<gtkwave|surfer>])
 	@if [ "$(WAVEFORM_VIEWER)" = "gtkwave" ]; then \
-		$(WAVEFORM_VIEWER) $(COCOTB_DIR)/sim_build/$(CELL).fst $(COCOTB_DIR)/$(CELL)_tb.gtkw; \
+		$(WAVEFORM_VIEWER) $(_COCOTB_FST) $(COCOTB_DIR)/$(CELL)_tb.gtkw; \
 	elif [ "$(WAVEFORM_VIEWER)" = "surfer" ]; then \
-		$(WAVEFORM_VIEWER) -s $(COCOTB_DIR)/$(CELL)_tb.surf.ron $(COCOTB_DIR)/sim_build/$(CELL).fst; \
+		$(WAVEFORM_VIEWER) -s $(COCOTB_DIR)/$(CELL)_tb.surf.ron $(_COCOTB_FST); \
 	else \
-		$(WAVEFORM_VIEWER) $(COCOTB_DIR)/sim_build/$(CELL).fst; \
+		$(WAVEFORM_VIEWER) $(_COCOTB_FST); \
 	fi
 .PHONY: sim-view-cocotb
 
@@ -773,6 +781,9 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb-overclock
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-power-cocotb
+# 	The power of the timed wrapper counter_top_sdf, from its own waveform through COCOTB_WAVE_TOP and POWER_SCOPE.
+	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-power-cocotb SDF=1 COCOTB_WAVE_TOP=counter_top_sdf POWER_SCOPE=counter_top_sdf/u_counter_top POWER_RPT=testbenches/cocotb/sim_build/sim_gl_power_cocotb_sdf.rpt
+	grep -q counter_top_sdf.vcd $(MACROS_DIR)/counter/testbenches/cocotb/sim_build/sim_gl_power_cocotb_sdf.rpt
 # 	Via redundancy, and the current view and current density of the final GDS, whose view the chip check below reads.
 	$(MAKE) -C $(MACROS_DIR)/counter check-via-redundancy
 	$(MAKE) -C $(MACROS_DIR)/counter current-view
