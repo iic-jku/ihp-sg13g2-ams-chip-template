@@ -3,7 +3,9 @@
 
 MAKEFILE_DIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
-RUN_TAG = $(shell ls -1 $(LIBRELANE_DIR)/runs 2>/dev/null | tail -n 1)
+# Newest run of the librelane targets: their RUN_<date>_<time> tags sort by time, a run with its own --run-tag is left out
+# Override with: make copy-reports RUN_TAG=<run>
+RUN_TAG ?= $(notdir $(lastword $(sort $(wildcard $(LIBRELANE_DIR)/runs/RUN_*))))
 
 # Variables
 TOP = counter_top
@@ -59,10 +61,6 @@ MINRES ?= 1000
 # Override with: make <target> MINDELAY=<ps>
 MINDELAY ?= 1
 
-# Floating-point precision (significant digits) for xschem's ev function
-# Override with: make <target> EV_PRECISION=<digits>
-EV_PRECISION ?= 5
-
 # Set the waveform viewer GTKWave or Surfer (default: gtkwave)
 # Override with: make <target> WAVEFORM_VIEWER=<gtkwave|surfer>
 WAVEFORM_VIEWER ?= gtkwave
@@ -74,6 +72,10 @@ OPEN_ARGS ?=
 # Gate-level netlist that lec proves equivalent to the RTL (default: the committed final netlist)
 # Override with: make lec LEC_NETLIST=<netlist>
 LEC_NETLIST ?= final/nl/$(TOP).nl.v
+
+# FORCE=1 lets symbol-gl and symbol-rtl overwrite an existing symbol
+# Override with: make symbol-gl FORCE=1
+FORCE ?=
 
 # Folder structure
 COCOTB_DIR      := testbenches/cocotb
@@ -283,11 +285,10 @@ echo '+timescale+1ns/1ps' > $(XSCHEM_TB_DIR)/simulations/timescale.f
 iverilog -g2012 -DSIM -s $(CELL) -c $(XSCHEM_TB_DIR)/simulations/timescale.f -o $(_RTL_VVP) $(_SIM_SRCS)
 endef
 
-# symbol-check-rtl also compiles the RTL with Icarus Verilog.
-# vlnggen reads Verilator options only after the --, and it names a library built from .sv sources only .so.
 build-rtl-xschem: ## Compile the RTL of CELL cell for sim-rtl-xschem with Icarus Verilog or Verilator and write the matching d_cosim model (usage: make build-rtl-xschem [CELL=<cellname>] [SIM=<icarus|verilator>])
 	$(MAKE) symbol-check-rtl CELL=$(CELL)
 ifeq ($(SIM),verilator)
+# vlnggen takes the options after the --, and it names the library after the first .v source, hence the mv
 	cd $(XSCHEM_TB_DIR)/simulations && rm -f $(_VLNGGEN_SO) && ngspice -- vlnggen -sv -DSIM --top-module $(CELL) $(abspath $(_SIM_SRCS))$(if $(filter-out $(CELL).so,$(_VLNGGEN_SO)), && mv $(_VLNGGEN_SO) $(CELL).so)
 	echo '.model $(CELL)_rtl d_cosim simulation="./$(CELL).so"' > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.model
 else ifeq ($(SIM),icarus)
@@ -300,18 +301,21 @@ endif
 sim-rtl-xschem: ## Run RTL simulation of CELL cell with Xschem in batch mode, the RTL runs in Icarus Verilog or Verilator inside ngspice (usage: make sim-rtl-xschem [CELL=<cellname>] [TB_RTL=<testbenchname>] [SIM=<icarus|verilator>])
 	$(MAKE) build-rtl-xschem
 	mkdir -p $(SIM_PLOT_DIR)/data
+	rm -f $(XSCHEM_TB_DIR)/simulations/$(TB_RTL).spice
 	cd $(XSCHEM_TB_DIR) && xschem -r -x -q --rcfile xschemrc --command ' \
 		xschem set netlist_type spice; \
 		set netlist_dir $(abspath $(XSCHEM_TB_DIR)/simulations); \
 		xschem save; \
 		xschem netlist \
 	' $(TB_RTL).sch
+	test -s $(XSCHEM_TB_DIR)/simulations/$(TB_RTL).spice
 	cd $(XSCHEM_TB_DIR)/simulations && ngspice -b $(TB_RTL).spice
 .PHONY: sim-rtl-xschem
 
 sim-gl-xschem: ## Run gate-level simulation of CELL cell with Xschem in batch mode (usage: make sim-gl-xschem [CELL=<cellname>] [TB=<testbenchname>])
 	mkdir -p $(XSCHEM_TB_DIR)/simulations
 	mkdir -p $(SIM_PLOT_DIR)/data
+	rm -f $(XSCHEM_TB_DIR)/simulations/$(TB).spice
 	cd $(XSCHEM_TB_DIR) && xschem -r -x -q --rcfile xschemrc --command ' \
 		xschem set netlist_type spice; \
 		set netlist_dir $(abspath $(XSCHEM_TB_DIR)/simulations); \
@@ -319,6 +323,7 @@ sim-gl-xschem: ## Run gate-level simulation of CELL cell with Xschem in batch mo
 		write_data [save_params] $(abspath $(XSCHEM_TB_DIR)/simulations)/$(TB).save; \
 		xschem netlist \
 	' $(TB).sch
+	test -s $(XSCHEM_TB_DIR)/simulations/$(TB).spice
 	cd $(XSCHEM_TB_DIR)/simulations && ngspice -b $(TB).spice
 .PHONY: sim-gl-xschem
 
@@ -371,7 +376,6 @@ librelane-klayout: ## Open the last LibreLane run in KLayout
 
 
 # Copy Targets
-# Using * wildcard to ignore step numbers
 copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, DRC, LVS and manufacturability reports and the metrics of the last LibreLane run to verification/
 	rm -rf $(REPORT_DIR)/
 	mkdir -p $(REPORT_DIR)/
@@ -561,7 +565,6 @@ magic-pex: ## Run Parasitic Extraction with Magic on the final GDS (usage: make 
 LEC_DIR := flow/eqy
 LEC_LIB := $(PDK_ROOT)/$(PDK)/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib.gz
 
-# $(TOP).eqy reads the netlist and the Liberty file under fixed names, so lec links them next to it
 lec: ## Prove the gate-level netlist equivalent to the RTL with EQY (usage: make lec [LEC_NETLIST=<netlist>])
 	@if [ ! -f $(LEC_NETLIST) ]; then \
 		echo "No netlist $(LEC_NETLIST) found. Run 'make build-top' (or 'make copy-final') first."; \
@@ -576,6 +579,7 @@ lec: ## Prove the gate-level netlist equivalent to the RTL with EQY (usage: make
 
 lec-mutant: ## Check that lec catches a difference: change one cell and one clock pin in copies of the netlist and expect lec to fail on each
 	sed '0,/sg13g2_nand2_1 /s//sg13g2_nor2_1 /' $(LEC_NETLIST) > $(LEC_DIR)/mutant_cell.nl.v
+#	A macro without an enable_i port clocks the flop from an undriven net, which lec fails as well
 	sed '0,/\.CLK([^)]*)/s//.CLK(enable_i)/' $(LEC_NETLIST) > $(LEC_DIR)/mutant_clock.nl.v
 #	Only a partition's own FAIL counts: lec also exits non-zero when it never ran a proof
 	@for m in cell clock; do \
@@ -598,7 +602,6 @@ lec-mutant: ## Check that lec catches a difference: change one cell and one cloc
 
 
 # Via Redundancy and Current Density Targets
-# The standard cells are black boxes: their single contacts are the library's, LibreLane's routing is what is checked
 check-via-redundancy: ## Report the single cuts whose failure opens a net of the CELL cell's final GDS, the standard cells as black boxes, a report that never fails (usage: make check-via-redundancy [CELL=<cellname>])
 	mkdir -p $(VIA_RPT_DIR)
 	sak-via-redundancy.py -w $(VIA_RPT_DIR) -b 'sg13g2_*' $(LAY_DIR)/$(CELL).gds

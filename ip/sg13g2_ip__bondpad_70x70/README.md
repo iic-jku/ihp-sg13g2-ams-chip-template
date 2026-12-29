@@ -1,6 +1,6 @@
 # sg13g2_ip__bondpad_70x70
 
-A 70 µm × 70 µm square bondpad for the IHP SG13G2 130 nm CMOS process, generated using the KLayout PCell engine and the `SG13_dev` library.
+A 70 µm × 70 µm square bondpad for the IHP SG13G2 130 nm SiGe BiCMOS process, generated using the KLayout PCell engine and the `SG13_dev` library.
 
 ## Directory Structure
 

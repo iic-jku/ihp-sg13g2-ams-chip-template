@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 # Description: Check that the pins of an Xschem symbol match the ports of the layout SPICE netlist.
 
-# The layout netlist is written by LibreLane from the RTL port list, so it is the authoritative
-# pin list of the chip. A pad added in the RTL that never reached the symbol (or a pin whose name
+# The layout netlist is the one Magic extracts from the routed layout, so it is the pin list the
+# chip really has. A pad added in the RTL that never reached the symbol (or a pin whose name
 # drifted apart, e.g. IOVSS labelled VSS) shows up here instead of failing much later in PEX.
 #
 # The comparison is by name, not by count: a chip top-level symbol draws one pin per bond pad, so

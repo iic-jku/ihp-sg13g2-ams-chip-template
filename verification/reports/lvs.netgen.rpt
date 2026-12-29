@@ -832,8 +832,8 @@ Cell chip_top (0) disconnected node: sg13g2_ip__template_name:template_name/(no 
 Cell chip_top (1) disconnected node: jku_logo/(no pins)
 Cell chip_top (1) disconnected node: jku_names/(no pins)
 Cell chip_top (1) disconnected node: template_name/(no pins)
-Class chip_top (0):  Merged 41743 parallel devices.
-Class chip_top (1):  Merged 41743 parallel devices.
+Class chip_top (0):  Merged 41744 parallel devices.
+Class chip_top (1):  Merged 41744 parallel devices.
 Cell chip_top (0) disconnected node: sg13g2_ip__jku:jku_logo/(no pins)
 Cell chip_top (0) disconnected node: sg13g2_ip__jku_names:jku_names/(no pins)
 Cell chip_top (0) disconnected node: sg13g2_ip__template_name:template_name/(no pins)
@@ -843,14 +843,14 @@ Cell chip_top (1) disconnected node: template_name/(no pins)
 Subcircuit summary:
 Circuit 1: chip_top                        |Circuit 2: chip_top                        
 -------------------------------------------|-------------------------------------------
-sg13g2_decap_8 (40804->1)                  |sg13g2_decap_8 (40804->1)                  
+sg13g2_decap_8 (40803->1)                  |sg13g2_decap_8 (40803->1)                  
 sg13g2_Filler2000 (28)                     |sg13g2_Filler2000 (28)                     
-sg13g2_decap_4 (486->1)                    |sg13g2_decap_4 (486->1)                    
+sg13g2_decap_4 (488->1)                    |sg13g2_decap_4 (488->1)                    
 sg13g2_Filler400 (56)                      |sg13g2_Filler400 (56)                      
-sg13g2_fill_2 (176->1)                     |sg13g2_fill_2 (176->1)                     
+sg13g2_fill_2 (175->1)                     |sg13g2_fill_2 (175->1)                     
 sg13g2_xnor2_1 (28)                        |sg13g2_xnor2_1 (28)                        
 sg13g2_Filler4000 (44)                     |sg13g2_Filler4000 (44)                     
-sg13g2_fill_1 (281->1)                     |sg13g2_fill_1 (281->1)                     
+sg13g2_fill_1 (282->1)                     |sg13g2_fill_1 (282->1)                     
 sg13g2_tiehi (3)                           |sg13g2_tiehi (3)                           
 sg13g2_dlygate4sd3_1 (3)                   |sg13g2_dlygate4sd3_1 (3)                   
 sg13g2_tielo (156)                         |sg13g2_tielo (156)                         

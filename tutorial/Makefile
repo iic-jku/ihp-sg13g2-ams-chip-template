@@ -1,14 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
 # SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
 
-all: fig-pdf
+all: fig-pdf ## Render the tutorial to HTML and PDF
 	quarto render index.qmd
+.PHONY: all
 
-# Local Windows helper: the standalone rsvg-convert build ignores -o when Quarto passes -a, so pre-convert the SVG figures.
-# Quarto reuses an existing <name>.pdf next to <name>.svg instead of converting it itself, and CI converts them with its own librsvg.
-# Every figure lives in a per-topic subfolder, so the search recurses. A figure PDF that git tracks is left alone: those are draw.io
-# exports committed next to their SVG, and regenerating them from the SVG only dirties the tree.
-fig-pdf:
+fig-pdf: ## Convert the figure SVGs of every subfolder to PDF next to them, for a local render
+# A tracked PDF is a draw.io export committed next to its SVG, converting the SVG over it only dirties the tree
 	find fig -name '*.svg' | while read -r f; do \
 		out="$${f%.svg}.pdf"; \
 		if git ls-files --error-unmatch "$$out" >/dev/null 2>&1; then continue; fi; \

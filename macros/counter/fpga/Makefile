@@ -41,7 +41,6 @@ open: ## Open the design files of this folder in the sak-open.py file browser (n
 
 
 # Clean Target
-# Cleans every board, not just $(BOARD), so `make clean` from the macro removes all build outputs.
 clean: ## Remove the generated files of every board
 	@for board in $(BOARDS); do $(MAKE) --no-print-directory -C $$board clean; done
 .PHONY: clean

@@ -23,7 +23,6 @@ sim_build/
 /tutorial/fig/**/*.pdf
 /doc/ihp-structure-proposals/gen_structure.py
 # /template-only
-/flow/artistic
 /flow/final
 # Top-level LVS: the KLayout database (130 to 270 MB), both extracted netlists, the reference copy that Netgen reads and the Netgen setup that sak-lvs.sh writes, rebuilt by make klayout-lvs and magic-lvs
 /verification/lvs/*.klayout.lvs/*.lvsdb
@@ -43,10 +42,10 @@ sim_build/
 /macros/*/verification/cace/_docs
 /macros/*/verification/cace/netlist
 /macros/*/verification/cace/templates/simulations
-/macros/*/verification/drc/regular
-/macros/*/verification/em/palace_model/**/*.msh
+/macros/*/verification/chipify/out
 /macros/*/schematic/xschem/simulations
 /macros/*/testbenches/xschem/simulations
+/macros/*/verification/lvs/*.magic.lvs/netgen_setup_*.tcl
 /macros/*/flow/final
 /macros/*/flow/eqy/*
 !/macros/*/flow/eqy/*.eqy

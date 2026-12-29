@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
+# SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
+
+description: Mismatch Monte Carlo of one inverter channel in the typical corner
+
+parameters:
+  corner_mos: [tt_mismatch]
+  VDD: [1.5]
+  temp: [27]
+  Cload: ['10p']
+  seed: range(1, 201)
+
+tests:
+  inverter_tb_ac_ol:
+    Adc_ol_dB: {min: 3, unit: dB}
+    fc: {min: 1000000, unit: Hz}
+    UGB: {unit: Hz}
+    PM: {unit: deg}
+    ac_signals: [vout]
+  inverter_tb_dc_vout:
+    Vgsp_at_Vcm: {unit: V}
+    dc_signals: [vin, vout]
+
+reports:
+  formats: [svg]
+  pdf: true
+  plots:
+    - {type: histogram, name: Adc_ol_dB_mm, param: Adc_ol_dB}
+    - {type: histogram, name: fc_mm, param: fc}
+    - {type: histogram, name: Vgsp_at_Vcm_mm, param: Vgsp_at_Vcm}
+    - {type: dc, name: vout_mm, signals: [vout], runs: all_valid}

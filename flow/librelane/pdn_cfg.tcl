@@ -198,10 +198,11 @@ add_pdn_connect \
 
 
 # Custom connect for the inverter macros (inverter1, inverter2).
-# The top-level power ring is on TM1 (horizontal) and TM2 (vertical).
-# Each inverter has its own power ring on M5 (horizontal) and TM1 (vertical),
-# so the connection between the top-level power ring and the inverter power rings crosses cleanly. 
-# Note: within an inverter's power ring no top-level TM1 or TM2 power rails are routed.
+# The top-level PDN is on TopMetal1 (vertical) and TopMetal2 (horizontal).
+# Each inverter has its own power ring with the horizontal segments on Metal5 and the vertical
+# segments on TopMetal1. The top-level TopMetal2 stripes therefore cross the macro and connect to
+# the vertical ring segments. A top-level TopMetal1 stripe crosses it too, unless it would touch a
+# TopMetal1 shape of the macro, where pdngen cuts it around the macro.
 define_pdn_grid \
     -macro \
     -instances "i_chip_core.inverter1 i_chip_core.inverter2" \
@@ -221,7 +222,7 @@ add_pdn_connect \
 # Custom connect for the SRAM macro (sram_0).
 # The SRAM exposes its supply pins on Metal4 / Metal5, so a dedicated stripe
 # pattern on Metal5 is added and bridged up to TopMetal1 (the top-level
-# horizontal PDN layer) and down to Metal4 to reach the macro pins.
+# vertical PDN layer) and down to Metal4 to reach the macro pins.
 # Use the "NS" pattern below for instances at orientation N or S.
 define_pdn_grid \
     -macro \

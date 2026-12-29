@@ -40,7 +40,7 @@ A_47_ [_60_/C _48_/C _48_/A] _47_/Y d_lut_sg13g2_o21ai_1
 Ahold21 [_50_/Y] _73_/D d_lut_sg13g2_dlygate4sd3_1
 Ahold32 [_70_/Q] _60_/B d_lut_sg13g2_dlygate4sd3_1
 Aoutput9 [_72_/Q] counter_value_o_6_ d_lut_sg13g2_buf_1
-A_63_ [_63_/A _63_/B _63_/C] _64_/B d_lut_sg13g2_nand3_1
+A_63_ [_66_/Q _67_/Q _63_/C] _64_/B d_lut_sg13g2_nand3_1
 A_46_ [_69_/Q _70_/Q _71_/Q _72_/Q] _48_/C d_lut_sg13g2_nand4_1
 Ahold33 [_59_/Y] _62_/A1 d_lut_sg13g2_dlygate4sd3_1
 Ahold22 [_68_/Q] _64_/A d_lut_sg13g2_dlygate4sd3_1
@@ -50,19 +50,17 @@ Ahold34 [_62_/Y] _70_/D d_lut_sg13g2_dlygate4sd3_1
 Ahold23 [_64_/X] _65_/B d_lut_sg13g2_dlygate4sd3_1
 A_61_ [_61_/A] _65_/A d_lut_sg13g2_inv_1
 A_44_ [_44_/A _44_/B] _44_/X d_lut_sg13g2_xor2_1
-Ahold35 [_66_/Q] _63_/A d_lut_sg13g2_dlygate4sd3_1
+Ahold35 [_66_/Q] _55_/A d_lut_sg13g2_dlygate4sd3_1
 Ahold24 [_72_/Q] _53_/A d_lut_sg13g2_dlygate4sd3_1
 A_60_ [_60_/A _60_/B _60_/C] _60_/X d_lut_sg13g2_or3_1
-A_43_ [_43_/A _63_/C] _44_/B d_lut_sg13g2_nand2_1
+A_43_ [_66_/Q _63_/C] _44_/B d_lut_sg13g2_nand2_1
 Ahold25 [_52_/Y] _54_/A1 d_lut_sg13g2_dlygate4sd3_1
 Ahold36 [_69_/Q] _57_/A d_lut_sg13g2_dlygate4sd3_1
 A_71__12 _71__12/L_HI done
 A_42_ [_42_/A1 _41_/X _65_/A] _42_/Y d_lut_sg13g2_a21oi_1
-Ahold37 [_66_/Q] _43_/A d_lut_sg13g2_dlygate4sd3_1
 Ahold26 [_54_/Y] _72_/D d_lut_sg13g2_dlygate4sd3_1
 A_69__18 _69__18/L_HI done
 A_41_ [_41_/A _60_/C _41_/C] _41_/X d_lut_sg13g2_or3_1
-Ahold38 [_67_/Q] _63_/B d_lut_sg13g2_dlygate4sd3_1
 Ahold27 [_71_/Q] _41_/A d_lut_sg13g2_dlygate4sd3_1
 A_40_ [_60_/C _41_/C _41_/A] _40_/Y d_lut_sg13g2_o21ai_1
 Ahold28 [_40_/Y] _42_/A1 d_lut_sg13g2_dlygate4sd3_1
@@ -80,8 +78,8 @@ A_73_ _73_/D _73_/CLK NULL ~_73__13/L_HI _73_/Q NULL ddflop
 A_56_ [_61_/A _56_/B] _66_/D d_lut_sg13g2_and2_1
 A_39_ [_69_/Q _70_/Q] _41_/C d_lut_sg13g2_nand2_1
 A_72_ _72_/D _73_/CLK NULL ~_72__15/L_HI _72_/Q NULL ddflop
-A_55_ [_63_/A _63_/C] _56_/B d_lut_sg13g2_xor2_1
-A_38_ [_63_/A _44_/A _64_/A _63_/C] _49_/A d_lut_sg13g2_nand4_1
+A_55_ [_55_/A _63_/C] _56_/B d_lut_sg13g2_xor2_1
+A_38_ [_66_/Q _67_/Q _68_/Q _63_/C] _49_/A d_lut_sg13g2_nand4_1
 A_71_ _71_/D _73_/CLK NULL ~_71__12/L_HI _71_/Q NULL ddflop
 A_54_ [_54_/A1 _53_/X _65_/A] _54_/Y d_lut_sg13g2_a21oi_1
 A_73__13 _73__13/L_HI done
