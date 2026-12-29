@@ -460,8 +460,8 @@ render-gds: ## Render images from the final GDS using sak-render.py
 
 render-rtl: ## Draw the RTL of CELL cell as a schematic in render/img/<CELL>_rtl.svg using sak-net2svg.py (usage: make render-rtl [CELL=<cellname>])
 	mkdir -p $(RENDER_IMG_DIR)/ $(XSCHEM_TB_DIR)/simulations
-# sak-net2svg.py reads one HDL file, so the sources are joined first
-	cat $(MODULES_SIM) > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv
+# sak-net2svg.py reads one HDL file, so this one includes the sources
+	printf '`include "%s"\n' $(abspath $(MODULES_SIM)) > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv
 	sak-net2svg.py $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv $(RENDER_IMG_DIR)/$(CELL)_rtl.svg $(CELL) -- --expand all
 .PHONY: render-rtl
 # ================================================================================================
