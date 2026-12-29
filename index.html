@@ -8,7 +8,7 @@
 
 <meta name="author" content="Simon Dorrer">
 <meta name="author" content="Harald Pretl">
-<meta name="dcterms.date" content="2026-12-28">
+<meta name="dcterms.date" content="2026-12-29">
 
 <title>A Tutorial on Open-Source Analog Mixed-Signal Chip Design with the ihp-sg13g2 Open-PDK – Open-Source Analog-Mixed Signal Chip Design Tutorial</title>
 <style>
@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-cea1e3c3e8609c9b819d27ab8b4d4940.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-7944b1da83676eb2a1d3be3e21a6b533.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-cea1e3c3e8609c9b819d27ab8b4d4940.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a0550c5be170061d0e16de5545868e32.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-57d0df113b9b0ef32f3884c140ad9372.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-a0550c5be170061d0e16de5545868e32.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -582,7 +582,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 28, 2026</p>
+      <p class="date">December 29, 2026</p>
     </div>
   </div>
   
@@ -1624,7 +1624,7 @@ Figure&nbsp;6: Flow of <code>make sim-gl-power-cocotb</code>, the same for the c
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>link_design <span class="dt">$::env</span>(POWER_TOP)</span>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>read_spef <span class="dt">$::env</span>(POWER_SPEF)</span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>read_sdc <span class="dt">$::env</span>(POWER_SDC)</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>read_vcd -scope <span class="dt">$::env</span>(POWER_TOP) <span class="dt">$::env</span>(POWER_VCD)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>read_vcd -scope <span class="dt">$::env</span>(POWER_SCOPE) <span class="dt">$::env</span>(POWER_VCD)</span>
 <span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>report_activity_annotation <span class="op">&gt;&gt;</span> <span class="dt">$rpt</span></span>
 <span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>report_power -digits <span class="dv">3</span> <span class="op">&gt;&gt;</span> <span class="dt">$rpt</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The gate-level waveform holds every pin of the netlist under its instance name, so <code>read_vcd</code> finds all 215 pins of the counter and gives each pin the toggle rate and the high time of the simulation. A waveform of the RTL would not do, since synthesis renames and removes nets, and only the ports would match. If the scope or the netlist does not match the waveform, <code>read_vcd</code> reports no error, and every pin it misses keeps the default activity. The script therefore looks for the line <code>unannotated 0</code> of <code>report_activity_annotation</code> and fails without it. OpenSTA also takes the clock from the SDC and every other toggle rate from the waveform, so the testbench has to run at the clock of the SDC, 50 MHz here.</p>
@@ -2050,7 +2050,7 @@ Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>make copy-reports</code> deletes <code>verification/</code> before it stops, and <code>make copy-final</code> and <code>make copy-netlist</code> overwrite committed files. Restore them with <code>git restore .</code> in <code>macros/counter/</code> after trying another library.</p>
+<p><code>make copy-reports</code> stops at the first corner the library lacks, after it has removed the reports of the earlier run, and <code>make copy-final</code> and <code>make copy-netlist</code> overwrite committed files. Restore them with <code>git restore .</code> in <code>macros/counter/</code> after trying another library.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -6200,7 +6200,7 @@ print f_osc</code></pre>
 <li>Update the placement coordinates in the <code>MACROS</code> block of <a href="https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml"><code>config.yaml</code></a>. Keep the <a href="https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md"><code>doc/floorplan.md</code></a> constraints in mind, namely stay in the core, no overlaps, and respect the routing-grid alignment of inverter-like macros (<code>X</code> a multiple of 0.48 µm, <code>Y</code> a multiple of 0.42 µm).</li>
 <li>Update the PAD lists (<code>PAD_WEST</code>, <code>PAD_NORTH</code>, <code>PAD_SOUTH</code>, <code>PAD_EAST</code>) in <a href="https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml"><code>config.yaml</code></a> to match the new pinout.</li>
 <li>Update <a href="https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/pdn_cfg.tcl"><code>pdn_cfg.tcl</code></a> so that the new macros are covered by the correct PDN grid (default for digital, <code>inverter_top</code>-style for analog).</li>
-<li>Rebuild the chip from scratch with <code>make build-all</code>, then verify with <code>make klayout-drc-regular</code> and <code>make gdscheck-drc-regular</code>.</li>
+<li>Rebuild the chip from scratch with <code>make build-all</code>, then verify with <code>make klayout-drc-minimum</code> and <code>make gdscheck-drc-regular</code>, as <code>make all</code> does.</li>
 </ol>
 </section>
 <section id="sec-exercise5" class="level2" data-number="9.5">
