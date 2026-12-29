@@ -251,6 +251,7 @@ The [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template
 | `make open`         | Open the design files of this folder in the `sak-open.py` file browser (needs the VNC/X11 desktop).    |
 | `make init-submodules` | Initialise and update git submodules (for example the ArtistIC logo flow).                         |
 | `make lint-verilog` | Lint the chip RTL with Verilator against the IO cells, the SRAM model and the macro stubs. |
+| `make render-rtl` (`CELL=chip_core`) | Draw the RTL of the chip, or of its core, as a schematic in `render/img/<CELL>_rtl.svg`. Not part of `make all`. |
 | `make sim-rtl-cocotb` / `sim-gl-cocotb` | Run the RTL / gate-level (GL) cocotb testbench for the top-level.                       |
 | `make sim-gl-power-cocotb` | Estimate the power of the chip with OpenSTA from the switching activity of the GL cocotb simulation. |
 | `make sim-gl-xschem` | Run the gate-level Xschem testbench in batch mode (`TB` defaults to `<CELL>_tb_tran`). Part of `sim-all`, but it may take a long time depending on the hardware used. |
@@ -2189,6 +2190,8 @@ This chip keeps its own [`rtl/chip_top.sv`](https://github.com/iic-jku/ihp-sg13g
 
 The padframe wrapper [`chip_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_top.sv) declares the chip's parameters and ports. The parameter block at the top of the module controls the number of pads of each type and is the place to update when the pinout changes.
 
+`make render-rtl` draws the wrapper as a schematic, with every pad and the core as a box, into [`render/img/chip_top_rtl.svg`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/render/img/chip_top_rtl.svg).
+
 ```{.systemverilog filename="rtl/chip_top.sv (code snippet)"}
 module chip_top #(
     // Power / ground pads for digital core / analog front-end
@@ -2266,6 +2269,10 @@ endgenerate
 ## Understanding `chip_core.sv`
 
 The core [`chip_core.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_core.sv) is where the macros are instantiated and wired to the chip's I/O pads. The `enable` signal is mapped to `input_PAD[0]`, the two `counter_top` instances share the clock and reset, the two `inverter_top` instances are wired up (one digital, one analog), and the SRAM output is XOR-reduced to a single bit on `output_PAD[16]`. The input and output assignments at the top and bottom of the file correspond to the bit-to-role mapping documented in [pinout.md](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/pinout.md). For improved clarity, every assignment is written on a separate line. Advanced designers can also use bus notation for more compact code.
+
+@fig-chip-core-rtl shows the core as a schematic, with the macros and the SRAM as boxes. It leaves out the power pins and every pin without a connection, such as `vout3` and `vout4` of `inverter2`, whose inputs `vin3` and `vin4` are tied to 0.
+
+![The RTL of `chip_core` as a schematic, drawn with `make render-rtl CELL=chip_core`.](fig/chip_top/chip_core_rtl.svg){#fig-chip-core-rtl}
 
 ```{.systemverilog filename="rtl/chip_core.sv (code snippet)"}
 // ======================================================
