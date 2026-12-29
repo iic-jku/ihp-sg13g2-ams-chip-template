@@ -145,7 +145,7 @@ Opens a file browser for this folder with `sak-open.py` from the [IIC-OSIC-TOOLS
 make open
 ```
 
-Clicking a button launches the matching tool in the file's own directory: gvim for the `Makefile` and the `README.md`. Only the file types listed in [the top-level README](../../../README.md#open-the-design-files) get a button, so the pin constraint files and the SVG drawings are not shown, and the RTL lives one level up in [`../rtl/`](../rtl/). Pass extra options with `OPEN_ARGS`, for example `make open OPEN_ARGS=--all` to include the build outputs.
+Clicking a button launches the matching tool in the file's own directory: gvim for the `Makefile`, the `.mk` fragments and the `README.md`. Only the file types listed in [the top-level README](../../../README.md#open-the-design-files) get a button, so the pin constraint files and the SVG drawings are not shown, and the RTL lives one level up in [`../rtl/`](../rtl/). Pass extra options with `OPEN_ARGS`, for example `make open OPEN_ARGS=--all` to include the build outputs.
 
 > [!NOTE]
 > This target needs a display. Run it inside the container's VNC/noVNC desktop or over X11 forwarding.
