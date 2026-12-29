@@ -32,7 +32,8 @@ module counter_top_tb;
   always #(CLK_PERIOD_NS / 2) clock = ~clock;
   /* verilator lint_on STMTDLY */
 
-  // Reference model, compared with the DUT at every rising edge, half a cycle away from the input changes
+  // Reference model, compared with the DUT at every rising edge,
+  // half a cycle away from the input changes
   logic [CTR_BW-1:0] expected;
   always @(posedge clock) begin
     if (counter_value !== expected)
