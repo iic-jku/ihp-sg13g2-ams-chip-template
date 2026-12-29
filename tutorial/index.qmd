@@ -2789,7 +2789,7 @@ The cocotb testbench at top level is [`testbenches/cocotb/chip_top_tb.py`](https
 
 ![`chip_top` cocotb waveform in GTKWave.](fig/chip_top/chip_top_cocotb_gtkwave.png){#fig-chip-top-cocotb-gtkwave}
 
-In these runs the inverter macros are empty stubs with X at their outputs. `make sim-ams-cocotb` replaces them by their SPICE netlist: [SpiceBind](https://github.com/themperek/spicebind) couples Icarus Verilog to ngspice, and two tests check the paths from pad to pad through both inverters. `AMS_NETLIST` selects another netlist, for example the extracted one in `macros/inverter/netlist/pex/`. The run checks the function and not the delays, since ngspice takes steps of up to 1 ns.
+In these runs the inverter macros are empty stubs with Z at their outputs. `make sim-ams-cocotb` replaces them by their SPICE netlist: [SpiceBind](https://github.com/themperek/spicebind) couples Icarus Verilog to ngspice, and two tests check the paths from pad to pad through both inverters. `AMS_NETLIST` selects another netlist, for example the extracted one in `macros/inverter/netlist/pex/`. The run checks the function and not the delays, since ngspice takes steps of up to 1 ns.
 
 For mixed-signal simulation, the [`testbenches/xschem/chip_top_tb_tran.sch`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/testbenches/xschem/chip_top_tb_tran.sch) testbench can be opened in Xschem for interactive simulation, the same way as for the counter or the inverter, and is shown in @fig-chip-top-tb-tran-schematic.
 
@@ -3196,7 +3196,7 @@ The comprehensive simulation, build, and DRC pass for the complete chip is run w
 make all
 ```
 
-This calls `build-all` first, then `lint-verilog`, the logic equivalence check `lec` of the chip netlist and `check-macro-xor`, then the minimum KLayout and the regular gdscheck DRC of `chip_top_logo_fill`, which stops the flow on a violation (see the DRC section above), then `check-via-redundancy` and `check-current-density` (@sec-top-reliability), then the top-level LVS (@sec-top-lvs) of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then `sim-all` (RTL and gate-level cocotb, the gate-level power estimate and the gate-level Xschem run), and finally `bondplan`. The simulations therefore run on the netlists that this build has just produced. Depending on the hardware used, `make all` can take a while.
+This calls `build-all` first, then `lint-verilog`, the logic equivalence check `lec` of the chip netlist and `check-macro-xor`, then the minimum KLayout and the regular gdscheck DRC of `chip_top_logo_fill`, which stops the flow on a violation (see the DRC section above), then `check-via-redundancy` and `check-current-density` (@sec-top-reliability), then the top-level LVS (@sec-top-lvs) of `chip_top_logo_fill` with KLayout and with Magic + Netgen, then `sim-all` (RTL, AMS and gate-level cocotb, the gate-level power estimate and the gate-level Xschem run), and finally `bondplan`. The simulations therefore run on the netlists that this build has just produced. Depending on the hardware used, `make all` can take a while.
 
 ## Releasing for Tapeout
 
