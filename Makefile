@@ -766,6 +766,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 # 	The PEX port check, all three copies: nodes between devices in series pass, lost connections fail.
 	bash $(SCRIPTS_DIR)/tests/test_check_pex_ports.sh $(SCRIPTS_DIR)/check_pex_ports.py $(MACROS_DIR)/counter/scripts/check_pex_ports.py $(MACROS_DIR)/inverter/scripts/check_pex_ports.py
 	$(MAKE) -C $(MACROS_DIR)/inverter build-top
+	$(MAKE) -C $(MACROS_DIR)/inverter render-netlist CELL=inverter
 # 	Via redundancy, and the current view and current density of the layout the scripts just wrote.
 	$(MAKE) -C $(MACROS_DIR)/inverter check-via-redundancy
 	$(MAKE) -C $(MACROS_DIR)/inverter current-view
@@ -787,6 +788,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter copy-final
 	$(MAKE) -C $(MACROS_DIR)/counter copy-netlist
 # 	Gate-level flows that depend on the LibreLane outputs above.
+	$(MAKE) -C $(MACROS_DIR)/counter render-netlist
 	$(MAKE) -C $(MACROS_DIR)/counter lec
 	$(MAKE) -C $(MACROS_DIR)/counter lec-mutant
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-cocotb

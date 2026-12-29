@@ -305,6 +305,7 @@ The [counter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/b
 | `make build-fpga`                                 | Run the full FPGA flow: lint, synthesis, P&R, and bitstream generation. The board is selected with `BOARD=` and defaults to the pico-ice. |
 | `make build-top`                                  | Run LibreLane, copy reports, netlists, and final views, generate the XSPICE model, and render the final GDS. |
 | `make render-rtl` (`CELL=<cell>`)                 | Draw the RTL as a schematic in `render/img/<CELL>_rtl.svg`. Needs no LibreLane run and is not part of `make all`. |
+| `make render-netlist`                             | Draw the gate-level netlist of the last LibreLane run in `render/img/<CELL>_netlist.svg`. Not part of `make all`. |
 | `make run-summary`                                | Summarize the last LibreLane run in `verification/run_summary.txt`, and fail on a check or timing violation. Last step of `build-top`. |
 | `make lec` / `lec-mutant`                         | Prove the final netlist equivalent to the RTL with EQY (`LEC_NETLIST` selects another netlist), and check that the proof can fail. |
 | `make symbol-pex`                                 | Build the Xschem PEX symbol `<CELL>_pex.sym` from `<CELL>.sym`. Runs automatically before every extraction. |
@@ -336,6 +337,7 @@ The [inverter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/
 | `make lef` / `make lib` / `make verilog`          | Generate the LEF, the Liberty stub, and the Verilog stub for top-level integration.   |
 | `make check-boundary`                             | Check that the top cell layout carries the PR boundary box on layer 189 that the chip flow needs. |
 | `make build-top`                                  | Build the analog macro deliverables: PR boundary check, LEF, LIB, Verilog stub, GDS and rendered layout image. |
+| `make render-netlist` (`CELL=<cell>`)             | Export the schematic netlist from Xschem and draw it in `render/img/<CELL>_netlist.svg`. Not part of `make all`. |
 | `make check-via-redundancy`                       | Report the single cuts whose failure opens a net of a cell, with a room test for a second cut. |
 | `make current-view` / `check-current-density`     | Write the current view `final/current/<CELL>.yaml` from the testbench `<CELL>_tb_current`, and check the cell against the PDK limits from it. |
 | `make all`                                        | Write the layouts from their scripts (unless `LAYOUT_SOURCE=manual`), then run the KLayout, gdscheck and Magic verification, the analog macro build flow, all simulations, and the via redundancy and current density checks. |

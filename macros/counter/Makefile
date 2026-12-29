@@ -464,6 +464,13 @@ render-rtl: ## Draw the RTL of CELL cell as a schematic in render/img/<CELL>_rtl
 	printf '`include "%s"\n' $(abspath $(MODULES_SIM)) > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv
 	sak-net2svg.py $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv $(RENDER_IMG_DIR)/$(CELL)_rtl.svg $(CELL) -- --expand all
 .PHONY: render-rtl
+
+render-netlist: ## Draw the gate-level netlist of CELL cell as a schematic in render/img/<CELL>_netlist.svg using sak-net2svg.py (usage: make render-netlist [CELL=<cellname>])
+	mkdir -p $(RENDER_IMG_DIR)/ $(XSCHEM_TB_DIR)/simulations
+# The Liberty file gives the pins of the standard cells, opt_clean removes the fill cells
+	yosys -q -p "read_liberty -lib $(LEC_LIB); read_verilog $(NET_NL_DIR)/$(CELL).nl.v; hierarchy -check -top $(CELL); opt_clean; write_json $(XSCHEM_TB_DIR)/simulations/$(CELL)_netlist.json"
+	sak-net2svg.py $(XSCHEM_TB_DIR)/simulations/$(CELL)_netlist.json $(RENDER_IMG_DIR)/$(CELL)_netlist.svg $(CELL)
+.PHONY: render-netlist
 # ================================================================================================
 
 

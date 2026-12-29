@@ -49,6 +49,7 @@ The top cell `inverter_top` is 54.18 µm × 81.92 µm and holds four `inverter` 
 ├─ 📁 render/
 │  ├─ 📁 blender/
 │  └─ 📁 img/
+│     ├─ *_netlist.svg
 │     ├─ inverter_top_black.png
 │     └─ inverter_top_white.png
 ├─ 📁 schematic/
@@ -468,6 +469,24 @@ make render-gds
 ```
 
 
+### Draw the Schematic Netlist
+
+Draws the schematic netlist of a cell with `sak-net2svg.py` from the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) and saves it as `render/img/<CELL>_netlist.svg`, which opens in a browser:
+
+```sh
+make render-netlist                 # inverter_top, with the four inverters as boxes
+make render-netlist CELL=inverter   # the unit cell, with its transistors
+```
+
+<p align="center">
+  <a href="render/img/inverter_netlist.svg">
+    <img src="render/img/inverter_netlist.svg" alt="Schematic of the inverter netlist: the NMOS M1 and the PMOS M2 between VSS and VDD, and the dummy transistors Mdummy1 and Mdummy2" width=50%>
+  </a>
+</p>
+
+The target exports the netlist with `magic-lvs-netlist` first, so the drawing shows what the LVS compares with the layout. It checks nothing, so it is not part of `make all`. Run it again after a change of the schematic.
+
+
 ### Design Rule Check (DRC)
 
 Runs DRC on the layout in `layout/`. All three flows use `sak-drc.sh`.
@@ -752,7 +771,7 @@ The layout scripts run first, so every later step sees what they write, and they
 
 - `final/` (GDS, LEF, Liberty, Verilog stub and current view deliverables)
 - `netlist/` (schematic, layout and PEX netlists)
-- `render/img/` (the layout renders)
+- `render/img/` (the layout renders and the drawings of the schematic netlists)
 - `verification/drc/`, `verification/lvs/`, `verification/via_redundancy/` and `verification/current_density/` (DRC, LVS, via redundancy and current density reports)
 - `schematic/xschem/simulations/`, `testbenches/xschem/simulations/` and the `plot_simulations/` outputs (`data/`, `figures/`, `__pycache__/`)
 - the CACE outputs under `verification/cace/` (`_runs/`, `_docs/`, `netlist/`, `results/`, `templates/simulations/`)
@@ -763,6 +782,8 @@ Every target recreates the folders it writes to, so a clean rebuild is:
 ```sh
 make clean
 make all
+make render-netlist   # not part of make all
+make render-netlist CELL=inverter
 ```
 
 > [!WARNING]

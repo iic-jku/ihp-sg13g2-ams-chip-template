@@ -99,6 +99,7 @@
 │  └─ 📁 img/
 │     ├─ counter_top_black.png
 │     ├─ counter_top_librelane.png
+│     ├─ counter_top_netlist.svg
 │     ├─ counter_top_rtl.svg
 │     └─ counter_top_white.png
 ├─ 📁 rtl/
@@ -576,6 +577,23 @@ make render-rtl CELL=counter   # the counter alone, with the default parameters 
 The drawing shows the code as Yosys reads it, before the mapping to standard cells, with unused bits removed. It checks nothing, so it is not part of `make all`. Run it again after a change of the RTL.
 
 
+### Draw the Gate-Level Netlist
+
+Draws the gate-level netlist `netlist/nl/<CELL>.nl.v` as a schematic with the same script and saves it as `render/img/<CELL>_netlist.svg`:
+
+```sh
+make render-netlist
+```
+
+<p align="center">
+  <a href="render/img/counter_top_netlist.svg">
+    <img src="render/img/counter_top_netlist.svg" alt="Schematic of the counter_top gate-level netlist: the clock tree, the eight flip-flops with a tie cell at each reset, the logic between them, the hold buffers and the output buffers" width=100%>
+  </a>
+</p>
+
+The drawing shows what LibreLane made of the RTL: the standard cells, the clock tree and the buffers. The fill cells are left out. It checks nothing, so it is not part of `make all`. Run it again after a new LibreLane run and `make copy-netlist`. The script gives its better layout at most 15 s, so a busy machine can place the same netlist in another way.
+
+
 ### Build FPGA
 
 Emulates the macro on an FPGA. The flow supports three boards across two FPGA architectures, and `counter_top` is synthesized directly onto board pins, without a board-top wrapper:
@@ -918,7 +936,7 @@ make sim-gl-xschem
 - `flow/librelane/runs/` and `flow/final/` (LibreLane run directories and the saved views)
 - `final/` (GDS, LEF, Liberty, NL, PNL, SPEF and Verilog header deliverables)
 - `netlist/` (NL, PNL, SPICE, XSPICE and the extracted PEX netlists)
-- `render/img/` (the layout renders and the drawing of the RTL)
+- `render/img/` (the layout renders and the drawings of the RTL and of the gate-level netlist)
 - `verification/` (the reports copied from the last LibreLane run)
 - `schematic/xschem/simulations/`, `testbenches/xschem/simulations/` and the `plot_simulations/` outputs (`data/`, `figures/`, `__pycache__/`)
 - `testbenches/cocotb/sim_build/`, the Icarus Verilog waveforms in `testbenches/verilog/`, and the `__pycache__` folders under `scripts/` and `testbenches/cocotb/`
@@ -929,7 +947,8 @@ Every target recreates the folders it writes to, so a clean rebuild is:
 ```sh
 make clean
 make all
-make render-rtl   # not part of make all
+make render-rtl       # not part of make all
+make render-netlist   # not part of make all
 ```
 
 > [!WARNING]

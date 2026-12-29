@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="799.2" height="186" viewBox="-1.7 -21 799.2 186">
+<style>
+.wire, .symbol, .plate, .port { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.symbol { stroke-linejoin: miter; }
+.plate { stroke-width: 2; stroke-linecap: butt; }
+text { font-family: "STIX Two Text", "Times New Roman", "Liberation Serif", Times, serif; font-size: 13.5px; font-style: italic; }
+.index { font-size: 9.5px; font-style: normal; }
+.value { font-size: 9.5px; font-style: normal; }
+.pinName { font-size: 9px; font-style: normal; }
+.sign { font-size: 12px; font-style: normal; text-anchor: middle; }
+
+svg { background: #fff; }
+.background { fill: #fff; }
+.wire, .symbol { stroke: #000; }
+.plate { stroke: #000; }
+.solid, .junction { fill: #000; }
+.port { stroke: #000; fill: #fff; }
+text { fill: #000; }
+</style>
+<rect class="background" x="-1.7" y="-21" width="799.2" height="186"/>
+<line class="wire" data-net="vin1" x1="50" y1="60" x2="60" y2="60"/>
+<line class="wire" data-net="vout1" x1="160" y1="60" x2="170" y2="60"/>
+<line class="wire" data-net="vin2" x1="290" y1="60" x2="300" y2="60"/>
+<line class="wire" data-net="vout2" x1="400" y1="60" x2="410" y2="60"/>
+<line class="wire" data-net="vin3" x1="620" y1="60" x2="630" y2="60"/>
+<line class="wire" data-net="vout3" x1="730" y1="60" x2="740" y2="60"/>
+<line class="wire" data-net="vin4" x1="450" y1="90" x2="460" y2="90"/>
+<line class="wire" data-net="vout4" x1="560" y1="90" x2="570" y2="90"/>
+<g class="rail"><line class="wire" data-net="VDD" x1="110" y1="20" x2="110" y2="10"/><line class="wire" data-net="VDD" x1="350" y1="20" x2="350" y2="10"/><line class="wire" data-net="VDD" x1="680" y1="20" x2="680" y2="10"/><line class="wire" data-net="VDD" x1="90" y1="10" x2="700" y2="10"/><text class="name" x="704" y="14" text-anchor="start">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="rail"><line class="wire" data-net="VDD" x1="510" y1="50" x2="510" y2="40"/><line class="wire" data-net="VDD" x1="500" y1="40" x2="520" y2="40"/><text class="name" x="510" y="35" text-anchor="middle">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="terminal" data-net="VSS" data-at="110,100"><path class="symbol" d="M110,100 L110,100 L110,110"/><path class="symbol" d="M101,110 L119,110"/><path class="symbol" d="M104.5,113.5 L115.5,113.5"/><path class="symbol" d="M108,117 L112,117"/></g>
+<g class="terminal" data-net="VSS" data-at="350,100"><path class="symbol" d="M350,100 L350,100 L350,110"/><path class="symbol" d="M341,110 L359,110"/><path class="symbol" d="M344.5,113.5 L355.5,113.5"/><path class="symbol" d="M348,117 L352,117"/></g>
+<g class="terminal" data-net="VSS" data-at="680,100"><path class="symbol" d="M680,100 L680,100 L680,110"/><path class="symbol" d="M671,110 L689,110"/><path class="symbol" d="M674.5,113.5 L685.5,113.5"/><path class="symbol" d="M678,117 L682,117"/></g>
+<g class="terminal" data-net="VSS" data-at="510,130"><path class="symbol" d="M510,130 L510,130 L510,140"/><path class="symbol" d="M501,140 L519,140"/><path class="symbol" d="M504.5,143.5 L515.5,143.5"/><path class="symbol" d="M508,147 L512,147"/></g>
+<g class="terminal" data-net="vin1" data-at="50,60"><circle class="port" cx="47.2" cy="60" r="2.8"/><text class="name" x="42.5" y="64" text-anchor="end">V<tspan class="index" dy="3">in1</tspan></text></g>
+<g class="terminal" data-net="vout1" data-at="170,60"><circle class="port" cx="172.8" cy="60" r="2.8"/><text class="name" x="177.5" y="64" text-anchor="start">V<tspan class="index" dy="3">out1</tspan></text></g>
+<g class="terminal" data-net="vin2" data-at="290,60"><circle class="port" cx="287.2" cy="60" r="2.8"/><text class="name" x="282.5" y="64" text-anchor="end">V<tspan class="index" dy="3">in2</tspan></text></g>
+<g class="terminal" data-net="vout2" data-at="410,60"><circle class="port" cx="412.8" cy="60" r="2.8"/><text class="name" x="417.5" y="64" text-anchor="start">V<tspan class="index" dy="3">out2</tspan></text></g>
+<g class="terminal" data-net="vin3" data-at="620,60"><circle class="port" cx="617.2" cy="60" r="2.8"/><text class="name" x="612.5" y="64" text-anchor="end">V<tspan class="index" dy="3">in3</tspan></text></g>
+<g class="terminal" data-net="vout3" data-at="740,60"><circle class="port" cx="742.8" cy="60" r="2.8"/><text class="name" x="747.5" y="64" text-anchor="start">V<tspan class="index" dy="3">out3</tspan></text></g>
+<g class="terminal" data-net="vin4" data-at="450,90"><circle class="port" cx="447.2" cy="90" r="2.8"/><text class="name" x="442.5" y="94" text-anchor="end">V<tspan class="index" dy="3">in4</tspan></text></g>
+<g class="terminal" data-net="vout4" data-at="570,90"><circle class="port" cx="572.8" cy="90" r="2.8"/><text class="name" x="577.5" y="94" text-anchor="start">V<tspan class="index" dy="3">out4</tspan></text></g>
+<g class="device" data-name="x1" data-kind="block" data-pins="{&quot;vin&quot;:[60,60],&quot;vout&quot;:[160,60],&quot;VDD&quot;:[110,20],&quot;VSS&quot;:[110,100]}"><title>x1 inverter</title><path class="symbol" d="M70,30 L150,30 L150,90 L70,90 Z"/><path class="symbol" d="M60,60 L70,60"/><text class="pinName" x="73.5" y="63" text-anchor="start">vin</text><path class="symbol" d="M160,60 L150,60"/><text class="pinName" x="146.5" y="63" text-anchor="end">vout</text><path class="symbol" d="M110,20 L110,30"/><text class="pinName" x="110" y="39" text-anchor="middle">VDD</text><path class="symbol" d="M110,100 L110,90"/><text class="pinName" x="110" y="86" text-anchor="middle">VSS</text><text class="name" x="70" y="25" text-anchor="start">x<tspan class="index" dy="3">1</tspan></text><text class="value" x="110" y="63" text-anchor="middle">inverter</text></g>
+<g class="device" data-name="x2" data-kind="block" data-pins="{&quot;vin&quot;:[300,60],&quot;vout&quot;:[400,60],&quot;VDD&quot;:[350,20],&quot;VSS&quot;:[350,100]}"><title>x2 inverter</title><path class="symbol" d="M310,30 L390,30 L390,90 L310,90 Z"/><path class="symbol" d="M300,60 L310,60"/><text class="pinName" x="313.5" y="63" text-anchor="start">vin</text><path class="symbol" d="M400,60 L390,60"/><text class="pinName" x="386.5" y="63" text-anchor="end">vout</text><path class="symbol" d="M350,20 L350,30"/><text class="pinName" x="350" y="39" text-anchor="middle">VDD</text><path class="symbol" d="M350,100 L350,90"/><text class="pinName" x="350" y="86" text-anchor="middle">VSS</text><text class="name" x="310" y="25" text-anchor="start">x<tspan class="index" dy="3">2</tspan></text><text class="value" x="350" y="63" text-anchor="middle">inverter</text></g>
+<g class="device" data-name="x3" data-kind="block" data-pins="{&quot;vin&quot;:[630,60],&quot;vout&quot;:[730,60],&quot;VDD&quot;:[680,20],&quot;VSS&quot;:[680,100]}"><title>x3 inverter</title><path class="symbol" d="M640,30 L720,30 L720,90 L640,90 Z"/><path class="symbol" d="M630,60 L640,60"/><text class="pinName" x="643.5" y="63" text-anchor="start">vin</text><path class="symbol" d="M730,60 L720,60"/><text class="pinName" x="716.5" y="63" text-anchor="end">vout</text><path class="symbol" d="M680,20 L680,30"/><text class="pinName" x="680" y="39" text-anchor="middle">VDD</text><path class="symbol" d="M680,100 L680,90"/><text class="pinName" x="680" y="86" text-anchor="middle">VSS</text><text class="name" x="640" y="25" text-anchor="start">x<tspan class="index" dy="3">3</tspan></text><text class="value" x="680" y="63" text-anchor="middle">inverter</text></g>
+<g class="device" data-name="x4" data-kind="block" data-pins="{&quot;vin&quot;:[460,90],&quot;vout&quot;:[560,90],&quot;VDD&quot;:[510,50],&quot;VSS&quot;:[510,130]}"><title>x4 inverter</title><path class="symbol" d="M470,60 L550,60 L550,120 L470,120 Z"/><path class="symbol" d="M460,90 L470,90"/><text class="pinName" x="473.5" y="93" text-anchor="start">vin</text><path class="symbol" d="M560,90 L550,90"/><text class="pinName" x="546.5" y="93" text-anchor="end">vout</text><path class="symbol" d="M510,50 L510,60"/><text class="pinName" x="510" y="69" text-anchor="middle">VDD</text><path class="symbol" d="M510,130 L510,120"/><text class="pinName" x="510" y="116" text-anchor="middle">VSS</text><text class="name" x="470" y="55" text-anchor="start">x<tspan class="index" dy="3">4</tspan></text><text class="value" x="510" y="93" text-anchor="middle">inverter</text></g>
+</svg>
