@@ -1,4 +1,4 @@
-** sch_path: /foss/designs/_wt/g2-rel/repo/ip/sg13g2_ip__rfpad_70x70/schematic/xschem/sg13g2_ip__rfpad_70x70.sch
+** sch_path: /foss/designs/ihp-sg13g2-ams-chip-template/ip/sg13g2_ip__rfpad_70x70/schematic/xschem/sg13g2_ip__rfpad_70x70.sch
 .subckt sg13g2_ip__rfpad_70x70 vss vdd iovss iovdd pad
 *.PININFO vss:B vdd:B iovss:B iovdd:B pad:B
 DDesd_vdd vdd pad vss diodevdd_2kv
