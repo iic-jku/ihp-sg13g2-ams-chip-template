@@ -388,9 +388,15 @@ manifest: ## Record the image tag, the PDK commit, the LibreLane version and the
 	cat $(REPORT_DIR)/manifest.txt
 .PHONY: manifest
 
-run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times) in verification/reports/run_summary.txt with sak-run-summary.py, fails on a finding
+# The pins above the maximum slew and capacitance in the worst corner. LibreLane and sak-run-summary.py do not fail on them, so the summary only shows the counts.
+_ELECTRICAL_COUNTS := "Warnings (worst corner): max_slew \(.design__max_slew_violation__count // "-"), max_cap \(.design__max_cap_violation__count // "-")"
+
+run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times, max slew and max cap counts) in verification/reports/run_summary.txt with sak-run-summary.py, fails on a finding
 	mkdir -p $(REPORT_DIR)/
-	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; cat $(REPORT_DIR)/run_summary.txt; exit $$status
+	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; \
+	metrics=$(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.json; \
+	if [ -f $$metrics ]; then jq -r '$(_ELECTRICAL_COUNTS)' $$metrics >> $(REPORT_DIR)/run_summary.txt; fi; \
+	cat $(REPORT_DIR)/run_summary.txt; exit $$status
 .PHONY: run-summary
 
 copy-gds: ## Copy and compress both GDS from the last LibreLane run to layout/ (without and with logo & filler)
