@@ -355,6 +355,16 @@ To look at the waveforms and results interactively, open the project in the Chip
 make sim-view-chipify
 ```
 
+To replay one case of a finished run, for example a mismatch outlier, pass its `run_id` from `simulation_results.csv`:
+
+```sh
+make sim-chipify-case CASE=72                              # newest run of inverter_mismatch
+make sim-chipify-case CASE=3 DATASHEET=inverter_corners    # another datasheet
+make sim-chipify-case CASE=72 RUN=20261229_140511          # an earlier run in <datasheet>/history/
+```
+
+The target uses the datasheet and the netlists that Chipify archived with the run, so the case comes back after an edit of the schematic or the datasheet. The seed alone does not bring it back: Ngspice draws the mismatch in the order of the netlist, so in a netlist with another device order a device gets the draw of another one. The PDK models are not archived, so replay a case with the PDK of its run. The netlists, logs and waveforms go to `out/debug/run_<timestamp>.datasheet/case_<run_id>/`.
+
 To run a part of the sweep, call Chipify in its folder:
 
 ```sh
