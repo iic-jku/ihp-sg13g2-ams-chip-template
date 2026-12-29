@@ -95,17 +95,17 @@ bit2
 bit1
 bit0"}
 T {Testbench for transient analysis - 8-Bit Up Counter} 600 -1730 0 0 1 1 {}
-N 120 -360 120 -320 {
+N 220 -200 220 -160 {
 lab=GND}
-N 120 -720 120 -680 {
+N 100 -300 100 -260 {
 lab=VDD}
-N 120 -620 120 -580 {
+N 100 -200 100 -160 {
 lab=GND}
-N 120 -460 120 -420 {lab=clock}
-N 500 -720 500 -680 {lab=reset_n}
-N 500 -620 500 -580 {lab=GND}
-N 500 -460 500 -420 {lab=enable}
-N 500 -360 500 -320 {lab=GND}
+N 220 -300 220 -260 {lab=clock}
+N 500 -300 500 -260 {lab=reset_n}
+N 500 -200 500 -160 {lab=GND}
+N 880 -300 880 -260 {lab=enable}
+N 880 -200 880 -160 {lab=GND}
 N 960 -500 1000 -500 {lab=clock}
 N 960 -380 1000 -380 {lab=reset_n}
 N 960 -440 1000 -440 {lab=enable}
@@ -128,13 +128,13 @@ N 1460 -600 1460 -580 {lab=bit6}
 N 1460 -520 1460 -450 {lab=b6}
 N 1500 -300 1500 -280 {lab=bit7}
 N 1500 -430 1500 -360 {lab=b7}
-C {devices/vsource.sym} 120 -650 0 0 {name=VDD value="1.5"}
-C {devices/gnd.sym} 120 -580 0 0 {name=l6 lab=GND}
-C {devices/vdd.sym} 120 -720 0 0 {name=l8 lab=VDD}
-C {devices/vsource.sym} 120 -390 0 0 {name=vclk value="pulse(0 1.5 0 10p 10p \{0.5/fclk\} \{1/fclk\})"
+C {devices/vsource.sym} 100 -230 0 0 {name=VDD value="1.5"}
+C {devices/gnd.sym} 100 -160 0 0 {name=l6 lab=GND}
+C {devices/vdd.sym} 100 -300 0 0 {name=l8 lab=VDD}
+C {devices/vsource.sym} 220 -230 0 0 {name=vclk value="pulse(0 1.5 0 10p 10p \{0.5/fclk\} \{1/fclk\})"
 }
-C {devices/lab_wire.sym} 120 -460 0 0 {name=p2 sig_type=std_logic lab=clock}
-C {devices/gnd.sym} 120 -320 0 0 {name=l1 lab=GND}
+C {devices/lab_wire.sym} 220 -300 0 0 {name=p2 sig_type=std_logic lab=clock}
+C {devices/gnd.sym} 220 -160 0 0 {name=l1 lab=GND}
 C {devices/title-3.sym} 0 0 0 0 {name=l3 author="Simon Dorrer" rev=1.0 lock=true}
 C {devices/launcher.sym} 1700 -1580 0 0 {name=h2
 descr="Simulate" 
@@ -144,7 +144,7 @@ C {devices/launcher.sym} 1700 -1480 0 0 {name=h1
 descr="Load waves" 
 tclcommand="xschem raw_read $netlist_dir/[file rootname [file tail [xschem get current_name]]].raw tran"
 }
-C {code_shown.sym} 60 -1510 0 0 {name=NGSPICE
+C {code_shown.sym} 60 -1620 0 0 {name=NGSPICE
 only_toplevel=false
 value="
 *Post-Layout Simulation (PEX), used by the counter_top_pex DUT
@@ -185,16 +185,35 @@ set wr_vecnames
 set wr_singlescale
 wrdata ../plot_simulations/data/@schname\\\\.txt clock enable reset_n b0 b1 b2 b3 b4 b5 b6 b7
 
+* Compare the count with the expected value late in every clock cycle, when the outputs have settled.
+* It is 3 while enable is low, then counts on, wraps after 255, and is 0 from the reset in cycle 402 on.
+* Without waveforms emax keeps its start value, and a run that ends early fails on tend.
+let emax = 1e9
+let tend = 0
+let count = (v(b0) + 2*v(b1) + 4*v(b2) + 8*v(b3) + 16*v(b4) + 32*v(b5) + 64*v(b6) + 128*v(b7)) / v(VDD)
+let cyc = floor(time/tstep)
+let phase = time/tstep - cyc
+let n = (cyc lt 4)*(cyc - 1) + (cyc ge 4)*3 + (cyc gt 54)*(cyc - 54)
+let expected = (cyc lt 402)*(n - 256*floor(n/256))
+let emax = vecmax((cyc ge 1)*(phase gt 0.6)*(phase lt 0.95)*abs(count - expected))
+let tend = vecmax(time)
+if emax > 0.5 | tend < 0.99*tstop
+  echo ERROR: counter_top does not count as expected
+  if $?batchmode
+    quit 1
+  end
+end
+
 *quit
 .endc"}
-C {devices/lab_wire.sym} 500 -720 0 0 {name=p1 sig_type=std_logic lab=reset_n}
-C {devices/gnd.sym} 500 -580 0 0 {name=l2 lab=GND}
-C {devices/vsource.sym} 500 -650 0 0 {name=vrst value="pulse(0 1.5 \{1.5/fclk\} 10p 10p \{0.5/fclk*800\} \{1/fclk*600\} 1)"
+C {devices/lab_wire.sym} 500 -300 0 0 {name=p1 sig_type=std_logic lab=reset_n}
+C {devices/gnd.sym} 500 -160 0 0 {name=l2 lab=GND}
+C {devices/vsource.sym} 500 -230 0 0 {name=vrst value="pulse(0 1.5 \{1.5/fclk\} 10p 10p \{0.5/fclk*800\} \{1/fclk*600\} 1)"
 }
-C {devices/gnd.sym} 500 -320 0 0 {name=l9 lab=GND}
-C {devices/vsource.sym} 500 -390 0 0 {name=ven value="pulse(1.5 0 \{4.5/fclk\} 10p 10p \{0.5/fclk*100\} \{1/fclk*100\} 1)"
+C {devices/gnd.sym} 880 -160 0 0 {name=l9 lab=GND}
+C {devices/vsource.sym} 880 -230 0 0 {name=ven value="pulse(1.5 0 \{4.5/fclk\} 10p 10p \{0.5/fclk*100\} \{1/fclk*100\} 1)"
 }
-C {devices/lab_wire.sym} 500 -460 0 0 {name=p11 sig_type=std_logic lab=enable}
+C {devices/lab_wire.sym} 880 -300 0 0 {name=p11 sig_type=std_logic lab=enable}
 C {devices/launcher.sym} 1700 -1530 0 0 {name=h3
 descr="Annotate OP" 
 tclcommand="set show_hidden_texts 1; xschem annotate_op"
@@ -272,7 +291,7 @@ value=1k
 footprint=1206
 device=resistor
 m=1}
-C {devices/code_shown.sym} 60 -1630 0 0 {name=SAVE only_toplevel=true
+C {devices/code_shown.sym} 960 -1620 0 0 {name=SAVE only_toplevel=true
 format="tcleval( @value )"
 value="
 .include [file rootname [file tail [xschem get schname]]].save
