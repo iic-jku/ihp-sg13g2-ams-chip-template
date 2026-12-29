@@ -32,7 +32,16 @@ module counter_top_tb;
   always #(CLK_PERIOD_NS / 2) clock = ~clock;
   /* verilator lint_on STMTDLY */
 
-  // Self-checking stimulus
+  // Reference model, compared with the DUT at every rising edge, half a cycle away from the input changes
+  logic [CTR_BW-1:0] expected;
+  always @(posedge clock) begin
+    if (counter_value !== expected)
+      $fatal(1, "FAIL: counter is %0d, expected %0d", counter_value, expected);
+    if (!reset_n)    expected <= '0;
+    else if (enable) expected <= (expected == CTR_MAX) ? '0 : expected + 1'b1;
+  end
+
+  // Stimulus
   initial begin
     $dumpfile("counter_top_tb.vcd");
     $dumpvars;
@@ -59,9 +68,13 @@ module counter_top_tb;
     // Disabled hold check
     #(5 * CLK_PERIOD_NS);
 
-    // Re-enable, run another batch
+    // Re-enable, reset while enabled, run another batch
     enable = 1'b1;
     #(10 * CLK_PERIOD_NS);
+    reset_n = 1'b0;
+    #(2 * CLK_PERIOD_NS);
+    reset_n = 1'b1;
+    #(3 * CLK_PERIOD_NS);
     enable = 1'b0;
     #(2 * CLK_PERIOD_NS);
 
