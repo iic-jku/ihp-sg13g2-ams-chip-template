@@ -136,7 +136,7 @@ As mentioned above, the container includes four Open-PDKs. To activate or switch
 By default, the container is already configured for `ihp-sg13g2`, so both options above are only needed when switching between PDKs. However, since this tutorial can also be used for all other PDKs, it is worth knowing how to switch the active PDK.
 :::
 
-Every `Makefile` in this repository guards against a mismatch. All targets except `help` and `clean` (plus `clean-all` and `project` at the top level, and `run-summary` at the top level and in the counter) compare `$PDK` against `REQUIRED_PDK`, which defaults to `ihp-sg13g2`, and abort before any tool starts:
+Every `Makefile` in this repository guards against a mismatch. All targets except `help` and `clean` (plus `clean-all` and `project` at the top level, `run-summary` at the top level and in the counter, and `render-rtl` in the counter) compare `$PDK` against `REQUIRED_PDK`, which defaults to `ihp-sg13g2`, and abort before any tool starts:
 
 ```sh
 sak-pdk ihp-sg13cmos5l
@@ -303,6 +303,7 @@ The [counter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/b
 | `make sim-gl-xschem` / `sim-view-xschem`          | Run the mixed-signal XSPICE simulation in Xschem (batch mode) and plot the results. `TB` defaults to `<CELL>_tb_tran` and `SCRIPT` to `plot_<CELL>`. |
 | `make build-fpga`                                 | Run the full FPGA flow: lint, synthesis, P&R, and bitstream generation. The board is selected with `BOARD=` and defaults to the pico-ice. |
 | `make build-top`                                  | Run LibreLane, copy reports, netlists, and final views, generate the XSPICE model, and render the final GDS. |
+| `make render-rtl` (`CELL=<cell>`)                 | Draw the RTL as a schematic in `render/img/<CELL>_rtl.svg`. Needs no LibreLane run and is not part of `make all`. |
 | `make run-summary`                                | Summarize the last LibreLane run in `verification/run_summary.txt`, and fail on a check or timing violation. Last step of `build-top`. |
 | `make lec` / `lec-mutant`                         | Prove the final netlist equivalent to the RTL with EQY (`LEC_NETLIST` selects another netlist), and check that the proof can fail. |
 | `make symbol-pex`                                 | Build the Xschem PEX symbol `<CELL>_pex.sym` from `<CELL>.sym`. Runs automatically before every extraction. |
@@ -379,6 +380,10 @@ The logic is implemented in [`counter.sv`](https://github.com/iic-jku/ihp-sg13g2
 {{< include ../macros/counter/rtl/counter.sv >}}
 ```
 
+@fig-counter-rtl shows the same code as a schematic, as Yosys reads it before the mapping to standard cells. The reset and the enable of the `always_ff` block became the pins `SRST` and `EN` of the flip-flops, so only the wrap-around is left in the data path: the comparator `= 255` selects between the incremented value and 0.
+
+![The RTL of `counter` as a schematic, drawn with `make render-rtl CELL=counter`.](fig/counter_top/counter_rtl.svg){#fig-counter-rtl}
+
 ### `counter_top.sv`
 
 [`counter_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/counter_top.sv) wraps the counter and converts the active-low reset (`reset_n_i`) to an active-high signal `reset`.
@@ -386,6 +391,8 @@ The logic is implemented in [`counter.sv`](https://github.com/iic-jku/ihp-sg13g2
 ```{.systemverilog filename="macros/counter/rtl/counter_top.sv"}
 {{< include ../macros/counter/rtl/counter_top.sv >}}
 ```
+
+`make render-rtl` without `CELL` draws this wrapper, with the counter inside its box, into [`render/img/counter_top_rtl.svg`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/render/img/counter_top_rtl.svg).
 
 Shared defaults are defined in [`constants.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/constants.sv). For example, for the final implementation, the maximum counter value is defined in `constants.sv` with the variable `COUNTER_MAX_DEFAULT`. For the testbenches, `CLK_FREQ_DEFAULT` is defined there to set the default clock frequency (e.g. 50 MHz) for the simulations. They are exposed as `` `define `` macros instead of a SystemVerilog `package`, because Yosys 0.64 cannot parse `import pkg::*` in a module header.
 
