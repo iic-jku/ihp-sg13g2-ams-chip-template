@@ -2270,7 +2270,7 @@ endgenerate
 
 The core [`chip_core.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_core.sv) is where the macros are instantiated and wired to the chip's I/O pads. The `enable` signal is mapped to `input_PAD[0]`, the two `counter_top` instances share the clock and reset, the two `inverter_top` instances are wired up (one digital, one analog), and the SRAM output is XOR-reduced to a single bit on `output_PAD[16]`. The input and output assignments at the top and bottom of the file correspond to the bit-to-role mapping documented in [pinout.md](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/pinout.md). For improved clarity, every assignment is written on a separate line. Advanced designers can also use bus notation for more compact code.
 
-@fig-chip-core-rtl shows the core as a schematic, with the macros and the SRAM as boxes. It leaves out the power pins and every pin without a connection, such as `vout3` and `vout4` of `inverter2`, whose inputs `vin3` and `vin4` are tied to 0.
+@fig-chip-core-rtl shows the core as a schematic, with the macros and the SRAM as boxes. It leaves out the power pins and every pin without a connection, such as `vout3` and `vout4` of `inverter2`, whose inputs `vin3` and `vin4` are tied to 0. Every pin of `inverter_top` is `inout`, which the drawing puts on the right like an output, or on the left when it is tied to a constant.
 
 ![The RTL of `chip_core` as a schematic, drawn with `make render-rtl CELL=chip_core`.](fig/chip_top/chip_core_rtl.svg){#fig-chip-core-rtl}
 
