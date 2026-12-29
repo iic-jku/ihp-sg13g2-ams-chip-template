@@ -395,7 +395,7 @@ run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run
 	mkdir -p $(REPORT_DIR)/
 	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; \
 	metrics=$(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.json; \
-	if [ -f $$metrics ]; then jq -r '$(_ELECTRICAL_COUNTS)' $$metrics >> $(REPORT_DIR)/run_summary.txt; fi; \
+	if [ -f "$$metrics" ]; then jq -r '$(_ELECTRICAL_COUNTS)' "$$metrics" >> $(REPORT_DIR)/run_summary.txt; fi; \
 	cat $(REPORT_DIR)/run_summary.txt; exit $$status
 .PHONY: run-summary
 
