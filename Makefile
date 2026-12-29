@@ -256,28 +256,36 @@ POWER_MACRO_SPEFS := counter_top $(MACROS_DIR)/counter/final/spef/nom/counter_to
 POWER_SPEF        := $(NET_SPEF_DIR)/$(TOP).nom.spef
 POWER_SDC         := $(NET_SDC_DIR)/$(TOP).sdc
 POWER_RPT         := $(REPORT_DIR)/sim_gl_power_cocotb.rpt
+# A bench that simulates a wrapper around TOP names the wrapper in COCOTB_WAVE_TOP, which names the waveform file, and the path of TOP in it in POWER_SCOPE
+# Override with: make <target> COCOTB_WAVE_TOP=<wrapper> POWER_SCOPE=<wrapper>/<instance of TOP>
+COCOTB_WAVE_TOP   := $(TOP)
+POWER_SCOPE       := $(TOP)
+# The waveform that sim-view-cocotb opens, the one of COCOTB_WAVE_TOP for CELL=TOP
+_COCOTB_FST       = $(COCOTB_DIR)/sim_build/$(if $(filter $(TOP),$(CELL)),$(COCOTB_WAVE_TOP),$(CELL)).fst
 
 sim-gl-power-cocotb: ## Estimate the power of the chip with OpenSTA from the switching activity of the gate-level cocotb simulation
 	@if [ ! -f $(POWER_SDC) ]; then \
 		echo "No SDC $(POWER_SDC) found. Run 'make build-top' (or 'make copy-netlist') first."; \
 		exit 1; \
 	fi
+# No waveform of an earlier run: fst2vcd fails when the simulation writes another file than COCOTB_WAVE_TOP names
+	rm -f $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).fst $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd
 	$(MAKE) sim-gl-cocotb CELL=$(TOP)
-	fst2vcd -f $(COCOTB_DIR)/sim_build/$(TOP).fst -o $(COCOTB_DIR)/sim_build/$(TOP).vcd
+	fst2vcd -f $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).fst -o $(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd
 	mkdir -p $(REPORT_DIR)
-	POWER_TOP=$(TOP) POWER_LIBS="$(POWER_LIBS)" POWER_NETLISTS="$(POWER_NETLISTS)" POWER_MACRO_SPEFS="$(POWER_MACRO_SPEFS)" \
-	POWER_SPEF=$(POWER_SPEF) POWER_SDC=$(POWER_SDC) POWER_VCD=$(COCOTB_DIR)/sim_build/$(TOP).vcd POWER_RPT=$(POWER_RPT) \
+	POWER_TOP=$(TOP) POWER_SCOPE=$(POWER_SCOPE) POWER_LIBS="$(POWER_LIBS)" POWER_NETLISTS="$(POWER_NETLISTS)" POWER_MACRO_SPEFS="$(POWER_MACRO_SPEFS)" \
+	POWER_SPEF=$(POWER_SPEF) POWER_SDC=$(POWER_SDC) POWER_VCD=$(COCOTB_DIR)/sim_build/$(COCOTB_WAVE_TOP).vcd POWER_RPT=$(POWER_RPT) \
 		sta -no_init -no_splash -exit $(SCRIPTS_DIR)/sim_gl_power.tcl
 	cat $(POWER_RPT)
 .PHONY: sim-gl-power-cocotb
 
 sim-view-cocotb: ## View CELL cell cocotb simulation waveforms (usage: make sim-view-cocotb [CELL=<cellname>] [WAVEFORM_VIEWER=<gtkwave|surfer>])
 	@if [ "$(WAVEFORM_VIEWER)" = "gtkwave" ]; then \
-		$(WAVEFORM_VIEWER) $(COCOTB_DIR)/sim_build/$(CELL).fst $(COCOTB_DIR)/$(CELL)_tb.gtkw; \
+		$(WAVEFORM_VIEWER) $(_COCOTB_FST) $(COCOTB_DIR)/$(CELL)_tb.gtkw; \
 	elif [ "$(WAVEFORM_VIEWER)" = "surfer" ]; then \
-		$(WAVEFORM_VIEWER) -s $(COCOTB_DIR)/$(CELL)_tb.surf.ron $(COCOTB_DIR)/sim_build/$(CELL).fst; \
+		$(WAVEFORM_VIEWER) -s $(COCOTB_DIR)/$(CELL)_tb.surf.ron $(_COCOTB_FST); \
 	else \
-		$(WAVEFORM_VIEWER) $(COCOTB_DIR)/sim_build/$(CELL).fst; \
+		$(WAVEFORM_VIEWER) $(_COCOTB_FST); \
 	fi
 .PHONY: sim-view-cocotb
 
@@ -342,9 +350,13 @@ librelane-klayout: ## Open the last LibreLane run in KLayout
 
 
 # Copy Targets
-copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturability reports and the metrics of the last LibreLane run to verification/reports/
-	rm -rf $(REPORT_DIR)/
+# What copy-reports writes, and the summary and the manifest of the same run: removed first, once the run has its final metrics, so that a copy that stops leaves no report of an earlier run
+_RUN_REPORTS := yosys_synth_check.rpt yosys_pre_techmap.rpt yosys_post_dff.rpt stat.rpt antenna_violations.rpt antenna_summary.rpt stapostpnr_summary.rpt stapostpnr_*_power.rpt irdrop.rpt drc.magic.rpt drc.klayout.json lvs.netgen.rpt manufacturability.rpt metrics.json metrics.csv run_summary.txt manifest.txt
+
+copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, DRC, LVS and manufacturability reports and the metrics of the last LibreLane run to verification/reports/, a DRC report only from a run with its step
+	@test -f $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.json || { echo "No complete LibreLane run in $(LIBRELANE_DIR)/runs/${RUN_TAG}, nothing copied."; exit 1; }
 	mkdir -p $(REPORT_DIR)/
+	rm -f $(addprefix $(REPORT_DIR)/,$(_RUN_REPORTS))
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-yosys-synthesis/reports/pre_synth_chk.rpt $(REPORT_DIR)/yosys_synth_check.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-yosys-synthesis/reports/pre_techmap.rpt $(REPORT_DIR)/yosys_pre_techmap.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-yosys-synthesis/reports/post_dff.rpt $(REPORT_DIR)/yosys_post_dff.rpt
@@ -359,9 +371,9 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-openroad-stapostpnr/nom_typ_1p20V_25C/power.rpt $(REPORT_DIR)/stapostpnr_nom_typ_1p20V_25C_power.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-openroad-stapostpnr/nom_typ_1p50V_25C/power.rpt $(REPORT_DIR)/stapostpnr_nom_typ_1p50V_25C_power.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-openroad-irdropreport/irdrop.rpt $(REPORT_DIR)/irdrop.rpt
-# Only after librelane, librelane-magicdrc or librelane-klayoutdrc: build-top skips the DRC steps (IHP-Open-PDK#683)
-# 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-magic-drc/reports/drc.magic.rpt $(REPORT_DIR)/drc.magic.rpt
-# 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-klayout-drc/reports/drc.klayout.json $(REPORT_DIR)/drc.klayout.json
+# A DRC report only from a run with its DRC step: librelane-nodrc has neither, librelane-magicdrc no KLayout DRC
+	$(if $(wildcard $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-magic-drc/reports/drc.magic.rpt),cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-magic-drc/reports/drc.magic.rpt $(REPORT_DIR)/drc.magic.rpt)
+	$(if $(wildcard $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-klayout-drc/reports/drc.klayout.json),cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-klayout-drc/reports/drc.klayout.json $(REPORT_DIR)/drc.klayout.json)
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-netgen-lvs/reports/lvs.netgen.rpt $(REPORT_DIR)/lvs.netgen.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-misc-reportmanufacturability/manufacturability.rpt $(REPORT_DIR)/manufacturability.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.json $(REPORT_DIR)/metrics.json
@@ -751,6 +763,8 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 # 	KLayout DRC, LVS and PEX and Magic LVS and PEX of the inverter_top cell.
 	$(MAKE) -C $(MACROS_DIR)/inverter klayout-verify CELL=inverter_top
 	$(MAKE) -C $(MACROS_DIR)/inverter magic-verify CELL=inverter_top
+# 	The PEX port check, all three copies: nodes between devices in series pass, lost connections fail.
+	bash $(SCRIPTS_DIR)/tests/test_check_pex_ports.sh $(SCRIPTS_DIR)/check_pex_ports.py $(MACROS_DIR)/counter/scripts/check_pex_ports.py $(MACROS_DIR)/inverter/scripts/check_pex_ports.py
 	$(MAKE) -C $(MACROS_DIR)/inverter build-top
 # 	Via redundancy, and the current view and current density of the layout the scripts just wrote.
 	$(MAKE) -C $(MACROS_DIR)/inverter check-via-redundancy
@@ -764,8 +778,9 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-xschem
 	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-xschem SIM=verilator
 	$(MAKE) -C $(MACROS_DIR)/counter build-fpga
-# 	librelane-magicdrc: full RTL-to-GDS. KLayout DRC skipped for runtime.
+# 	librelane-magicdrc: full RTL-to-GDS. KLayout DRC skipped for runtime, so copy-reports copies the Magic DRC report only.
 	$(MAKE) -C $(MACROS_DIR)/counter librelane-magicdrc
+	$(MAKE) -C $(MACROS_DIR)/counter copy-reports
 	$(MAKE) -C $(MACROS_DIR)/counter copy-final
 	$(MAKE) -C $(MACROS_DIR)/counter copy-netlist
 # 	Gate-level flows that depend on the LibreLane outputs above.
@@ -775,6 +790,9 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb-overclock
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-sdf-cocotb
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-power-cocotb
+# 	The power of the timed wrapper counter_top_sdf, from its own waveform through COCOTB_WAVE_TOP and POWER_SCOPE.
+	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-power-cocotb SDF=1 COCOTB_WAVE_TOP=counter_top_sdf POWER_SCOPE=counter_top_sdf/u_counter_top POWER_RPT=testbenches/cocotb/sim_build/sim_gl_power_cocotb_sdf.rpt
+	grep -q counter_top_sdf.vcd $(MACROS_DIR)/counter/testbenches/cocotb/sim_build/sim_gl_power_cocotb_sdf.rpt
 # 	Via redundancy, and the current view and current density of the final GDS, whose view the chip check below reads.
 	$(MAKE) -C $(MACROS_DIR)/counter check-via-redundancy
 	$(MAKE) -C $(MACROS_DIR)/counter current-view

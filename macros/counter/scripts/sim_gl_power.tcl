@@ -18,7 +18,12 @@ foreach {cell spef} $::env(POWER_MACRO_SPEFS) {
 	}
 }
 read_sdc $::env(POWER_SDC)
-read_vcd -scope $::env(POWER_TOP) $::env(POWER_VCD)
+# The scope of the top in the waveform: POWER_SCOPE when the bench wraps it, else the top itself
+set scope $::env(POWER_TOP)
+if {[info exists ::env(POWER_SCOPE)] && $::env(POWER_SCOPE) ne ""} {
+	set scope $::env(POWER_SCOPE)
+}
+read_vcd -scope $scope $::env(POWER_VCD)
 
 set rpt $::env(POWER_RPT)
 set f [open $rpt w]
