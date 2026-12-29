@@ -463,7 +463,7 @@ Additional targets are available for different DRC configurations:
 - `make librelane-klayoutdrc`: run LibreLane with only KLayout DRC checks
 - `make librelane-synth`: run LibreLane up to synthesis and its checks (Verilator lint, Yosys, unmapped cells), which takes seconds and finds RTL that does not synthesize before a full run
 
-After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `flow/final/` is included in `.gitignore`. `librelane-synth` saves none, so run the full flow again before the copy targets: `copy-reports` reads the last run and fails on a synthesis-only one after it has deleted `verification/`, and `copy-final` and `copy-netlist` would copy the views of an older run from `flow/final/`.
+After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `flow/final/` is included in `.gitignore`. `librelane-synth` saves none, so run the full flow again before the copy targets: `copy-reports` reads the last run and fails on a synthesis-only one after it has removed the reports of the earlier run and copied the Yosys reports, and `copy-final` and `copy-netlist` would copy the views of an older run from `flow/final/`.
 
 To harden the macro on another standard cell library, see [Standard Cell Libraries](#standard-cell-libraries).
 
@@ -491,7 +491,7 @@ To copy the Yosys synthesis checks, antenna reports, post-PnR timing summary, pe
 make copy-reports
 ```
 
-This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors.
+This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors. It first removes the reports and the run summary that are there, so that a copy that stops leaves no mix of two runs, and keeps the reports of the other targets in `verification/`. A DRC report comes only from a run with its DRC step (`librelane-magicdrc` has no KLayout DRC).
 
 
 ### Summarize the Run
@@ -502,7 +502,7 @@ To summarize the latest LibreLane run with `sak-run-summary.py` in `verification
 make run-summary
 ```
 
-It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-magicdrc` skips the KLayout DRC), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` deletes `verification/` first, so run `run-summary` after it. `--max 0` lists every step, so the slowest steps are those of the whole run and not of its first 20.
+It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-magicdrc` skips the KLayout DRC), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` removes the run summary that is there, so run `run-summary` after it. `--max 0` lists every step, so the slowest steps are those of the whole run and not of its first 20.
 
 
 ### Copy the Final Folders
@@ -1086,7 +1086,7 @@ TopMetal2 Y 0.0 4.0
 | `make sim-gl-sdf-cocotb` | stops, because `SDF_CORNER` names a corner of IHP LV | stops for the same reason |
 
 > [!WARNING]
-> `make copy-reports` deletes `verification/` before it stops, and `make copy-final` and `make copy-netlist` overwrite committed files. Restore them with `git restore .` in this folder after trying another library.
+> `make copy-reports` stops at the first corner the library lacks, after it has removed the reports of the earlier run, and `make copy-final` and `make copy-netlist` overwrite committed files. Restore them with `git restore .` in this folder after trying another library.
 
 > [!IMPORTANT]
 > <details>

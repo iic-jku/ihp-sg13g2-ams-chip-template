@@ -333,9 +333,13 @@ librelane-klayout: ## Open the last LibreLane run in KLayout
 
 
 # Copy Targets
-copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturability reports and the metrics of the last LibreLane run to verification/reports/
-	rm -rf $(REPORT_DIR)/
+# What copy-reports writes, and the summary and the manifest of the same run: removed first, once the run has its final metrics, so that a copy that stops leaves no report of an earlier run
+_RUN_REPORTS := yosys_synth_check.rpt yosys_pre_techmap.rpt yosys_post_dff.rpt stat.rpt antenna_violations.rpt antenna_summary.rpt stapostpnr_summary.rpt stapostpnr_*_power.rpt irdrop.rpt drc.magic.rpt drc.klayout.json lvs.netgen.rpt manufacturability.rpt metrics.json metrics.csv run_summary.txt manifest.txt
+
+copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, DRC, LVS and manufacturability reports and the metrics of the last LibreLane run to verification/reports/, a DRC report only from a run with its step
+	@test -f $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.json || { echo "No complete LibreLane run in $(LIBRELANE_DIR)/runs/${RUN_TAG}, nothing copied."; exit 1; }
 	mkdir -p $(REPORT_DIR)/
+	rm -f $(addprefix $(REPORT_DIR)/,$(_RUN_REPORTS))
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-yosys-synthesis/reports/pre_synth_chk.rpt $(REPORT_DIR)/yosys_synth_check.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-yosys-synthesis/reports/pre_techmap.rpt $(REPORT_DIR)/yosys_pre_techmap.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-yosys-synthesis/reports/post_dff.rpt $(REPORT_DIR)/yosys_post_dff.rpt
@@ -350,9 +354,9 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, LVS and manufacturabi
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-openroad-stapostpnr/nom_typ_1p20V_25C/power.rpt $(REPORT_DIR)/stapostpnr_nom_typ_1p20V_25C_power.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-openroad-stapostpnr/nom_typ_1p50V_25C/power.rpt $(REPORT_DIR)/stapostpnr_nom_typ_1p50V_25C_power.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-openroad-irdropreport/irdrop.rpt $(REPORT_DIR)/irdrop.rpt
-# Only after librelane, librelane-magicdrc or librelane-klayoutdrc: build-top skips the DRC steps (IHP-Open-PDK#683)
-# 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-magic-drc/reports/drc.magic.rpt $(REPORT_DIR)/drc.magic.rpt
-# 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-klayout-drc/reports/drc.klayout.json $(REPORT_DIR)/drc.klayout.json
+# A DRC report only from a run with its DRC step: librelane-nodrc has neither, librelane-magicdrc no KLayout DRC
+	$(if $(wildcard $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-magic-drc/reports/drc.magic.rpt),cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-magic-drc/reports/drc.magic.rpt $(REPORT_DIR)/drc.magic.rpt)
+	$(if $(wildcard $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-klayout-drc/reports/drc.klayout.json),cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-klayout-drc/reports/drc.klayout.json $(REPORT_DIR)/drc.klayout.json)
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-netgen-lvs/reports/lvs.netgen.rpt $(REPORT_DIR)/lvs.netgen.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/*-misc-reportmanufacturability/manufacturability.rpt $(REPORT_DIR)/manufacturability.rpt
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.json $(REPORT_DIR)/metrics.json
@@ -757,8 +761,9 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-xschem
 	$(MAKE) -C $(MACROS_DIR)/counter sim-rtl-xschem SIM=verilator
 	$(MAKE) -C $(MACROS_DIR)/counter build-fpga
-# 	librelane-magicdrc: full RTL-to-GDS. KLayout DRC skipped for runtime.
+# 	librelane-magicdrc: full RTL-to-GDS. KLayout DRC skipped for runtime, so copy-reports copies the Magic DRC report only.
 	$(MAKE) -C $(MACROS_DIR)/counter librelane-magicdrc
+	$(MAKE) -C $(MACROS_DIR)/counter copy-reports
 	$(MAKE) -C $(MACROS_DIR)/counter copy-final
 	$(MAKE) -C $(MACROS_DIR)/counter copy-netlist
 # 	Gate-level flows that depend on the LibreLane outputs above.
