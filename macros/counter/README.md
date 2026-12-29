@@ -344,7 +344,7 @@ Every delay in the SDF file is a `min:typ:max` triple, and `SDF_TRIPLE` selects 
 - `SDF ERROR: ... Chosen value not defined` twice, for the `VOLTAGE` and `TEMPERATURE` lines of the header, which have no typical value (none with `SDF_TRIPLE=min` or `max`). Any other `SDF ERROR` means that a delay was not annotated.
 - `SDF WARNING: ... TIMINGCHECK not supported` once per flip-flop. Icarus Verilog annotates the delays but checks no setup, hold, recovery or removal time, so a timing violation shows only if a flip-flop captures a wrong value. Signoff rests on STA (`verification/stapostpnr_summary.rpt`).
 
-A clean log does not prove that the delays arrived. Open the waveform `testbenches/cocotb/sim_build/counter_top_sdf.fst` with `gtkwave` or `surfer` (`make sim-view-cocotb` opens `counter_top.fst`) and check one path: the time from an edge of `clock_i` to the pin `CLK` of a flip-flop equals the sum of the `IOPATH` and `INTERCONNECT` delays along its clock path in the SDF file, each rounded to the 10 ps of the cell models (`` `timescale 1ns/10ps ``).
+A clean log does not prove that the delays arrived. Open the waveform `testbenches/cocotb/sim_build/counter_top_sdf.fst` with `gtkwave` or `surfer` (`make sim-view-cocotb COCOTB_WAVE_TOP=counter_top_sdf`, then add the signals by hand, since the view file names those of `counter_top`) and check one path: the time from an edge of `clock_i` to the pin `CLK` of a flip-flop equals the sum of the `IOPATH` and `INTERCONNECT` delays along its clock path in the SDF file, each rounded to the 10 ps of the cell models (`` `timescale 1ns/10ps ``).
 
 `make sim-gl-sdf-cocotb-overclock` checks without a waveform that the cell delays arrived. It does not see the wire delays of `-ginterconnect`: the cell delays alone fail the timed run at that period, so it also passes without them. At a clock period of `OVERCLOCK_PERIOD_NS` (0.5 ns), far below the delays of the netlist, the netlist without delays has to pass the testbench and the timed simulation has to fail it, with a failed test in `sim_build/results.xml`. A timed run whose SDF file was not annotated passes at any period, so the target fails on it. The timed simulation of `counter_top` passes at 2 ns and fails from 1 ns on at the typical corner, and at 0.5 ns at the typical, fast and slow corners. `sim-all` runs it before `sim-gl-sdf-cocotb`, so the waveform `counter_top_sdf.fst` it leaves behind is the one of the regular timed run.
 
@@ -364,6 +364,14 @@ The estimate has two limits:
 
 - It is the mean over the whole testbench run. To estimate one operating mode, run a test that stays in that mode.
 - The gate-level simulation has no delays, so glitches cost no power.
+
+A bench that simulates a wrapper around `counter_top` names the wrapper in `COCOTB_WAVE_TOP`, since the waveform file carries its name, and the path of `counter_top` in it in `POWER_SCOPE`, with `/` between the levels. Both default to `counter_top`. Set them in the `Makefile` when every run of the bench uses the wrapper, and on the command line when only some runs do. `make sim-view-cocotb` opens the waveform of `COCOTB_WAVE_TOP` as well, but the view files `counter_top_tb.gtkw` and `counter_top_tb.surf.ron` name the signals under `counter_top`, so a wrapped waveform needs views of its own. The timed simulation of `SDF=1` runs the wrapper `counter_top_sdf`, so it also gives the power with the glitches, about 107 µW against about 104 µW without delays:
+
+```sh
+make sim-gl-power-cocotb SDF=1 COCOTB_WAVE_TOP=counter_top_sdf \
+  POWER_SCOPE=counter_top_sdf/u_counter_top \
+  POWER_RPT=testbenches/cocotb/sim_build/sim_gl_power_cocotb_sdf.rpt
+```
 
 #### RTL Xschem Simulation
 
@@ -464,7 +472,7 @@ Additional targets are available for different DRC configurations:
 - `make librelane-klayoutdrc`: run LibreLane with only KLayout DRC checks
 - `make librelane-synth`: run LibreLane up to synthesis and its checks (Verilator lint, Yosys, unmapped cells), which takes seconds and finds RTL that does not synthesize before a full run
 
-After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `flow/final/` is included in `.gitignore`. `librelane-synth` saves none, so run the full flow again before the copy targets: `copy-reports` reads the last run and fails on a synthesis-only one after it has deleted `verification/`, and `copy-final` and `copy-netlist` would copy the views of an older run from `flow/final/`.
+After the LibreLane flow completes successfully, the generated views are saved under `flow/final/`. `flow/final/` is included in `.gitignore`. `librelane-synth` saves none, so run the full flow again before the copy targets: `copy-reports` reads the last run and fails on a synthesis-only one after it has removed the reports of the earlier run and copied the Yosys reports, and `copy-final` and `copy-netlist` would copy the views of an older run from `flow/final/`.
 
 To harden the macro on another standard cell library, see [Standard Cell Libraries](#standard-cell-libraries).
 
@@ -492,7 +500,7 @@ To copy the Yosys synthesis checks, antenna reports, post-PnR timing summary, pe
 make copy-reports
 ```
 
-This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors.
+This only works if at least one LibreLane run exists in `flow/librelane/runs/` and the latest run completed without errors. It first removes the reports and the run summary that are there, so that a copy that stops leaves no mix of two runs, and keeps the reports of the other targets in `verification/`. A DRC report comes only from a run with its DRC step (`librelane-magicdrc` has no KLayout DRC).
 
 
 ### Summarize the Run
@@ -503,7 +511,7 @@ To summarize the latest LibreLane run with `sak-run-summary.py` in `verification
 make run-summary
 ```
 
-It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-magicdrc` skips the KLayout DRC), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` deletes `verification/` first, so run `run-summary` after it. `--max 0` lists every step, so the slowest steps are those of the whole run and not of its first 20.
+It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-magicdrc` skips the KLayout DRC), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` removes the run summary that is there, so run `run-summary` after it. `--max 0` lists every step, so the slowest steps are those of the whole run and not of its first 20.
 
 
 ### Copy the Final Folders
@@ -1106,7 +1114,7 @@ TopMetal2 Y 0.0 4.0
 | `make sim-gl-sdf-cocotb` | stops, because `SDF_CORNER` names a corner of IHP LV | stops for the same reason |
 
 > [!WARNING]
-> `make copy-reports` deletes `verification/` before it stops, and `make copy-final` and `make copy-netlist` overwrite committed files. Restore them with `git restore .` in this folder after trying another library.
+> `make copy-reports` stops at the first corner the library lacks, after it has removed the reports of the earlier run, and `make copy-final` and `make copy-netlist` overwrite committed files. Restore them with `git restore .` in this folder after trying another library.
 
 > [!IMPORTANT]
 > <details>

@@ -245,6 +245,7 @@ A designer-oriented description of this chip can be found in [doc/](doc/):
 │     ├─ chip_top_pex.sym
 │     └─ xschemrc
 ├─ 📁 scripts/
+│  ├─ 📁 tests/
 │  ├─ check_pex_ports.py
 │  ├─ check_top_ports.py
 │  ├─ lvs_top.py
@@ -550,6 +551,8 @@ make sim-gl-power-cocotb
 
 It runs `sim-gl-cocotb`, converts the waveform to `testbenches/cocotb/sim_build/chip_top.vcd` with `fst2vcd`, and runs OpenSTA with `scripts/sim_gl_power.tcl` at the default corner `nom_typ_1p50V_25C`. OpenSTA reads the Liberty files of the standard cells, the IO cells and the SRAM, the chip netlist `netlist/nl/chip_top.nl.v` with the SPEF `netlist/spef/chip_top.nom.spef` and the SDC `netlist/sdc/chip_top.sdc` that `copy-netlist` copies from the LibreLane run, and the final netlist and SPEF of the `counter_top` macro for both instances. The counters thus count with their cells and wires, while the Liberty model of the macro has no power data. The report `verification/reports/sim_gl_power_cocotb.rpt` lists the power per group (`Macro` holds the SRAM, `Pad` the IO cells) and per macro instance, and the target fails if a pin gets no activity from the simulation. The inverter macros have no Liberty file and count as 0 W, and the outputs drive the 6 fF of `OUTPUT_CAP_LOAD` in the SDC instead of a board. The other limits are those of the counter macro, see [`macros/counter/README.md`](macros/counter/README.md#gate-level-power-estimation).
 
+A bench that simulates a wrapper around `chip_top`, for example to preload the SRAM before a gate-level run, names the wrapper in `COCOTB_WAVE_TOP`, since the waveform file carries its name, and the path of the chip in it in `POWER_SCOPE`, such as `chip_tb/dut`, with `/` between the levels. Set them in the `Makefile` when every run of the bench uses the wrapper, and on the command line when only some runs do. Both default to `chip_top`. `make sim-view-cocotb` opens the waveform of `COCOTB_WAVE_TOP` as well, but the view files of the bench name the signals under `chip_top`, so a wrapped waveform needs views of its own.
+
 To run the gate-level simulation with Xschem, use:
 
 ```sh
@@ -647,16 +650,16 @@ These commands are also available for the digital macros.
 
 ### Copy Important Reports
 
-To copy the Yosys synthesis checks, antenna reports, post-PnR timing summary, per-corner power reports, IR-drop report, LVS report, manufacturability report, and the metrics of the run (`metrics.json` and `metrics.csv`, every count, slack and area the flow measured) from the latest LibreLane run into `verification/reports/`, run:
+To copy the Yosys synthesis checks, antenna reports, post-PnR timing summary, per-corner power reports, IR-drop report, the DRC reports of a run with DRC steps, LVS report, manufacturability report, and the metrics of the run (`metrics.json` and `metrics.csv`, every count, slack and area the flow measured) from the latest LibreLane run into `verification/reports/`, run:
 
 ```sh
 make copy-reports
 ```
 
-This only works if the latest run completed without errors. This command is also available for the digital macros.
+This only works if the latest run completed without errors. It first removes the reports, the run summary and the manifest that are there, so that a copy that stops leaves no mix of two runs, and keeps the reports of the other targets. This command is also available for the digital macros.
 
 > [!NOTE]
-> The Magic and KLayout DRC reports of the flow are not copied, since `make build-top` runs `librelane-nodrc`: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring ([IHP-Open-PDK#683](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/683#issuecomment-4065791975)). The [DRC targets](#design-rule-check-drc) check the GDS afterwards. The two lines of `copy-reports` that copy `drc.magic.rpt` and `drc.klayout.json` are commented out, and they work after `librelane`, `librelane-magicdrc` or `librelane-klayoutdrc`, which run the DRC steps.
+> `make build-top` copies no DRC report of the flow, since it runs `librelane-nodrc`: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring ([IHP-Open-PDK#683](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/683#issuecomment-4065791975)). The [DRC targets](#design-rule-check-drc) check the GDS afterwards. `copy-reports` copies `drc.magic.rpt` and `drc.klayout.json` only from a run with the matching DRC step (`librelane`, `librelane-magicdrc` or `librelane-klayoutdrc`), and removes a copy of an earlier run otherwise.
 
 
 ### Record the Build
@@ -667,7 +670,7 @@ To record the container image tag, the PDK and its commit, the LibreLane version
 make manifest
 ```
 
-`make build-top` runs it after `copy-reports`, which deletes that folder. The sources line reads `uncommitted changes` when the `Makefile`, `rtl/` or `flow/` differ from the commit or hold new files, and `committed` otherwise. The views of the macros and IP blocks are left out, since `make all` rebuilds them from unchanged sources into other bytes. It reads the image and the PDK of the shell it runs in, so run it in the container of the run. Git refuses a repository that another user owns, for example one mounted from Windows into the container: the git and sources lines then read `unknown`, and the message of git names the `git config --global --add safe.directory` line that allows it.
+`make build-top` runs it after `copy-reports`, which removes the manifest that is there. The sources line reads `uncommitted changes` when the `Makefile`, `rtl/` or `flow/` differ from the commit or hold new files, and `committed` otherwise. The views of the macros and IP blocks are left out, since `make all` rebuilds them from unchanged sources into other bytes. It reads the image and the PDK of the shell it runs in, so run it in the container of the run. Git refuses a repository that another user owns, for example one mounted from Windows into the container: the git and sources lines then read `unknown`, and the message of git names the `git config --global --add safe.directory` line that allows it.
 
 
 ### Summarize the Run
@@ -678,7 +681,7 @@ To summarize the latest LibreLane run with `sak-run-summary.py` in `verification
 make run-summary
 ```
 
-It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-nodrc` skips both DRC steps), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` deletes `verification/reports/` first, so run `run-summary` after it. `--max 0` lists every step, so the slowest steps are those of the whole run and not of its first 20.
+It fails on a non-zero count, on a setup or hold violation and on a run that wrote no final metrics. A `-` instead of a count means that the run skipped that check (`librelane-nodrc` skips both DRC steps), so a run that LibreLane's `--to` stopped early can pass. `make build-top` runs it last, on the complete run it has just made, so the outputs of a failing run are copied before it stops. `make copy-reports` removes the run summary that is there, so run `run-summary` after it. `--max 0` lists every step, so the slowest steps are those of the whole run and not of its first 20.
 
 
 ### Copy the Final GDS
@@ -836,7 +839,7 @@ The `FILLER` parameter selects the fill tool:
 
 | `FILLER` | Tool | Notes |
 | --- | --- | --- |
-| `klayout` _(default)_ | KLayout filler macros of the PDK | Fill distances from `CHIP_FINISH_KLAYOUT_DISTANCES`, set in copies of the macros. Gives the same layout as the former `scripts/add_logo_fill.sh`, whose output passes the regular KLayout DRC on this chip. |
+| `klayout` _(default)_ | KLayout filler macros of the PDK | Fill distances from `CHIP_FINISH_KLAYOUT_DISTANCES`, set in copies of the macros. Gives the same layout as the former `scripts/add_logo_fill.sh`, whose output passes `klayout-drc-minimum` and `gdscheck-drc-regular` on this chip. |
 | `magic` | `generate_fill.py` of the PDK | Fixed fill pattern. Needs the `generate_fill.py` of image 2026.12 or later, which carries [IHP-Open-PDK#1382](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1382): without it, the script also fills the band between the seal ring and the die edge ([IHP-Open-PDK#1381](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1381)), so the step fails. |
 | `gdsfill` | [gdsfill](https://github.com/aesc-silicon/gdsfill) | Fills towards a density target per layer (`CHIP_FINISH_GDSFILL_CONFIG`). Needs gdsfill 0.1.12 or later, which image 2026.12 ships: 0.1.11 fills the nofill layers and `NoMetFiller` ([gdsfill#56](https://github.com/aesc-silicon/gdsfill/issues/56)), so the step fails with it. |
 
@@ -1102,7 +1105,7 @@ Both targets finish by running [`scripts/check_pex_ports.py`](scripts/check_pex_
 
 - A port that is declared in the `.subckt` line but referenced by no element at all. Whatever is wired to that pin from outside is then left floating.
 - A port whose net was split into `<port>.t<n>` and `<port>.n<n>` fragments by `extresist` (`EXT_MODE=3`), where none of the fragments is connected back to the port. The pin is then dangling even though the fragments themselves are wired up.
-- A port that reaches no device while nothing drives a device terminal on an internal net, for example an emitter or a bulk that the extraction cut off from its pin. A port without a device is fine by itself, such as the well or the substrate of an isolated device.
+- A port that reaches no device while nothing drives a device terminal on an internal net, for example an emitter or a bulk that the extraction cut off from its pin. A port without a device is fine by itself, such as the well or the substrate of an isolated device. A node between two MOS or two resistors in series counts as driven, also when the netlist names it the same end of both, so an unused input pin, which reaches no transistor, passes. A node that devices in parallel share does not count, since their other ends sit on one net. A pin cut at a node between devices in series, such as the tap of a resistor divider, therefore passes as well.
 
 All three produce a netlist that ngspice reads without a single warning while the cell behaves completely differently in simulation, so the check is worth the two seconds it costs. It can also be run by hand on any SPICE netlist:
 

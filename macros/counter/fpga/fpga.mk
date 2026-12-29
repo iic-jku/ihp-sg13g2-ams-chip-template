@@ -30,8 +30,10 @@ CELL ?= $(TOP)
 include $(FPGA_MK_DIR)arch/$(ARCH).mk
 
 # Source files for lint-verilog: full module list for TOP, constants.sv plus the
-# single file (auto-detecting .sv/.v) otherwise
-_LINT_SRCS = $(if $(filter $(CELL),$(TOP)),$(MODULES_SYNTH),$(SRC_DIR)/constants.sv $(or $(wildcard $(SRC_DIR)/$(CELL).sv),$(SRC_DIR)/$(CELL).v))
+# single file (auto-detecting .sv/.v) otherwise. LINT_EXTRA (optional, set in the
+# board Makefile) adds files that only the lint of TOP reads, such as the black
+# boxes of the FPGA primitives a board top instantiates. Yosys has the real cells.
+_LINT_SRCS = $(if $(filter $(CELL),$(TOP)),$(LINT_EXTRA) $(MODULES_SYNTH),$(SRC_DIR)/constants.sv $(or $(wildcard $(SRC_DIR)/$(CELL).sv),$(SRC_DIR)/$(CELL).v))
 
 # Full synthesis command. Only override this wholesale (instead of TARGET/
 # SYNTH_OPTS) for a toolchain whose synth_* pass does not fit the
@@ -75,7 +77,7 @@ clean: ## Remove the generated files of this board
 
 # Linter Targets
 lint-verilog: ## Lint Verilog source files with Verilator (usage: make lint-verilog [CELL=<cellname>])
-	verilator --lint-only -I"$(SRC_DIR)" $(_LINT_SRCS)
+	verilator --lint-only -I"$(SRC_DIR)" $(if $(filter $(CELL),$(TOP)),--top-module $(TOP)) $(_LINT_SRCS)
 .PHONY: lint-verilog
 
 lint-verilog-all: ## Lint all Verilog source files (counter, counter_top)

@@ -101,6 +101,7 @@ include $(TOP_FPGA_DIR)/fpga.mk
 | `OPENFPGALOADER_BOARD` | mandatory | openFPGALoader board profile, unless `LOAD_CMD`/`FLASH_CMD` are set instead |
 | `OPENFPGALOADER_FLAGS` | optional | Extra openFPGALoader flags |
 | `LOAD_CMD`, `FLASH_CMD` | optional | Complete load and flash commands, replacing the openFPGALoader default, for boards it has no profile for |
+| `LINT_EXTRA` | optional | Files that only `make lint-verilog` of `TOP` reads, with the ports of the FPGA primitives that a board top instantiates, such as a PLL: `$(shell yosys-config --datdir)/ecp5/cells_bb.v` for the ECP5 and `$(shell yosys-config --datdir)/ice40/cells_sim.v` for the iCE40. Synthesis takes the real cells from Yosys |
 
 ### Set by `arch/<arch>.mk`
 
@@ -170,7 +171,7 @@ make lint-verilog CELL=counter
 make lint-verilog-all
 ```
 
-`make lint-verilog` defaults to `CELL=counter_top` and checks `constants.sv`, `counter.sv` and `counter_top.sv`. `make lint-verilog CELL=<cellname>` checks `constants.sv` together with `../rtl/<cellname>.sv` or `../rtl/<cellname>.v`. `make lint-verilog-all` runs both checks in sequence.
+`make lint-verilog` defaults to `CELL=counter_top` and checks `constants.sv`, `counter.sv` and `counter_top.sv`. For `TOP` it passes `--top-module` and reads the files of `LINT_EXTRA` first, so a board top that instantiates an FPGA primitive lints against its black box. Such a board top becomes `TOP` of the board `Makefile`, its file and the PLL module that `ecppll` or `icepll` writes go into `MODULES_SYNTH` next to `$(DUT_SRCS)`, and the lint wants every pin of the primitive connected, as those tools write it. `make lint-verilog CELL=<cellname>` checks `constants.sv` together with `../rtl/<cellname>.sv` or `../rtl/<cellname>.v`. `make lint-verilog-all` runs both checks in sequence.
 
 
 ### Synthesis
