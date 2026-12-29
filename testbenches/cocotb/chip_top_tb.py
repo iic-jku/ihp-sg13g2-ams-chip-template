@@ -84,7 +84,7 @@ AMS_TSTEP     = "1n"
 AMS_TSTOP     = "1"
 # Settling time of the inverters in ns.
 AMS_SETTLE_NS = 20
-# Wall clock limit of a test in s, since SpiceBind also hangs once ngspice aborts.
+# Wall clock limit of a test in s, since SpiceBind also hangs when ngspice does not converge.
 AMS_TIMEOUT_S = 600
 
 
@@ -259,7 +259,7 @@ async def test_counter_wraps(dut):
 async def test_bidir_input_mode(dut):
     """When enable = 0, the bidir pads switch to input mode and external
     stimuli propagate through to the chip core (and thus to inverter1's
-    vin1..vin4). The inverter outputs themselves resolve to X in functional
+    vin1..vin4). The inverter outputs themselves stay at Z in functional
     simulation (analog blackbox), so we only verify that driving the bidir
     pads while `enable` is low does not collide with internal drivers."""
     logger = logging.getLogger("chip_top_tb")
