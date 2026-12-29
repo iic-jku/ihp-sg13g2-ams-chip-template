@@ -187,7 +187,7 @@ help: ## Show this help message
 	@echo 'FILLER defaults to klayout. Sets the fill tool of the LibreLane flow and add-logo-fill (klayout|magic|gdsfill).'
 	@echo 'TB selects the Xschem testbench for sim-gl-xschem (default: <CELL>_tb_tran).'
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
-	@echo 'AMS_NETLIST selects the SPICE netlist of the inverter macro for sim-ams-cocotb (default: $(AMS_NETLIST)).'
+	@echo 'AMS_NETLIST selects the SPICE netlist of the inverter macro for sim-ams-cocotb (default: its schematic netlist).'
 	@echo 'VERSION defaults to $(VERSION). Used by the release target.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
 	@echo 'LEC_NETLIST selects the unpowered netlist for lec (default: $(NET_NL_DIR)/$(TOP).nl.v).'
@@ -232,7 +232,7 @@ TB ?= $(CELL)_tb_tran
 SCRIPT ?= plot_$(CELL)
 # SPICE netlist of the inverter macro for sim-ams-cocotb (default: the schematic netlist)
 # Override with: make sim-ams-cocotb AMS_NETLIST=<file>
-AMS_NETLIST ?= $(MACROS_DIR)/inverter/netlist/schematic/inverter_top_magic.spice
+AMS_NETLIST ?=
 
 sim-rtl-cocotb: ## Run RTL simulation of CELL cell with cocotb (usage: make sim-rtl-cocotb [CELL=<cellname>])
 	cd $(COCOTB_DIR) && python3 $(CELL)_tb.py

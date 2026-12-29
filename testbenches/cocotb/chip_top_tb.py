@@ -28,9 +28,9 @@ analog_PAD bit assignment:
   - [2]     inverter2.vout1  (analog output via padbare)
   - [3]     inverter2.vout2  (analog output via padbare)
 
-The inverter macros are functional blackboxes in this simulation, so any
-signal that passes through them resolves to X. The tests therefore only
-assert on the counter / bidir / SRAM signal paths.
+The inverter macros are functional blackboxes in this simulation, so their
+outputs stay at Z. The tests therefore only assert on the counter / bidir /
+SRAM signal paths.
 
 With AMS=1 the inverter macros run as SPICE netlists in ngspice, coupled to
 the HDL simulation by SpiceBind, and only the test_ams_* tests run. They check
@@ -44,11 +44,12 @@ when enable = 0.
 import os
 import re
 import logging
+import faulthandler
 from pathlib import Path
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import Timer, RisingEdge, ClockCycles
+from cocotb.triggers import Timer, RisingEdge, FallingEdge, ClockCycles
 from cocotb.handle import Immediate
 from cocotb.types import LogicArray, Range
 from cocotb_tools.runner import get_results, get_runner
@@ -71,17 +72,20 @@ CPU_CLK_FREQ_MHZ = 50
 # Counter wraps from 255 -> 0 (8-bit, default CTR_MAX).
 CTR_MAX = 255
 
-# Macro that AMS=1 replaces by its SPICE netlist, and its instances.
+# Macro that AMS=1 replaces by its SPICE netlist: folder, top cell and instances.
+AMS_MACRO_DIR = "macros/inverter"
 AMS_MACRO     = "inverter_top"
 AMS_INSTANCES = ["chip_top.i_chip_core.inverter1", "chip_top.i_chip_core.inverter2"]
 # Core supply in V, the VCC of SpiceBind.
 AMS_VDD       = 1.5
-# Largest ngspice time step, which is also the timing error of an output edge.
+# Largest ngspice time step, about the timing error of an output edge.
 AMS_TSTEP     = "1n"
-# End of the ngspice transient, has to lie beyond the end of the last test, since SpiceBind hangs once ngspice is done.
-AMS_TSTOP     = "20u"
+# End of the ngspice transient in s, far beyond any test, since SpiceBind hangs once ngspice is done.
+AMS_TSTOP     = "1"
 # Settling time of the inverters in ns.
 AMS_SETTLE_NS = 20
+# Wall clock limit of a test in s, since SpiceBind also hangs once ngspice aborts.
+AMS_TIMEOUT_S = 600
 
 
 # ----------------------------------------------------------------------
@@ -120,6 +124,8 @@ async def start_up(dut):
     """Power up, start the clock, drive a reset pulse."""
     if gl:
         await enable_power(dut)
+    if ams:
+        faulthandler.dump_traceback_later(AMS_TIMEOUT_S, exit=True)
 
     # Initialise inputs to known levels before clocking.
     dut.rst_n_PAD.value = 0
@@ -308,9 +314,10 @@ async def test_ams_inverter1(dut):
 
     dut.bidir_PAD.value = LogicArray("ZZZZ", Range(3, "downto", 0))
     dut.input_PAD.value = 1
-    for _ in range(3):
-        await ClockCycles(dut.clk_PAD, 16)
-        await Timer(AMS_SETTLE_NS - 5, "ns")
+    # 80 clocks advance counter1[7:4] by 5, so two rounds drive every bit to 0 and to 1.
+    for _ in range(2):
+        await ClockCycles(dut.clk_PAD, 80)
+        await FallingEdge(dut.clk_PAD)
         value = _counter1_msb(dut)
         got = dut.output_PAD.value[15:12]
         assert got == LogicArray(~value & 0xF, 4), f"counter1[7:4] = {value:04b}: inverter1 drives {got}"
@@ -334,21 +341,30 @@ async def test_ams_inverter2(dut):
 
 def write_ams_files(root_path, build_dir, io_model):
     """Write the Verilog stub of AMS_MACRO, the ngspice deck and the IO cell
-    models of the AMS simulation to build_dir and return their paths."""
+    models of the AMS simulation to build_dir and return their paths. The
+    .spiceinit of ngspice goes there as well."""
+    macro_dir = root_path / AMS_MACRO_DIR
+    lef = macro_dir / f"final/lef/{AMS_MACRO}.lef"
+    netlist = Path(os.getenv("AMS_NETLIST") or macro_dir / f"netlist/schematic/{AMS_MACRO}_magic.spice").resolve()
+    for file in (lef, netlist):
+        if not file.is_file():
+            raise SystemExit(f"No {file} found. Build the macro in {AMS_MACRO_DIR} first.")
     build_dir.mkdir(exist_ok=True)
 
     # SpiceBind skips inout ports, so the stub takes the directions from the LEF of the macro.
-    lef  = (root_path / f"macros/inverter/final/lef/{AMS_MACRO}.lef").read_text(encoding="utf-8")
-    pins = dict(re.findall(r"^  PIN (\S+)\n    DIRECTION (INPUT|OUTPUT) ;", lef, re.M))
+    pins = dict(re.findall(r"^  PIN (\S+)\n    DIRECTION (INPUT|OUTPUT) ;", lef.read_text(encoding="utf-8"), re.M))
     kind = {"INPUT": "input wire", "OUTPUT": "output reg"}
     stub = build_dir / f"{AMS_MACRO}.v"
     stub.write_text(f"module {AMS_MACRO} (\n    " + ",\n    ".join(f"{kind[d]} {p}" for p, d in pins.items())
                     + "\n);\nendmodule\n", encoding="utf-8")
 
     # An input port drives the source V<port>, an output port reads the node <port>.
-    netlist = Path(os.getenv("AMS_NETLIST") or root_path / f"macros/inverter/netlist/schematic/{AMS_MACRO}_magic.spice").resolve()
-    subckt, ports = re.search(rf"^\.subckt ({AMS_MACRO}\S*) (.*)$", re.sub(r"\n\+", " ", netlist.read_text(encoding="utf-8")), re.M | re.I).groups()
     supplies = {"VDD": "vdd", "VSS": "0"}
+    spice = re.sub(r"\n\+", " ", netlist.read_text(encoding="utf-8"))
+    match = re.search(rf"^\.subckt ({AMS_MACRO}(?:_pex)?) (.*)$", spice, re.M | re.I)
+    if not match or set(match[2].split()) != {*pins, *supplies}:
+        raise SystemExit(f"{netlist} needs a subcircuit {AMS_MACRO} or {AMS_MACRO}_pex with the ports {' '.join([*pins, *supplies])}.")
+    subckt, ports = match.groups()
     lines = ["* ngspice deck of the AMS simulation, written by chip_top_tb.py",
              ".lib cornerMOSlv.lib mos_tt", ".lib cornerRES.lib res_typ", f".include {netlist}", ".temp 27", f"Vdd vdd 0 {AMS_VDD}"]
     for inst in AMS_INSTANCES:
@@ -363,7 +379,7 @@ def write_ams_files(root_path, build_dir, io_model):
     spiceinit = (Path(pdk_root) / pdk / "libs.tech/ngspice/.spiceinit").read_text(encoding="utf-8")
     (build_dir / ".spiceinit").write_text(spiceinit + "\nset num_threads=1\n", encoding="utf-8")
 
-    # The PDK model of the analog pad joins its pins with pairs of assigns, which never leave X.
+    # The PDK model of the analog pad joins its pins with pairs of assigns, which pass no value from one pin to another.
     io = build_dir / io_model.name
     io.write_text(re.sub(r"assign pad = (padres|padbare);\s*assign \1 = pad;", r"tran (pad, \1);",
                          io_model.read_text(encoding="utf-8")), encoding="utf-8")
@@ -431,10 +447,11 @@ def chip_top_runner():
             raise SystemExit("AMS=1 runs on the RTL only, not with GL=1.")
         io_model = Path(pdk_root) / pdk / "libs.ref/sg13g2_io/verilog/sg13g2_io.v"
         stub, deck, io = write_ams_files(root_path, proj_path / "sim_build", io_model)
-        replace = {root_path / "macros/inverter/final/vh/inverter_top.vh": stub, io_model: io}
+        replace = {root_path / AMS_MACRO_DIR / f"final/vh/{AMS_MACRO}.vh": stub, io_model: io}
         sources = [replace.get(source, source) for source in sources]
         test_args = ["-M", str(Path(os.environ["TOOLS"]) / "spicebind"), "-m", "spicebind_vpi"]
-        extra_env = {"SPICE_NETLIST": str(deck), "HDL_INSTANCE": ",".join(AMS_INSTANCES), "VCC": str(AMS_VDD)}
+        # SpiceBind uses the full instance path in the node names only if the list has a comma.
+        extra_env = {"SPICE_NETLIST": str(deck), "HDL_INSTANCE": ",".join(AMS_INSTANCES) + ",", "VCC": str(AMS_VDD)}
         test_filter = "test_ams_"
 
     build_args = []
