@@ -376,8 +376,8 @@ MANIFEST_SOURCES := Makefile $(SRC_DIR) flow
 
 manifest: ## Record the image tag, the PDK commit, the LibreLane version and the git commit of the chip run in verification/reports/manifest.txt
 	mkdir -p $(REPORT_DIR)/
-	@commit=$$(git rev-parse HEAD) || commit=unknown; \
-	if ! changes=$$(git status --porcelain -- $(MANIFEST_SOURCES)); then sources=unknown; \
+	@commit=$$(git -c safe.directory='*' rev-parse HEAD) || commit=unknown; \
+	if ! changes=$$(git -c safe.directory='*' status --porcelain -- $(MANIFEST_SOURCES)); then sources=unknown; \
 	elif [ -n "$$changes" ]; then sources="uncommitted changes"; else sources=committed; fi; \
 	{ echo "image: $${IIC_OSIC_TOOLS_VERSION:-unknown}"; \
 	  echo "pdk: $(PDK) $$(cat $(PDK_ROOT)/$(PDK)/COMMIT || echo unknown)"; \

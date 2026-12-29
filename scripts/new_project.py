@@ -76,8 +76,12 @@ class Plan:
 
 # Helpers ----------------------------------------------------------------------------------------
 
+# Without safe.directory git refuses a checkout that another user owns, for example one mounted from Windows
+GIT = ["git", "-c", "safe.directory=*"]
+
+
 def git(*args):
-    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+    r = subprocess.run([*GIT, *args], cwd=ROOT, capture_output=True)
     return r.stdout.decode("utf-8", "replace").strip() if r.returncode == 0 else None
 
 
@@ -215,7 +219,7 @@ def git_checks(args, plan):
 
 def list_files():
     if git("rev-parse", "--is-inside-work-tree") == "true":
-        out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
+        out = subprocess.run([*GIT, "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
         files = [f for f in out.decode("utf-8").split("\0") if f]
     else:
         files = []
