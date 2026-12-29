@@ -229,15 +229,15 @@ sim-chipify-case: ## Replay one case of a finished Chipify run with the datashee
 		echo "ERROR: pass CASE=<n>, the run_id in $(CHIPIFY_DIR)/out/$(DATASHEET)/simulation_results.csv."; \
 		exit 1; \
 	fi; \
-	history=$(abspath $(CHIPIFY_DIR))/out/$(DATASHEET)/history; \
-	csv=$$(ls $$history/run_$(or $(RUN),*).csv 2>/dev/null | tail -n 1); \
+	cd $(CHIPIFY_DIR) || exit 1; \
+	csv=$$(ls out/$(DATASHEET)/history/run_$(or $(RUN),*).csv 2>/dev/null | tail -n 1); \
 	if [ -z "$$csv" ]; then \
-		echo "ERROR: no finished run$(if $(RUN), $(RUN)) in $$history. Run make sim-chipify first."; \
+		echo "ERROR: no finished run$(if $(RUN), $(RUN)) in $(CHIPIFY_DIR)/out/$(DATASHEET)/history. Run make sim-chipify first."; \
 		exit 1; \
 	fi; \
-	run=$${csv%.csv}; \
+	run="$$PWD/$${csv%.csv}"; \
 	set -x; \
-	cd $(CHIPIFY_DIR) && chipify-cli -c $$run.datasheet.yaml --templates-dir $${run}_templates --case $(CASE)
+	chipify-cli -c "$$run.datasheet.yaml" --templates-dir "$${run}_templates" --case $(CASE)
 .PHONY: sim-chipify-case
 
 sim-view-chipify: ## Open the Chipify results in its GUI (needs the VNC/X11 desktop)
