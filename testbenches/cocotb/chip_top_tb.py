@@ -32,12 +32,17 @@ The inverter macros are functional blackboxes in this simulation, so any
 signal that passes through them resolves to X. The tests therefore only
 assert on the counter / bidir / SRAM signal paths.
 
+With AMS=1 the inverter macros run as SPICE netlists in ngspice, coupled to
+the HDL simulation by SpiceBind, and only the test_ams_* tests run. They check
+the paths from pad to pad through both inverters.
+
 bidir_oe[i] is wired to input_PAD[0] inside chip_core, i.e. the bidir pads
 drive counter1_value[7:4] when enable = 1 and switch to high-Z input mode
 when enable = 0.
 """
 
 import os
+import re
 import logging
 from pathlib import Path
 
@@ -55,6 +60,9 @@ scl      = os.getenv("SCL", "sg13g2_stdcell")
 # GL=1 selects the gate-level netlist; anything else (unset, "0", "") stays in RTL mode.
 gl       = os.getenv("GL", "0").strip().lower() in ("1", "true", "yes", "on")
 
+# AMS=1 simulates the inverter macros with ngspice.
+ams      = os.getenv("AMS", "0").strip().lower() in ("1", "true", "yes", "on")
+
 hdl_toplevel = "chip_top"
 
 # Main clock frequency. Matches CLOCK_PERIOD = 20 ns in flow/librelane/config.yaml.
@@ -62,6 +70,18 @@ CPU_CLK_FREQ_MHZ = 50
 
 # Counter wraps from 255 -> 0 (8-bit, default CTR_MAX).
 CTR_MAX = 255
+
+# Macro that AMS=1 replaces by its SPICE netlist, and its instances.
+AMS_MACRO     = "inverter_top"
+AMS_INSTANCES = ["chip_top.i_chip_core.inverter1", "chip_top.i_chip_core.inverter2"]
+# Core supply in V, the VCC of SpiceBind.
+AMS_VDD       = 1.5
+# Largest ngspice time step, which is also the timing error of an output edge.
+AMS_TSTEP     = "1n"
+# End of the ngspice transient, has to lie beyond the end of the last test, since SpiceBind hangs once ngspice is done.
+AMS_TSTOP     = "20u"
+# Settling time of the inverters in ns.
+AMS_SETTLE_NS = 20
 
 
 # ----------------------------------------------------------------------
@@ -274,6 +294,82 @@ async def test_sram_path_alive(dut):
     logger.info("Done!")
 
 
+@cocotb.test(skip=not ams)
+async def test_ams_inverter1(dut):
+    """bidir_PAD[3:0] -> inverter1 -> output_PAD[15:12], driven from outside
+    (enable = 0) and by counter1_value[7:4] (enable = 1)."""
+    await start_up(dut)
+
+    for value in range(16):
+        dut.bidir_PAD.value = LogicArray(value, Range(3, "downto", 0))
+        await Timer(AMS_SETTLE_NS, "ns")
+        got = dut.output_PAD.value[15:12]
+        assert got == LogicArray(~value & 0xF, 4), f"bidir_PAD = {value:04b}: inverter1 drives {got}"
+
+    dut.bidir_PAD.value = LogicArray("ZZZZ", Range(3, "downto", 0))
+    dut.input_PAD.value = 1
+    for _ in range(3):
+        await ClockCycles(dut.clk_PAD, 16)
+        await Timer(AMS_SETTLE_NS - 5, "ns")
+        value = _counter1_msb(dut)
+        got = dut.output_PAD.value[15:12]
+        assert got == LogicArray(~value & 0xF, 4), f"counter1[7:4] = {value:04b}: inverter1 drives {got}"
+
+
+@cocotb.test(skip=not ams)
+async def test_ams_inverter2(dut):
+    """analog_PAD[1:0] -> inverter2 -> analog_PAD[3:2]."""
+    await start_up(dut)
+
+    for value in range(4):
+        dut.analog_PAD.value = LogicArray(f"ZZ{value:02b}", Range(3, "downto", 0))
+        await Timer(AMS_SETTLE_NS, "ns")
+        got = dut.analog_PAD.value[3:2]
+        assert got == LogicArray(~value & 0b11, 2), f"analog_PAD[1:0] = {value:02b}: inverter2 drives {got}"
+
+
+# ----------------------------------------------------------------------
+# AMS
+# ----------------------------------------------------------------------
+
+def write_ams_files(root_path, build_dir, io_model):
+    """Write the Verilog stub of AMS_MACRO, the ngspice deck and the IO cell
+    models of the AMS simulation to build_dir and return their paths."""
+    build_dir.mkdir(exist_ok=True)
+
+    # SpiceBind skips inout ports, so the stub takes the directions from the LEF of the macro.
+    lef  = (root_path / f"macros/inverter/final/lef/{AMS_MACRO}.lef").read_text(encoding="utf-8")
+    pins = dict(re.findall(r"^  PIN (\S+)\n    DIRECTION (INPUT|OUTPUT) ;", lef, re.M))
+    kind = {"INPUT": "input wire", "OUTPUT": "output reg"}
+    stub = build_dir / f"{AMS_MACRO}.v"
+    stub.write_text(f"module {AMS_MACRO} (\n    " + ",\n    ".join(f"{kind[d]} {p}" for p, d in pins.items())
+                    + "\n);\nendmodule\n", encoding="utf-8")
+
+    # An input port drives the source V<port>, an output port reads the node <port>.
+    netlist = Path(os.getenv("AMS_NETLIST") or root_path / f"macros/inverter/netlist/schematic/{AMS_MACRO}_magic.spice").resolve()
+    subckt, ports = re.search(rf"^\.subckt ({AMS_MACRO}\S*) (.*)$", re.sub(r"\n\+", " ", netlist.read_text(encoding="utf-8")), re.M | re.I).groups()
+    supplies = {"VDD": "vdd", "VSS": "0"}
+    lines = ["* ngspice deck of the AMS simulation, written by chip_top_tb.py",
+             ".lib cornerMOSlv.lib mos_tt", ".lib cornerRES.lib res_typ", f".include {netlist}", ".temp 27", f"Vdd vdd 0 {AMS_VDD}"]
+    for inst in AMS_INSTANCES:
+        lines += [f"V{inst}.{p} {inst}.{p} 0 0 external" for p, d in pins.items() if d == "INPUT"]
+        lines += [f"X{inst} " + " ".join(supplies.get(p, f"{inst}.{p}") for p in ports.split()) + f" {subckt}"]
+        lines += [f".save v({inst}.{p})" for p in pins]
+    deck = build_dir / f"{hdl_toplevel}_ams.sp"
+    deck.write_text("\n".join(lines + [f".tran {AMS_TSTEP} {AMS_TSTOP}", ".end"]) + "\n", encoding="utf-8")
+
+    # The ngspice library reads .spiceinit from the run folder, not from SPICE_USERINIT_DIR.
+    # One thread, since the eight of the default stall a circuit this small on a busy machine.
+    spiceinit = (Path(pdk_root) / pdk / "libs.tech/ngspice/.spiceinit").read_text(encoding="utf-8")
+    (build_dir / ".spiceinit").write_text(spiceinit + "\nset num_threads=1\n", encoding="utf-8")
+
+    # The PDK model of the analog pad joins its pins with pairs of assigns, which never leave X.
+    io = build_dir / io_model.name
+    io.write_text(re.sub(r"assign pad = (padres|padbare);\s*assign \1 = pad;", r"tran (pad, \1);",
+                         io_model.read_text(encoding="utf-8")), encoding="utf-8")
+    return stub, deck, io
+
+
 # ----------------------------------------------------------------------
 # Runner
 # ----------------------------------------------------------------------
@@ -326,6 +422,21 @@ def chip_top_runner():
         root_path / "ip/sg13g2_ip__template_name/final/vh/sg13g2_ip__template_name.vh",
     ]
 
+    test_args = []
+    extra_env = {}
+    test_filter = None
+
+    if ams:
+        if gl:
+            raise SystemExit("AMS=1 runs on the RTL only, not with GL=1.")
+        io_model = Path(pdk_root) / pdk / "libs.ref/sg13g2_io/verilog/sg13g2_io.v"
+        stub, deck, io = write_ams_files(root_path, proj_path / "sim_build", io_model)
+        replace = {root_path / "macros/inverter/final/vh/inverter_top.vh": stub, io_model: io}
+        sources = [replace.get(source, source) for source in sources]
+        test_args = ["-M", str(Path(os.environ["TOOLS"]) / "spicebind"), "-m", "spicebind_vpi"]
+        extra_env = {"SPICE_NETLIST": str(deck), "HDL_INSTANCE": ",".join(AMS_INSTANCES), "VCC": str(AMS_VDD)}
+        test_filter = "test_ams_"
+
     build_args = []
 
     if sim == "icarus":
@@ -354,6 +465,9 @@ def chip_top_runner():
         hdl_toplevel=hdl_toplevel,
         test_module="chip_top_tb",
         plusargs=plusargs,
+        test_args=test_args,
+        extra_env=extra_env,
+        test_filter=test_filter,
         waves=True,
     )
 

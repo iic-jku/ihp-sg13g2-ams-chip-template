@@ -187,6 +187,7 @@ help: ## Show this help message
 	@echo 'FILLER defaults to klayout. Sets the fill tool of the LibreLane flow and add-logo-fill (klayout|magic|gdsfill).'
 	@echo 'TB selects the Xschem testbench for sim-gl-xschem (default: <CELL>_tb_tran).'
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
+	@echo 'AMS_NETLIST selects the SPICE netlist of the inverter macro for sim-ams-cocotb (default: $(AMS_NETLIST)).'
 	@echo 'VERSION defaults to $(VERSION). Used by the release target.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
 	@echo 'LEC_NETLIST selects the unpowered netlist for lec (default: $(NET_NL_DIR)/$(TOP).nl.v).'
@@ -229,6 +230,9 @@ TB ?= $(CELL)_tb_tran
 # Plotting script for sim-view-xschem (default: plot_<CELL>)
 # Override with: make <target> SCRIPT=<scriptname>
 SCRIPT ?= plot_$(CELL)
+# SPICE netlist of the inverter macro for sim-ams-cocotb (default: the schematic netlist)
+# Override with: make sim-ams-cocotb AMS_NETLIST=<file>
+AMS_NETLIST ?= $(MACROS_DIR)/inverter/netlist/schematic/inverter_top_magic.spice
 
 sim-rtl-cocotb: ## Run RTL simulation of CELL cell with cocotb (usage: make sim-rtl-cocotb [CELL=<cellname>])
 	cd $(COCOTB_DIR) && python3 $(CELL)_tb.py
@@ -237,6 +241,10 @@ sim-rtl-cocotb: ## Run RTL simulation of CELL cell with cocotb (usage: make sim-
 sim-gl-cocotb: ## Run gate-level simulation of CELL cell with cocotb (usage: make sim-gl-cocotb [CELL=<cellname>])
 	cd $(COCOTB_DIR) && GL=1 python3 $(CELL)_tb.py
 .PHONY: sim-gl-cocotb
+
+sim-ams-cocotb: ## Run RTL simulation of the chip with cocotb and the inverter macros in ngspice (usage: make sim-ams-cocotb [AMS_NETLIST=<file>])
+	cd $(COCOTB_DIR) && AMS=1 AMS_NETLIST=$(abspath $(AMS_NETLIST)) python3 $(TOP)_tb.py
+.PHONY: sim-ams-cocotb
 
 # Inputs of sim-gl-power-cocotb at DEFAULT_CORNER of flow/librelane/config.yaml (nom_typ_1p50V_25C): the Liberty files that LibreLane reads for the standard cells, the IO cells and the SRAM, the netlists of the macros with a netlist and of the chip, the SPEF of each such macro by cell name, and the chip SPEF and SDC of copy-netlist
 POWER_LIBS := \
@@ -292,8 +300,9 @@ sim-view-xschem: ## Plot Xschem simulation results (usage: make sim-view-xschem 
 	SHOW_PLOTS=1 python3 $(SIM_PLOT_DIR)/$(SCRIPT).py
 .PHONY: sim-view-xschem
 
-sim-all: ## Simulate the chip (RTL/GL cocotb + GL cocotb power + GL Xschem)
+sim-all: ## Simulate the chip (RTL/AMS/GL cocotb + GL cocotb power + GL Xschem)
 	$(MAKE) sim-rtl-cocotb
+	$(MAKE) sim-ams-cocotb
 	$(MAKE) sim-gl-cocotb
 	$(MAKE) sim-gl-power-cocotb
 	$(MAKE) sim-gl-xschem
@@ -781,6 +790,7 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) build-rfpad
 	$(MAKE) -C $(IP_DIR)/sg13g2_ip__jku all
 	$(MAKE) lint-verilog
+	$(MAKE) sim-ams-cocotb
 # 	librelane-nodrc: full RTL-to-GDS. DRC is skipped for runtime.
 	$(MAKE) librelane-nodrc
 # 	gdscheck and KLayout DRC of the chip GDS this run built, so that a PDK or tool update that breaks the routing, the fill or a rule deck fails the regression.
