@@ -292,8 +292,8 @@ lef: ## Export LEF from the TOP cell layout using Magic
 		magic -dnull -noconsole \
 		-rcfile $(PDK_ROOT)/$(PDK)/libs.tech/magic/ihp-sg13g2.magicrc
 # Magic exits 0 when the GDS or a pin is missing
-	@for p in $(LEF_INPUTS) $(LEF_OUTPUTS); do grep -qxF "  PIN $$p" $(LEF_DIR)/$(TOP).lef || { echo "ERROR: $(TOP).lef has no pin $$p"; exit 1; }; done
-	@awk '/^  PIN / {p = $$2} /^    (DIRECTION|USE POWER|USE GROUND) / {p = ""} /^  END / && p {print "ERROR: pin " p " has no direction and no supply use, list it in LEF_INPUTS or LEF_OUTPUTS"; e = 1} END {exit e}' $(LEF_DIR)/$(TOP).lef
+	@set -f; for p in $(LEF_INPUTS) $(LEF_OUTPUTS); do grep -qxF "  PIN $$p" $(LEF_DIR)/$(TOP).lef || { echo "ERROR: $(TOP).lef has no pin $$p"; exit 1; }; done
+	@awk '/^  PIN / {p = $$2; n++} /^    (DIRECTION|USE POWER|USE GROUND) / {p = ""} /^  END / && p {print "ERROR: pin " p " has no direction and no supply use, list it in LEF_INPUTS or LEF_OUTPUTS"; e = 1} END {if (!n) {print "ERROR: $(TOP).lef has no pins"; e = 1} exit e}' $(LEF_DIR)/$(TOP).lef
 .PHONY: lef
 # ================================================================================================
 
