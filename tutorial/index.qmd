@@ -3358,7 +3358,7 @@ Building on @sec-exercise1 and @sec-exercise3, swap `inverter2` for the ring osc
 6. Update the placement coordinates in the `MACROS` block of [`config.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml). Keep the [`doc/floorplan.md`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/floorplan.md) constraints in mind, namely stay in the core, no overlaps, and respect the routing-grid alignment of inverter-like macros (`X` a multiple of 0.48 µm, `Y` a multiple of 0.42 µm).
 7. Update the PAD lists (`PAD_WEST`, `PAD_NORTH`, `PAD_SOUTH`, `PAD_EAST`) in [`config.yaml`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/config.yaml) to match the new pinout.
 8. Update [`pdn_cfg.tcl`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/flow/librelane/pdn_cfg.tcl) so that the new macros are covered by the correct PDN grid (default for digital, `inverter_top`-style for analog).
-9. Rebuild the chip from scratch with `make build-all`, then verify with `make klayout-drc-regular` and `make gdscheck-drc-regular`.
+9. Rebuild the chip from scratch with `make build-all`, then verify with `make klayout-drc-minimum` and `make gdscheck-drc-regular`, as `make all` does.
 
 ## Exercise 5: Update the Bondplan Configuration {#sec-exercise5}
 
