@@ -548,11 +548,11 @@ In the other cocotb runs the inverter macros are empty stubs, so their outputs s
 
 - `inverter_top.v`, a stub with `input` and `output` ports, because SpiceBind skips the `inout` ports of `macros/inverter/final/vh/inverter_top.vh`. The directions come from the LEF of the macro.
 - `chip_top_ams.sp`, the ngspice deck with both instances.
-- `sg13g2_io.v`, the IO cell models of the PDK with `tran` switches in `sg13g2_IOPadAnalog`. The PDK model joins `pad`, `padres` and `padbare` with pairs of assignments that pass no value from one pin to another in Icarus Verilog.
+- `sg13g2_io.v`, the IO cell models of the PDK with `tran` switches in `sg13g2_IOPadAnalog`. The PDK model joins `pad`, `padres` and `padbare` with pairs of assignments that do not follow a change of value in Icarus Verilog.
 - `.spiceinit`, the ngspice start-up file of the PDK, limited to one thread. SpiceBind loads ngspice as a library, which reads this file only from the folder it runs in.
 
 > [!NOTE]
-> The run checks the function, not the timing. The largest ngspice step (`AMS_TSTEP`, 1 ns) hides the inverter delay of about 0.1 ns. With 10 ps the delay is within 0.05 ns of a plain ngspice run, but the simulation takes minutes instead of seconds.
+> The run checks the function, not the timing. The largest ngspice step (`AMS_TSTEP`, 1 ns) hides the inverter delay of about 0.1 ns. With 10 ps the delay is within 0.05 ns of a plain ngspice run, but the simulation takes minutes instead of seconds. A test ends with `Timeout` and a traceback after 10 minutes of wall clock time (`AMS_TIMEOUT_S`), since a stuck SpiceBind run never ends by itself. The KLayout PEX netlist of the macro is about 60 times longer than the Magic one and runs into this limit.
 
 To run the gate-level (GL) simulation with cocotb, use:
 

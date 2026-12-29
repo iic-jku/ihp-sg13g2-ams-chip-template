@@ -348,7 +348,7 @@ def write_ams_files(root_path, build_dir, io_model):
     netlist = Path(os.getenv("AMS_NETLIST") or macro_dir / f"netlist/schematic/{AMS_MACRO}_magic.spice").resolve()
     for file in (lef, netlist):
         if not file.is_file():
-            raise SystemExit(f"No {file} found. Build the macro in {AMS_MACRO_DIR} first.")
+            raise SystemExit(f"No {file} found. Build the macro in {AMS_MACRO_DIR} first, or check AMS_NETLIST.")
     build_dir.mkdir(exist_ok=True)
 
     # SpiceBind skips inout ports, so the stub takes the directions from the LEF of the macro.
@@ -363,7 +363,7 @@ def write_ams_files(root_path, build_dir, io_model):
     spice = re.sub(r"\n\+", " ", netlist.read_text(encoding="utf-8"))
     match = re.search(rf"^\.subckt ({AMS_MACRO}(?:_pex)?) (.*)$", spice, re.M | re.I)
     if not match or set(match[2].split()) != {*pins, *supplies}:
-        raise SystemExit(f"{netlist} needs a subcircuit {AMS_MACRO} or {AMS_MACRO}_pex with the ports {' '.join([*pins, *supplies])}.")
+        raise SystemExit(f"{netlist} needs a subcircuit {AMS_MACRO} or {AMS_MACRO}_pex with the ports {' '.join([*pins, *supplies])}, the INPUT and OUTPUT pins of {lef.name} and the supplies.")
     subckt, ports = match.groups()
     lines = ["* ngspice deck of the AMS simulation, written by chip_top_tb.py",
              ".lib cornerMOSlv.lib mos_tt", ".lib cornerRES.lib res_typ", f".include {netlist}", ".temp 27", f"Vdd vdd 0 {AMS_VDD}"]
@@ -379,7 +379,7 @@ def write_ams_files(root_path, build_dir, io_model):
     spiceinit = (Path(pdk_root) / pdk / "libs.tech/ngspice/.spiceinit").read_text(encoding="utf-8")
     (build_dir / ".spiceinit").write_text(spiceinit + "\nset num_threads=1\n", encoding="utf-8")
 
-    # The PDK model of the analog pad joins its pins with pairs of assigns, which pass no value from one pin to another.
+    # The PDK model of the analog pad joins its pins with pairs of assigns, which do not follow a change of value.
     io = build_dir / io_model.name
     io.write_text(re.sub(r"assign pad = (padres|padbare);\s*assign \1 = pad;", r"tran (pad, \1);",
                          io_model.read_text(encoding="utf-8")), encoding="utf-8")
