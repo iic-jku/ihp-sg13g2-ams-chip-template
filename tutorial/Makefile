@@ -18,8 +18,9 @@ fig-pdf: ## Convert the figure SVGs of every subfolder to PDF next to them, for 
 
 clean: ## Delete the rendered tutorial and the generated figure PDFs
 	rm -rf .quarto _site index.pdf
-# Only what git lists as untracked, so that nothing is deleted when git fails
-	git -c safe.directory='*' ls-files -z --others -- 'fig/*.pdf' | xargs -0 -r rm -f
+# Only what git lists as untracked, so that nothing is deleted when git fails.
+# Without a .git here, git would answer for a repository around this folder.
+	[ ! -e ../.git ] || git -c safe.directory='*' ls-files -z --others -- 'fig/*.pdf' | xargs -0 -r rm -f
 .PHONY: clean
 
 # Extra options for the sak-open.py file browser (e.g. --all to include build outputs)
