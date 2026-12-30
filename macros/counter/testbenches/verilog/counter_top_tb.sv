@@ -32,11 +32,11 @@ module counter_top_tb;
   always #(CLK_PERIOD_NS / 2) clock = ~clock;
   /* verilator lint_on STMTDLY */
 
-  // Reference model, compared with the DUT at every rising edge,
-  // half a cycle away from the input changes
+  // Reference model, compared with the DUT at every rising edge from the first
+  // reset on, half a cycle away from the input changes
   logic [CTR_BW-1:0] expected;
   always @(posedge clock) begin
-    if (counter_value !== expected)
+    if (!$isunknown(expected) && counter_value !== expected)
       $fatal(1, "FAIL: counter is %0d, expected %0d", counter_value, expected);
     if (!reset_n)    expected <= '0;
     else if (enable) expected <= (expected == CTR_MAX) ? '0 : expected + 1'b1;
@@ -69,14 +69,18 @@ module counter_top_tb;
     // Disabled hold check
     #(5 * CLK_PERIOD_NS);
 
-    // Re-enable, reset while enabled, run another batch
+    // Re-enable, reset while enabled, count to the maximum
     enable = 1'b1;
     #(10 * CLK_PERIOD_NS);
     reset_n = 1'b0;
     #(2 * CLK_PERIOD_NS);
     reset_n = 1'b1;
-    #(3 * CLK_PERIOD_NS);
+    #(CTR_MAX * CLK_PERIOD_NS);
+
+    // Hold the maximum, reset while disabled
     enable = 1'b0;
+    #(5 * CLK_PERIOD_NS);
+    reset_n = 1'b0;
     #(2 * CLK_PERIOD_NS);
 
     $display("PASS: simulation complete.");
