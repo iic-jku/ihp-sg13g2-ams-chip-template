@@ -363,7 +363,7 @@ make sim-chipify-case CASE=3 DATASHEET=inverter_corners    # another datasheet
 make sim-chipify-case CASE=72 RUN=20261229_140511          # an earlier run in <datasheet>/history/
 ```
 
-The target uses the datasheet and the netlists that Chipify archived with the run, so the case comes back after an edit of the schematic or the datasheet. The seed alone does not bring it back: Ngspice draws the mismatch in the order of the netlist, so in a netlist with another device order a device gets the draw of another one. The PDK models and extracted netlists are not archived, so replay a case with the PDK of its run. The target prints the measurements with their verdicts and succeeds also when the case misses a limit. The netlists, logs and waveforms go to `out/debug/run_<timestamp>.datasheet/case_<run_id>/`.
+The target uses the datasheet and the netlists that Chipify archived with the run, so the case comes back after an edit of the schematic or the datasheet. The seed alone does not bring it back: Ngspice draws the mismatch in the order of the netlist, so in a netlist with another device order a device gets the draw of another one. The PDK models and extracted netlists are not archived, so replay a case with the PDK of its run. The target prints the measurements with their verdicts and succeeds also when the case misses a limit. The netlists, logs and waveforms go to `out/<datasheet>/debug/run_<timestamp>.datasheet/case_<run_id>/`.
 
 To run a part of the sweep, call Chipify in its folder:
 

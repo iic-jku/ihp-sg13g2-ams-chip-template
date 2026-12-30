@@ -1481,7 +1481,7 @@ The ac testbench biases the input at $V_\mathrm{DD}/2$, so the shifted threshold
 
 ![Distribution of $A_\mathrm{ol}$ over 200 mismatch seeds, from the Chipify report.](fig/inverter_top/chipify_Adc_ol_dB_mm.svg){#fig-inverter-chipify-mm width=75%}
 
-To find out what happened in one case, replay it alone with its number, the `run_id` in `simulation_results.csv`. The cases count from 0 and the seeds from 1, so the lowest gain, at seed 73, is case 72. Chipify then keeps its netlists, logs and waveforms in `out/debug/`:
+To find out what happened in one case, replay it alone with its number, the `run_id` in `simulation_results.csv`. The cases count from 0 and the seeds from 1, so the lowest gain, at seed 73, is case 72. Chipify then keeps its netlists, logs and waveforms in `out/inverter_mismatch/debug/`:
 
 ```sh
 cd macros/inverter

@@ -237,7 +237,7 @@ sim-chipify-case: ## Replay one case of a finished Chipify run with the datashee
 	fi; \
 	run="$$PWD/$${csv%.csv}"; \
 	set -x; \
-	chipify-cli -c "$$run.datasheet.yaml" --templates-dir "$${run}_templates" --case $(CASE)
+	chipify-cli -c "$$run.datasheet.yaml" --templates-dir "$${run}_templates" --out "$$PWD/out/$(DATASHEET)" --case $(CASE)
 .PHONY: sim-chipify-case
 
 sim-view-chipify: ## Open the Chipify results in its GUI (needs the VNC/X11 desktop)
