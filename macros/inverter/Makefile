@@ -154,7 +154,7 @@ help: ## Show this help message
 	@echo 'EV_PRECISION defaults to 5 significant digits for xschem ev function.'
 	@echo 'TB selects the Xschem testbench for sim-xschem (default: <CELL>_tb_tran).'
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
-	@echo 'CASE is the case that sim-chipify-case replays, the run_id in simulation_results.csv. DATASHEET (default: inverter_mismatch) and RUN (default: the newest) select its run.'
+	@echo 'CASE is the case that sim-chipify-case replays, the run_id in simulation_results.csv. DATASHEET (default: inverter_mismatch) and RUN (default: the newest finished sim-chipify run) select its run.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
 	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help and clean aborts if $$PDK differs.'
 .PHONY: help

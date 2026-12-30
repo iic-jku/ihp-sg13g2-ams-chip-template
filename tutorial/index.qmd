@@ -1488,7 +1488,7 @@ cd macros/inverter
 make sim-chipify-case CASE=72
 ```
 
-The target takes the newest run of the mismatch datasheet, or the one you name with `DATASHEET` and `RUN`, and simulates the netlists archived with it. The PDK models and extracted netlists are not archived. The seed alone does not bring a mismatch case back after an edit of the schematic: Ngspice draws the mismatch in the order of the netlist, so in a netlist with another device order a device gets the draw of another one.
+The target takes the newest finished `make sim-chipify` run of the mismatch datasheet, or the one you name with `DATASHEET` and `RUN`, and simulates the netlists archived with it. The PDK models, extracted netlists and `settings.json` are not archived. The seed alone does not bring a mismatch case back after an edit of the schematic: Ngspice draws the mismatch in the order of the netlist, so in a netlist with another device order a device gets the draw of another one.
 
 ### Chipify or CACE? {#sec-chipify-cace}
 
