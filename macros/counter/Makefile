@@ -205,8 +205,7 @@ SIM ?= icarus
 
 sim-rtl-verilog: ## Run RTL simulation of CELL cell with Icarus Verilog (usage: make sim-rtl-verilog [CELL=<cellname>])
 	iverilog -g2012 -DSIM -o $(VERILOG_TB_DIR)/test_$(CELL) $(_SIM_SRCS) $(VERILOG_TB_DIR)/$(CELL)_tb.$(_TB_EXT)
-	cd $(VERILOG_TB_DIR) && vvp test_$(CELL)
-	rm -f $(VERILOG_TB_DIR)/test_$(CELL)
+	cd $(VERILOG_TB_DIR) && { vvp test_$(CELL); rc=$$?; rm -f test_$(CELL); exit $$rc; }
 .PHONY: sim-rtl-verilog
 
 sim-view-verilog: ## View CELL cell Verilog simulation waveforms (usage: make sim-view-verilog [CELL=<cellname>] [WAVEFORM_VIEWER=<gtkwave|surfer>])
