@@ -175,23 +175,19 @@ set wr_vecnames
 set wr_singlescale
 wrdata ../plot_simulations/data/@schname\\\\.txt clock enable reset_n b0 b1 b2 b3 b4 b5 b6 b7
 
-* Check 3/4 cycle after rising edges, away from input changes and falling edges.
-* The counter reaches 3 before enable falls, holds it while enable is low, then counts once per cycle.
-* A failed meas leaves the -1 and fails the check.
+* Compare the count with the expected value late in every clock cycle, when the outputs have settled.
+* It is 3 while enable is low, then counts on, wraps after 255, and is 0 from the reset in cycle 402 on.
+* Without waveforms emax keeps its start value, and a run that ends early fails on tend.
+let emax = 1e9
+let tend = 0
 let count = (v(b0) + 2*v(b1) + 4*v(b2) + 8*v(b3) + 16*v(b4) + 32*v(b5) + 64*v(b6) + 128*v(b7)) / 1.5
-let c10 = -1
-let c50 = -1
-let c150 = -1
-let c200 = -1
-let t10 = 10.75*tstep
-let t50 = 50.75*tstep
-let t150 = 150.75*tstep
-let t200 = 200.75*tstep
-meas tran c10 find count at=$&t10
-meas tran c50 find count at=$&t50
-meas tran c150 find count at=$&t150
-meas tran c200 find count at=$&t200
-if abs(c10 - 3) > 0.5 | abs(c50 - 3) > 0.5 | abs(c150 - 99) > 0.5 | abs(c200 - 149) > 0.5
+let cyc = floor(time/tstep)
+let phase = time/tstep - cyc
+let n = (cyc lt 4)*(cyc - 1) + (cyc ge 4)*3 + (cyc gt 54)*(cyc - 54)
+let expected = (cyc lt 402)*(n - 256*floor(n/256))
+let emax = vecmax((cyc ge 1)*(phase gt 0.6)*(phase lt 0.95)*abs(count - expected))
+let tend = vecmax(time)
+if emax > 0.5 | tend < 0.99*tstop
   echo ERROR: counter_top_rtl does not count as expected
   if $?batchmode
     quit 1
