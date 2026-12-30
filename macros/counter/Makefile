@@ -412,9 +412,15 @@ copy-reports: ## Copy yosys, antenna, STA, power, IR-drop, DRC, LVS and manufact
 	cp $(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.csv $(REPORT_DIR)/metrics.csv
 .PHONY: copy-reports
 
-run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times) in verification/run_summary.txt with sak-run-summary.py, fails on a finding
+# The pins above the maximum slew and capacitance in the worst corner. LibreLane and sak-run-summary.py do not fail on them, so the summary only shows the counts.
+_ELECTRICAL_COUNTS := "Warnings (worst corner): max_slew \(.design__max_slew_violation__count // "-"), max_cap \(.design__max_cap_violation__count // "-")"
+
+run-summary: ## Summarize the last LibreLane run (timing, checks, area, step run times, max slew and max cap counts) in verification/run_summary.txt with sak-run-summary.py, fails on a finding
 	mkdir -p $(REPORT_DIR)/
-	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; cat $(REPORT_DIR)/run_summary.txt; exit $$status
+	sak-run-summary.py --max 0 $(LIBRELANE_DIR)/runs/${RUN_TAG} > $(REPORT_DIR)/run_summary.txt; status=$$?; \
+	metrics=$(LIBRELANE_DIR)/runs/${RUN_TAG}/final/metrics.json; \
+	if [ -f "$$metrics" ]; then jq -r '$(_ELECTRICAL_COUNTS)' "$$metrics" >> $(REPORT_DIR)/run_summary.txt; fi; \
+	cat $(REPORT_DIR)/run_summary.txt; exit $$status
 .PHONY: run-summary
 
 copy-final: ## Copy final output gds, lef, lib, nl, pnl, sdc, sdf, spef, and vh folders from the last LibreLane run to final/
