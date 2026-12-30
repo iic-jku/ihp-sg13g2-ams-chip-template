@@ -552,7 +552,7 @@ In the other cocotb runs the inverter macros are empty stubs, so their outputs s
 - `.spiceinit`, the ngspice start-up file of the PDK, limited to one thread. SpiceBind loads ngspice as a library, which reads this file only from the folder it runs in.
 
 > [!NOTE]
-> The run checks the function, not the timing. The largest ngspice step (`AMS_TSTEP`, 1 ns) hides the inverter delay of about 0.1 ns. With 10 ps the delay is within 0.05 ns of a plain ngspice run, but the simulation takes minutes instead of seconds. A test ends with `Timeout` and a traceback after 10 minutes of wall clock time (`AMS_TIMEOUT_S`), since a stuck SpiceBind run never ends by itself. The KLayout PEX netlist of the macro is about 60 times longer than the Magic one and runs into this limit.
+> The run checks the function, not the timing. The largest ngspice step (`AMS_TSTEP`, 1 ns) hides the inverter delay of about 0.1 ns. With 10 ps the delay is within 0.05 ns of a plain ngspice run, but the simulation takes minutes instead of seconds. A test that still runs after 10 minutes of wall clock time (`AMS_TIMEOUT_S`) ends with `Timeout` and a traceback, since a stuck SpiceBind run never ends by itself. The KLayout PEX netlist of the macro is about 60 times longer than the Magic one and runs into this limit.
 
 To run the gate-level (GL) simulation with cocotb, use:
 

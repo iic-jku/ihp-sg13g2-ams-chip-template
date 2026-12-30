@@ -80,8 +80,9 @@ AMS_INSTANCES = ["chip_top.i_chip_core.inverter1", "chip_top.i_chip_core.inverte
 AMS_VDD       = 1.5
 # Largest ngspice time step, about the timing error of an output edge.
 AMS_TSTEP     = "1n"
-# End of the ngspice transient in s, far beyond any test, since SpiceBind hangs once ngspice is done.
-AMS_TSTOP     = "1"
+# End of the ngspice transient, far beyond any test, since SpiceBind hangs once ngspice is done.
+# With 1 s ngspice warns that it needs 127 GB of memory.
+AMS_TSTOP     = "10m"
 # Settling time of the inverters in ns.
 AMS_SETTLE_NS = 20
 # Wall clock limit of a test in s, since SpiceBind also hangs when ngspice does not converge.
@@ -314,11 +315,11 @@ async def test_ams_inverter1(dut):
 
     dut.bidir_PAD.value = LogicArray("ZZZZ", Range(3, "downto", 0))
     dut.input_PAD.value = 1
-    # 80 clocks advance counter1[7:4] by 5, so two rounds drive every bit to 0 and to 1.
-    for _ in range(2):
+    # 80 clocks advance counter1[7:4] by 5, so the two values drive every bit to 0 and to 1.
+    for value in (5, 10):
         await ClockCycles(dut.clk_PAD, 80)
         await FallingEdge(dut.clk_PAD)
-        value = _counter1_msb(dut)
+        assert _counter1_msb(dut) == value, f"counter1[7:4]: expected {value}, got {_counter1_msb(dut)}"
         got = dut.output_PAD.value[15:12]
         assert got == LogicArray(~value & 0xF, 4), f"counter1[7:4] = {value:04b}: inverter1 drives {got}"
 
@@ -363,10 +364,12 @@ def write_ams_files(root_path, build_dir, io_model):
     spice = re.sub(r"\n\+", " ", netlist.read_text(encoding="utf-8"))
     match = re.search(rf"^\.subckt ({AMS_MACRO}(?:_pex)?) (.*)$", spice, re.M | re.I)
     if not match or set(match[2].split()) != {*pins, *supplies}:
-        raise SystemExit(f"{netlist} needs a subcircuit {AMS_MACRO} or {AMS_MACRO}_pex with the ports {' '.join([*pins, *supplies])}, the INPUT and OUTPUT pins of {lef.name} and the supplies.")
+        raise SystemExit(f"{netlist} needs a subcircuit {AMS_MACRO} or {AMS_MACRO}_pex with the ports "
+                         f"{' '.join([*pins, *supplies])}, the INPUT and OUTPUT pins of {lef.name} and the supplies.")
     subckt, ports = match.groups()
     lines = ["* ngspice deck of the AMS simulation, written by chip_top_tb.py",
-             ".lib cornerMOSlv.lib mos_tt", ".lib cornerRES.lib res_typ", f".include {netlist}", ".temp 27", f"Vdd vdd 0 {AMS_VDD}"]
+             ".lib cornerMOSlv.lib mos_tt", ".lib cornerRES.lib res_typ",
+             f".include {netlist}", ".temp 27", f"Vdd vdd 0 {AMS_VDD}"]
     for inst in AMS_INSTANCES:
         lines += [f"V{inst}.{p} {inst}.{p} 0 0 external" for p, d in pins.items() if d == "INPUT"]
         lines += [f"X{inst} " + " ".join(supplies.get(p, f"{inst}.{p}") for p in ports.split()) + f" {subckt}"]
