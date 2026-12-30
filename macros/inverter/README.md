@@ -410,7 +410,7 @@ The chip flow derives the bounding box of every macro from this layer: Magic map
 
 ### Export LEF
 
-Exports a LEF file (`final/lef/<TOP>.lef`) from the top-level layout GDS in `layout/` using Magic with the `-hide` option. It also sets the direction of the signal pins, because the GDS carries no port attributes and the chip flow takes a pin without a direction for a signal input:
+Exports a LEF file (`final/lef/<TOP>.lef`) from the top-level layout GDS in `layout/` using Magic with the `-hide` option. It also sets the direction of the signal pins listed in `LEF_INPUTS` and `LEF_OUTPUTS` of the `Makefile` and the supply use of the pins in `LEF_POWER` and `LEF_GROUND`, because the GDS carries no port attributes and the chip flow takes a pin without a direction for a signal input. The target fails when a listed pin is not in the LEF, or when a pin of the LEF has neither a direction nor a supply use. Magic marks `VDD` and `VSS` as supplies by their names, also when they are not listed. A bidirectional pin needs its own Magic command before `lef write`, for example `port vref class bidirectional`:
 
 ```sh
 make lef

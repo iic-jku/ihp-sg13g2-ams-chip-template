@@ -274,6 +274,12 @@ check-boundary: ## Check that the TOP cell layout carries the PR boundary box on
 
 
 # LEF Target
+# Pins of the TOP cell by direction and supply use
+LEF_INPUTS  := vin1 vin2 vin3 vin4
+LEF_OUTPUTS := vout1 vout2 vout3 vout4
+LEF_POWER   := VDD
+LEF_GROUND  := VSS
+
 lef: ## Export LEF from the TOP cell layout using Magic
 	rm -rf $(LEF_DIR)
 	mkdir -p $(LEF_DIR)
@@ -281,11 +287,17 @@ lef: ## Export LEF from the TOP cell layout using Magic
 	printf '%s\n' \
 		'gds read $(LAY_DIR)/$(TOP).gds' \
 		'load $(TOP)' \
-		'foreach p {vin1 vin2 vin3 vin4} {goto $$p; port class input}' \
-		'foreach p {vout1 vout2 vout3 vout4} {goto $$p; port class output}' \
+		'select top cell' \
+		'foreach p {$(LEF_INPUTS)} {port $$p class input}' \
+		'foreach p {$(LEF_OUTPUTS)} {port $$p class output}' \
+		'foreach p {$(LEF_POWER)} {port $$p use power}' \
+		'foreach p {$(LEF_GROUND)} {port $$p use ground}' \
 		'lef write $(LEF_DIR)/$(TOP).lef -hide -pinonly 2um' | \
 		magic -dnull -noconsole \
 		-rcfile $(PDK_ROOT)/$(PDK)/libs.tech/magic/ihp-sg13g2.magicrc
+# Magic exits 0 when the GDS or a pin is missing
+	@set -f; for p in $(LEF_INPUTS) $(LEF_OUTPUTS) $(LEF_POWER) $(LEF_GROUND); do grep -qxF "  PIN $$p" $(LEF_DIR)/$(TOP).lef || { echo "ERROR: $(TOP).lef has no pin $$p"; exit 1; }; done
+	@awk '/^  PIN / {p = $$2; n++} /^    (DIRECTION|USE POWER|USE GROUND) / {p = ""} /^  END / && p {print "ERROR: pin " p " has no direction and no supply use, list it in LEF_INPUTS, LEF_OUTPUTS, LEF_POWER or LEF_GROUND, for a bidirectional pin see the README"; e = 1} END {if (!n) {print "ERROR: $(TOP).lef has no pins"; e = 1} exit e}' $(LEF_DIR)/$(TOP).lef
 .PHONY: lef
 # ================================================================================================
 
