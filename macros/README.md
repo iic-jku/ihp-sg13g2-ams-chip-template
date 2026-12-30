@@ -123,7 +123,7 @@ There is no central macro list. A new macro is added in these places, all relati
 6. `flow/eqy/chip_top.eqy`: the stub of the macro (`macros/<NAME>/final/vh/<TOP>.vh`) in the `read_verilog -lib` lines of both sides, and its cell in the `expose -evert` lines of both sides.
 7. `schematic/xschem/xschemrc`: a `source` line for the `xschemrc` of the new macro, without it the symbols of the macro do not resolve at the chip top-level.
 8. `schematic/xschem/chip_top.sch`: place the symbol of the macro.
-9. `testbenches/cocotb/chip_top_tb.py`: the `sources` list names the netlist or RTL and the stub of every macro.
+9. `testbenches/cocotb/chip_top_tb.py`: the `sources` list names the netlist or RTL and the stub of every macro. `AMS_MACRO_DIR`, `AMS_MACRO` and `AMS_INSTANCES` name the analog macro that `make sim-ams-cocotb` simulates in ngspice, and the tests `test_ams_*` check it. The target takes one macro with any number of instances. Its signal pins need the direction `INPUT` or `OUTPUT` in the LEF and names without an index, its supplies are `VDD` and `VSS`, and the ngspice deck loads only the models of the LV MOS and the resistors. A chip without such a macro deletes the `sim-ams-cocotb` lines of `sim-all` and `regression` in the `Makefile`.
 10. `flow/current_density/chip_top.yaml`: a `views` entry with the current view `../../macros/<NAME>/final/current/<NAME>_top.yaml`, so that `make check-current-density` counts the currents of the macro's pins.
 11. The documentation: [doc/floorplan.md](../doc/floorplan.md), [doc/specifications.md](../doc/specifications.md), [doc/pinout.md](../doc/pinout.md) when pins change, and the top-level `README.md`.
 

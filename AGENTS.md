@@ -45,7 +45,8 @@ make add-logo-fill FILLER=gdsfill  # redo only logo and fill on the last LibreLa
 make lint-verilog                  # Verilator lint of the chip RTL against the IO cells, the SRAM model and the macro stubs
 make lec                           # EQY proof of the chip netlist against the RTL (macros, SRAM, IO cells as black boxes)
 make sim-rtl-cocotb                # chip RTL simulation (cocotb on Icarus Verilog)
-make sim-all                       # RTL and gate-level cocotb, gate-level power, gate-level Xschem/ngspice
+make sim-ams-cocotb                # chip RTL simulation with the inverter macros in ngspice (SpiceBind)
+make sim-all                       # RTL, AMS and gate-level cocotb, gate-level power, gate-level Xschem/ngspice
 make sim-gl-power-cocotb           # OpenSTA power of the chip from the gate-level cocotb waveform
 make klayout-drc-regular           # full KLayout DRC of layout/chip_top_logo_fill.gds.gz
 make klayout-lvs CELL=<cell>       # top-level KLayout LVS of layout/<cell>.gds.gz (chip_top or chip_top_logo_fill)
@@ -72,7 +73,7 @@ make -C macros/inverter all                 # KLayout DRC/LVS/PEX, gdscheck DRC,
 - Start with the narrowest target: lint and RTL simulation before any LibreLane run. CI allows `make regression` up to 360 minutes.
 - `make all` and the `build-*` and `copy-*` targets overwrite committed outputs. Check `git status` afterwards and commit outputs only when they belong to the change.
 - The Xschem targets netlist in batch mode and run `ngspice -b`, so `plot` commands in a testbench `.control` block do nothing. Testbenches write results with `wrdata` to `testbenches/xschem/plot_simulations/data/`, and `sim-view-xschem` plots them.
-- The top-level `sim-gl-xschem` includes `macros/counter/netlist/xspice/counter_top.xspice` (template), which `clean-all` deletes. Run `make build-counter` before it.
+- The top-level `sim-gl-xschem` includes `macros/counter/netlist/xspice/counter_top.xspice` (template), which `clean-all` deletes. Run `make build-counter` before it. `sim-ams-cocotb` reads the LEF and the schematic netlist of `macros/inverter/` (template), which `clean-all` deletes too, so run `make build-inverter` before it.
 - `klayout-pex` runs the 2.5D engine of `kpex` through `sak-pex.sh -k`, which the image ships from `2026.11` on (with kpex 0.10.0). A full-RC extraction of the small `inverter_top` takes about 2 min where Magic takes seconds, so use `magic-pex` for a quick netlist.
 - `check-current-density` reads the current views `macros/<name>/final/current/<top>.yaml` (`make current-view` in the macro). A view records a digest of the macro's GDS, so after a layout change the chip check stops on it as stale until the macro's `current-view` runs again. A macro checked on its own runs only the floor and the screen, since the currents of its devices are not known, so a net that needs a solve stays unresolved there.
 - `build-top` runs `librelane-nodrc` on purpose: the flow's KLayout DRC trips on IHP's `metal1_pin_offgrid` rule on the pad ring (IHP-Open-PDK#683). The flow also leaves out its density check, since its own GDS carries no fill. Run DRC separately with `magic-drc`, `klayout-drc-minimum`, `klayout-drc-regular` or the matching `gdscheck-drc-*` targets. `DRC_JOBS=<n>` caps the KLayout processes and sets the gdscheck threads (default 4 and every CPU). More than 4 only pays off for the full chip on a server.

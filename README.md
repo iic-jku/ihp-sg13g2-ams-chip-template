@@ -403,7 +403,7 @@ At the top level, `make all` runs nine steps in this order:
 5. `klayout-drc-minimum` and `gdscheck-drc-regular` run the DRC of the final `chip_top_logo_fill` GDS. A violation stops `make all` (see [Design Rule Check (DRC)](#design-rule-check-drc)). `klayout-drc-regular`, the sign-off deck, also runs the advisory recommended rules, which the chip fails where IHP's bondpad PCell meets its IO cells, so run it on its own before a tapeout and review its items. `magic-drc` is left out until its findings are resolved, and it takes about a day on the chip.
 6. `check-via-redundancy` reports the single cuts whose failure opens a net, and `check-current-density` checks the DC current of the wires and vias against the PDK limits, which stops `make all` above a limit (see [Via Redundancy and Current Density](#via-redundancy-and-current-density)).
 7. `klayout-lvs` and `magic-lvs` run the top-level LVS on the final `chip_top_logo_fill` GDS at transistor level, pad names included (see [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs)). A mismatch stops `make all`.
-8. `sim-all` runs the top-level RTL and gate-level simulations on the netlists produced by this build.
+8. `sim-all` runs the top-level RTL, AMS and gate-level simulations on the netlists produced by this build.
 9. `bondplan` generates the bonding diagram, the bondwires, and the pin table.
 
 Every component follows the same principle. The simulations always run last, so they use the artifacts that the same invocation has just produced.
@@ -530,12 +530,29 @@ The underlying simulator is [Icarus Verilog](https://github.com/steveicarus/iver
 Verilator cannot build the Verilog models of the IO pads, so the chip testbench stops under `SIM=verilator`.
 The cocotb testbench of the `counter` macro also runs on Verilator, see [`macros/counter/README.md`](macros/counter/README.md).
 
-The simulation targets accept an optional `CELL` variable (default: `chip_top`).
+The simulation targets accept an optional `CELL` variable (default: `chip_top`), except `sim-ams-cocotb` and `sim-gl-power-cocotb`, which always run the chip.
 The testbench is located in `testbenches/cocotb/chip_top_tb.py`. To run the RTL simulation, use:
 
 ```sh
 make sim-rtl-cocotb
 ```
+
+To run the RTL simulation with the transistors of the analog macros, use:
+
+```sh
+make sim-ams-cocotb
+make sim-ams-cocotb AMS_NETLIST=macros/inverter/netlist/pex/inverter_top_magic_pex_3.spice
+```
+
+In the other cocotb runs the inverter macros are empty stubs, so their outputs stay at Z. Here [SpiceBind](https://github.com/themperek/spicebind) couples Icarus Verilog to ngspice, which simulates both `inverter_top` instances from their schematic netlist or from the netlist in `AMS_NETLIST`, at the `mos_tt` corner, 1.5 V and 27 °C. Two tests check the paths from pad to pad: `bidir_PAD[3:0]` through `inverter1` to `output_PAD[15:12]`, and `analog_PAD[1:0]` through `inverter2` to `analog_PAD[3:2]`. The testbench writes four files to `testbenches/cocotb/sim_build/`:
+
+- `inverter_top.v`, a stub with `input` and `output` ports, because SpiceBind skips the `inout` ports of `macros/inverter/final/vh/inverter_top.vh`. The directions come from the LEF of the macro.
+- `chip_top_ams.sp`, the ngspice deck with both instances.
+- `sg13g2_io.v`, the IO cell models of the PDK with `tran` switches in `sg13g2_IOPadAnalog`. The PDK model joins `pad`, `padres` and `padbare` with pairs of assignments that do not follow a change of value in Icarus Verilog.
+- `.spiceinit`, the ngspice start-up file of the PDK, limited to one thread. SpiceBind loads ngspice as a library, which reads this file only from the folder it runs in.
+
+> [!NOTE]
+> The run checks the function, not the timing. The largest ngspice step (`AMS_TSTEP`, 1 ns) hides the inverter delay of about 0.1 ns. With 10 ps the delay is within 0.05 ns of a plain ngspice run, but the simulation takes minutes instead of seconds. A test that still runs after 10 minutes of wall clock time (`AMS_TIMEOUT_S`) ends with `Timeout` and a traceback, since a stuck SpiceBind run never ends by itself. The KLayout PEX netlist of the macro is about 60 times longer than the Magic one and runs into this limit.
 
 To run the gate-level (GL) simulation with cocotb, use:
 
@@ -597,7 +614,7 @@ make sim-view-cocotb WAVEFORM_VIEWER=surfer                   # use Surfer inste
 Each cocotb simulation folder contains a pre-configured waveform layout file (`<CELL>_tb.gtkw` for GTKWave, `<CELL>_tb.surf.ron` for Surfer).
 The view target loads it automatically together with the current `.fst`, so signal formatting is preserved across runs.
 
-To run all non-interactive simulation targets in sequence (RTL cocotb, GL cocotb, the power estimate from GL cocotb and GL Xschem), use:
+To run all non-interactive simulation targets in sequence (RTL cocotb, AMS cocotb, GL cocotb, the power estimate from GL cocotb and GL Xschem), use:
 
 ```sh
 make sim-all
@@ -1309,7 +1326,7 @@ To keep the runtime low while still covering the full toolchain, the regression 
 - The via redundancy, current view and current density run on the inverter and the counter, and the via redundancy and current density on the chip GDS the run built, from the current views written by the same run. The chip current density check refuses a GDS whose copy of the counter or the inverter differs from the macro the same run built, which the chip of the regression always matches, since it integrates those macros.
 - The top-level LVS runs last, on the chip the run built, as in `make all`: `copy-netlist` copies the netlists of the chip run into `netlist/`, and KLayout and Magic + Netgen check `chip_top_logo_fill`. Run locally, `copy-netlist` overwrites the committed chip netlists. The run times are in [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs).
 
-The regression runs bottom-up: first the inverter macro and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo), the lint of the chip RTL and finally the chip top-level LibreLane run that integrates the freshly built macros and IP, followed by `copy-gds`, the XOR of each macro in the chip GDS it built against the macro's own GDS, the DRC of that chip GDS and the via redundancy and current density check of that GDS, then `copy-netlist`, the logic equivalence check (`lec`) and the top-level LVS of that chip. After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb-overclock`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
+The regression runs bottom-up: first the inverter macro and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo), the lint of the chip RTL, its AMS simulation and finally the chip top-level LibreLane run that integrates the freshly built macros and IP, followed by `copy-gds`, the XOR of each macro in the chip GDS it built against the macro's own GDS, the DRC of that chip GDS and the via redundancy and current density check of that GDS, then `copy-netlist`, the logic equivalence check (`lec`) and the top-level LVS of that chip. After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb-overclock`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
 
 The following tools and flows are checked:
 
@@ -1336,6 +1353,7 @@ The following tools and flows are checked:
 | cocotb (RTL + gate-level + timed gate-level with the SDF delays, and the check that they arrive) | counter `sim-rtl-cocotb`, `sim-gl-cocotb`, `sim-gl-sdf-cocotb`, `sim-gl-sdf-cocotb-overclock` |
 | `fst2vcd` + OpenSTA power from the gate-level waveform (`read_vcd`, `report_power`) | counter `sim-gl-power-cocotb` |
 | `verilog2sym.py` (Xschem symbol check) + Xschem + ngspice `d_cosim` with Icarus Verilog and Verilator (`vlnggen`), the RTL inside an analog testbench | counter `sim-rtl-xschem`, `sim-rtl-xschem SIM=verilator` |
+| SpiceBind (cocotb with Icarus Verilog, coupled to ngspice) | chip `sim-ams-cocotb` |
 | Yosys + nextpnr-ice40 + icepack (FPGA) | counter `build-fpga` |
 | LibreLane (OpenROAD / Yosys / KLayout streamout / Netgen LVS) | counter `librelane-magicdrc`, chip `librelane-nodrc` |
 | gdscheck DRC (`main` suite) + KLayout DRC (`precheck` level) of the whole chip | `gdscheck-drc-regular`, `klayout-drc-minimum` on the `chip_top_logo_fill.gds.gz` of the run, after `copy-gds` |
