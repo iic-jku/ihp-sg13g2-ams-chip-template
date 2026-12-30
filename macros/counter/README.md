@@ -591,7 +591,7 @@ make render-netlist
   </a>
 </p>
 
-The drawing shows what LibreLane made of the RTL: the standard cells, the clock tree and the buffers. The fill cells are left out. It checks nothing, so it is not part of `make all`. Run it again after a new LibreLane run and `make copy-netlist`. The script gives its better layout at most 15 s, so a busy machine can place the same netlist in another way.
+The drawing shows what LibreLane made of the RTL: the standard cells, the clock tree and the buffers. Cells that drive nothing are left out, such as fill and decap cells, antenna diodes and spare gates. It checks nothing, so it is not part of `make all`. Run it again after a new LibreLane run and `make copy-netlist`. The script gives its better layout at most 15 s, so a busy machine can place the same netlist in another way.
 
 
 ### Build FPGA

@@ -752,7 +752,7 @@ make render-rtl CELL=chip_core   # the core, with the macros and the SRAM as box
 </p>
 
 <!-- /template-only -->
-The drawings leave out the power pins and every pin without a connection, and put an `inout` pin on the right like an output, or on the left when it is tied to a constant. They read the files of `lint-verilog`, so the stubs of the macros and logos have to exist. They check nothing, so they are not part of `make all`. Run the target again after a change of `rtl/chip_top.sv`, `rtl/chip_core.sv` or the ports of a macro. The counter has the same target for its own RTL, see [macros/counter/README.md](macros/counter/README.md).
+The drawings leave out the power pins and every pin without a connection, and put an `inout` pin on the right like an output, or on the left when it is tied to a constant. They read the files of `lint-verilog`, so the stubs of the macros and logos have to exist. They check nothing, so they are not part of `make all`. Run the target again after a change of `rtl/chip_top.sv`, `rtl/chip_core.sv` or the ports of a macro. The script gives its better layout at most 15 s, so a busy machine can place the same RTL in another way. The counter has the same target for its own RTL, see [macros/counter/README.md](macros/counter/README.md).
 
 
 ### Build Bondpad

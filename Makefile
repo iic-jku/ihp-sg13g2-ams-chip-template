@@ -440,7 +440,7 @@ render-gds: ## Render images from the final GDS (with logo and filler) using sak
 render-rtl: RENDER_RTL_FILES = $(filter $(SRC_DIR)/$(TOP).sv $(SRC_DIR)/$(CELL).sv,$(LINT_VERILOG_FILES))
 render-rtl: ## Draw the RTL of CELL cell (chip_top or chip_core) as a schematic in render/img/<CELL>_rtl.svg using sak-net2svg.py (usage: make render-rtl [CELL=<cellname>])
 	mkdir -p $(RENDER_IMG_DIR)/ $(XSCHEM_TB_DIR)/simulations
-# sak-net2svg.py reads one HDL file, so this one includes the sources, all but the RTL to draw after `celldefine, which makes them boxes with their plain cell names
+# sak-net2svg.py reads one HDL file, and `celldefine makes a source a box with its plain cell name
 	printf '%s\n' $(patsubst %,'`include "%"',$(abspath $(RENDER_RTL_FILES))) $(patsubst %,'`celldefine' '`include "%"',$(abspath $(filter-out $(RENDER_RTL_FILES),$(LINT_VERILOG_FILES)) $(PAD_VERILOG))) > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv
 # chip_core has parameters without defaults, so it is taken out of chip_top, where Yosys names it after its instance
 	sak-net2svg.py $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv $(RENDER_IMG_DIR)/$(CELL)_rtl.svg $(TOP) $(if $(filter-out $(TOP),$(CELL)),-- --top '$(CELL)$$$(TOP).i_$(CELL)')
