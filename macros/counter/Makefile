@@ -17,7 +17,7 @@ TOP = counter_top
 REQUIRED_PDK ?= ihp-sg13g2
 
 # Goals that do not read the PDK
-PDK_FREE_GOALS = help clean run-summary
+PDK_FREE_GOALS = help clean run-summary render-rtl
 
 ifneq ($(REQUIRED_PDK),)
 ifneq ($(filter-out $(PDK_FREE_GOALS),$(or $(MAKECMDGOALS),$(.DEFAULT_GOAL))),)
@@ -156,7 +156,7 @@ help: ## Show this help message
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
 	@echo 'FORCE=1 lets symbol-gl and symbol-rtl overwrite an existing symbol instead of refusing.'
 	@echo 'LEC_NETLIST selects the netlist for lec (default: final/nl/$(TOP).nl.v).'
-	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help, clean and run-summary aborts if $$PDK differs.'
+	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help, clean, run-summary and render-rtl aborts if $$PDK differs.'
 .PHONY: help
 # ================================================================================================
 
@@ -458,11 +458,25 @@ copy-render: ## Copy macro render from the last LibreLane run to render/img/
 # ================================================================================================
 
 
-# Render Target
+# Render Targets
 render-gds: ## Render images from the final GDS using sak-render.py
 	mkdir -p $(RENDER_IMG_DIR)/
 	sak-render.py -t ihp-sg13g2 -w 2048 -s 4 -o $(RENDER_IMG_DIR)/${TOP} $(FINAL_DIR)/gds/${TOP}.gds
 .PHONY: render-gds
+
+render-rtl: ## Draw the RTL of CELL cell as a schematic in render/img/<CELL>_rtl.svg using sak-net2svg.py (usage: make render-rtl [CELL=<cellname>])
+	mkdir -p $(RENDER_IMG_DIR)/ $(XSCHEM_TB_DIR)/simulations
+# sak-net2svg.py reads one HDL file, so this one includes the sources
+	printf '`include "%s"\n' $(abspath $(MODULES_SIM)) > $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv
+	sak-net2svg.py $(XSCHEM_TB_DIR)/simulations/$(CELL)_rtl.sv $(RENDER_IMG_DIR)/$(CELL)_rtl.svg $(CELL) -- --expand all
+.PHONY: render-rtl
+
+render-netlist: ## Draw the gate-level netlist of CELL cell as a schematic in render/img/<CELL>_netlist.svg using sak-net2svg.py (usage: make render-netlist [CELL=<cellname>])
+	mkdir -p $(RENDER_IMG_DIR)/ $(XSCHEM_TB_DIR)/simulations
+# The Liberty file gives the pins of the standard cells, opt_clean removes the cells that drive nothing, such as fill cells
+	yosys -q -p "read_liberty -lib $(LEC_LIB); read_verilog $(NET_NL_DIR)/$(CELL).nl.v; hierarchy -check -top $(CELL); opt_clean; write_json $(XSCHEM_TB_DIR)/simulations/$(CELL)_netlist.json"
+	sak-net2svg.py $(XSCHEM_TB_DIR)/simulations/$(CELL)_netlist.json $(RENDER_IMG_DIR)/$(CELL)_netlist.svg $(CELL)
+.PHONY: render-netlist
 # ================================================================================================
 
 

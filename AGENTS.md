@@ -20,7 +20,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 - `layout/`, `netlist/`, `verification/`, `render/img/`: build outputs, committed. `packaging/` holds `config.yaml` and `scripts/run_bondplan.py` for `make bondplan` plus their committed outputs. `release/v.<VERSION>/` holds published versions.
 - `doc/`: hand-maintained `specifications.md`, `pinout.md` and `floorplan.md` plus tool and PDK notes. A number changed in `flow/librelane/config.yaml`, `rtl/` or `packaging/config.yaml` is mirrored there, and a moved macro or a changed pad list also in the PREP-IC project `doc/prep-ic/chip_top.json`.
 <!-- template-only -->
-- `tutorial/` (template): the Quarto tutorial, `make -C tutorial` renders it locally. Its `fig-pdf` step converts the figure SVGs first, since the standalone Windows `rsvg-convert` ignores `-o` when Quarto passes `-a`, and Quarto then reuses `<name>.pdf` next to `<name>.svg`. CI converts them with its own librsvg.
+- `tutorial/` (template): the Quarto tutorial, `make -C tutorial` renders it locally. Its `fig-pdf` step converts the figure SVGs first, since the standalone Windows `rsvg-convert` ignores `-o` when Quarto passes `-a`, and Quarto then reuses `<name>.pdf` next to `<name>.svg`. CI converts them with its own librsvg. A PDF tracked next to its SVG is used as it is, in CI as well: the draw.io exports, whose SVGs lose their labels in the conversion, and the drawings `fig/counter_top/counter_rtl.pdf` and `fig/chip_top/chip_core_rtl.pdf`, whose SVGs lose their wires in the Windows `rsvg-convert`. After a change of `counter.sv`, run `make -C macros/counter render-rtl CELL=counter` and move `render/img/counter_rtl.svg` of the macro to `tutorial/fig/counter_top/`. After a change of `chip_core.sv`, of the pad counts in `chip_top.sv` or of the ports of a macro, run `make render-rtl CELL=chip_core` and copy `render/img/chip_core_rtl.svg` to `tutorial/fig/chip_top/`. Convert the new SVG there with a Linux `rsvg-convert -f pdf`.
 <!-- /template-only -->
 
 ## Environment and PDK
@@ -28,7 +28,7 @@ This repo is the ihp-sg13g2 AMS template or a chip started from it. Items marked
 - Run every target inside the IIC-OSIC-TOOLS container, tag `2026.12` or later (`check-via-redundancy` and `check-current-density` need its SAK scripts). CI uses `hpretl/iic-osic-tools:latest`.
 - The PDK is `ihp-sg13g2`, which is also the PDK a fresh container starts on.
 - `sak-pdk ihp-sg13g2` selects it for the current shell only. `.designinit` exports the same variables (`PDK`, `PDKPATH`, `STD_CELL_LIBRARY`, `SPICE_USERINIT_DIR`, `KLAYOUT_PATH`), and copied into the container's `designs/` folder it selects the PDK at every start. In a shell that does not keep state between commands, select the PDK in the same command line as `make`.
-- PDK guard: the top-level, `macros/`, macro and IP Makefiles compare `$PDK` with `REQUIRED_PDK` (default `ihp-sg13g2`) when parsed and stop with an error that names the `sak-pdk` call to run. Exempt goals are `help` and `clean` (`macros/Makefile`: `help` only), plus `clean-all` at the top level and `run-summary` at the top level and in the counter. Fix the PDK instead of passing `REQUIRED_PDK=`: a wrong PDK runs the wrong rule decks, LEFs and cells, and the results still look valid.
+- PDK guard: the top-level, `macros/`, macro and IP Makefiles compare `$PDK` with `REQUIRED_PDK` (default `ihp-sg13g2`) when parsed and stop with an error that names the `sak-pdk` call to run. Exempt goals are `help` and `clean` (`macros/Makefile`: `help` only), plus `clean-all` at the top level, `run-summary` at the top level and in the counter, and `render-rtl` in the counter. Fix the PDK instead of passing `REQUIRED_PDK=`: a wrong PDK runs the wrong rule decks, LEFs and cells, and the results still look valid.
 <!-- template-only -->
 - `project` is exempt from the PDK guard as well, since it only renames and deletes files of the template.
 <!-- /template-only -->
@@ -43,6 +43,8 @@ make build-all                     # submodules, bondpad, RF pad, logos, macros,
 make build-top                     # librelane-nodrc with logo and fill, copy reports, manifest, copy both GDS/netlists/render, render-gds, run-summary
 make add-logo-fill FILLER=gdsfill  # redo only logo and fill on the last LibreLane run (FILLER: klayout, magic or gdsfill)
 make lint-verilog                  # Verilator lint of the chip RTL against the IO cells, the SRAM model and the macro stubs
+make render-rtl CELL=<cell>        # schematic of the chip RTL (chip_top or chip_core) in render/img/, not part of make all
+make -C macros/<name> render-netlist  # drawing of the schematic (inverter) or gate-level (counter) netlist in render/img/, not part of make all
 make lec                           # EQY proof of the chip netlist against the RTL (macros, SRAM, IO cells as black boxes)
 make sim-rtl-cocotb                # chip RTL simulation (cocotb on Icarus Verilog)
 make sim-all                       # RTL and gate-level cocotb, gate-level power, gate-level Xschem/ngspice

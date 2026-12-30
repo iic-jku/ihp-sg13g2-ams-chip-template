@@ -26,7 +26,7 @@ Pin assignment per board:
 
 [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) ships the complete build chain for all three boards: `verilator` and `yosys`, `nextpnr-ice40` with `icepack` for the two iCE40 boards, and `nextpnr-ecp5` with `ecppack` for the ULX3S.
 
-Programming the board happens on the host, since the container has no USB access (`openFPGALoader` and `dfu-util` are not installed, and `iceprog`, which is, cannot reach a board): build the bitstream inside and run `load_bitstream`/`flash_bitstream` from a host installation of the board's programmer. The `visualize` and `visualize_generic` targets additionally need `netlistsvg`, `svgo` and `rsvg-convert`, which are not in the container either.
+Programming the board happens on the host, since the container has no USB access (`openFPGALoader` and `dfu-util` are not installed, and `iceprog`, which is, cannot reach a board): build the bitstream inside and run `load_bitstream`/`flash_bitstream` from a host installation of the board's programmer.
 
 
 ## Picking a Board
@@ -145,10 +145,10 @@ Opens a file browser for this folder with `sak-open.py` from the [IIC-OSIC-TOOLS
 make open
 ```
 
-Clicking a button launches the matching tool in the file's own directory: gvim for the `Makefile` and the `README.md`, and the desktop's handler for a generated `.pdf` visualization. Only the file types listed in [the top-level README](../../../README.md#open-the-design-files) get a button, so the pin constraint files are not shown, and the RTL lives one level up in [`../rtl/`](../rtl/). Pass extra options with `OPEN_ARGS`, for example `make open OPEN_ARGS=--all` to include the build outputs.
+Clicking a button launches the matching tool in the file's own directory: gvim for the `Makefile`, the `.mk` fragments and the `README.md`. Only the file types listed in [the top-level README](../../../README.md#open-the-design-files) get a button, so the pin constraint files and the SVG drawings are not shown, and the RTL lives one level up in [`../rtl/`](../rtl/). Pass extra options with `OPEN_ARGS`, for example `make open OPEN_ARGS=--all` to include the build outputs.
 
 > [!NOTE]
-> This target needs a display. Run it inside the container's VNC/noVNC desktop or over X11 forwarding. The `.pdf` buttons hand the file to the desktop's registered handler, so they need the full VNC/noVNC session and do not work over a bare X forward.
+> This target needs a display. Run it inside the container's VNC/noVNC desktop or over X11 forwarding.
 
 
 ### Clean
@@ -192,14 +192,14 @@ make synthesis_generic
 
 ### Netlist Visualization
 
-Generate a PDF from the technology-mapped netlist, or from the generic one:
+Draw the technology-mapped netlist, or the generic one, as a schematic with `sak-net2svg.py` from the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS):
 
 ```sh
 make visualize
 make visualize_generic
 ```
 
-Both need `netlistsvg`, `svgo` and `rsvg-convert`, which are not part of IIC-OSIC-TOOLS.
+The drawings are `<board>/build/counter_top.svg`, with the cells of the FPGA, and `<board>/build/counter_top_generic.svg`, with the operators of the RTL and each submodule inside its box. Both open in a browser.
 
 
 ### Place-and-Route

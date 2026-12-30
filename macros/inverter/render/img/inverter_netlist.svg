@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336.9" height="236" viewBox="-25 -21 336.9 236">
+<style>
+.wire, .symbol, .plate, .port { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.symbol { stroke-linejoin: miter; }
+.plate { stroke-width: 2; stroke-linecap: butt; }
+text { font-family: "STIX Two Text", "Times New Roman", "Liberation Serif", Times, serif; font-size: 13.5px; font-style: italic; }
+.index { font-size: 9.5px; font-style: normal; }
+.value { font-size: 9.5px; font-style: normal; }
+.pinName { font-size: 9px; font-style: normal; }
+.sign { font-size: 12px; font-style: normal; text-anchor: middle; }
+
+svg { background: #fff; }
+.background { fill: #fff; }
+.wire, .symbol { stroke: #000; }
+.plate { stroke: #000; }
+.solid, .junction { fill: #000; }
+.port { stroke: #000; fill: #fff; }
+text { fill: #000; }
+</style>
+<rect class="background" x="-25" y="-21" width="336.9" height="236"/>
+<line class="wire" data-net="vout" x1="250" y1="110" x2="260" y2="110"/>
+<line class="wire" data-net="vout" x1="250" y1="80" x2="250" y2="120"/>
+<circle class="junction" cx="250" cy="110" r="2.6"/>
+<g class="rail"><line class="wire" data-net="VDD" x1="50" y1="20" x2="50" y2="10"/><line class="wire" data-net="VDD" x1="250" y1="20" x2="250" y2="10"/><line class="wire" data-net="VDD" x1="30" y1="10" x2="270" y2="10"/><text class="name" x="274" y="14" text-anchor="start">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="terminal" data-net="VSS" data-at="110,120"><path class="symbol" d="M110,120 L124,120 L124,125"/><path class="symbol" d="M115,125 L133,125"/><path class="symbol" d="M118.5,128.5 L129.5,128.5"/><path class="symbol" d="M122,132 L126,132"/></g>
+<g class="terminal" data-net="VSS" data-at="110,180"><path class="symbol" d="M110,180 L110,180 L110,190"/><path class="symbol" d="M101,190 L119,190"/><path class="symbol" d="M104.5,193.5 L115.5,193.5"/><path class="symbol" d="M108,197 L112,197"/></g>
+<g class="terminal" data-net="VSS" data-at="140,150"><path class="symbol" d="M140,150 L160,150 L160,160"/><path class="symbol" d="M151,160 L169,160"/><path class="symbol" d="M154.5,163.5 L165.5,163.5"/><path class="symbol" d="M158,167 L162,167"/></g>
+<g class="terminal" data-net="VSS" data-at="250,180"><path class="symbol" d="M250,180 L250,180 L250,190"/><path class="symbol" d="M241,190 L259,190"/><path class="symbol" d="M244.5,193.5 L255.5,193.5"/><path class="symbol" d="M248,197 L252,197"/></g>
+<g class="terminal" data-net="VDD" data-at="50,80"><path class="symbol" d="M50,80 L50,80 L50,90"/><path class="symbol" d="M40,90 L60,90"/><text class="name" x="50" y="103" text-anchor="middle">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="terminal" data-net="VDD" data-at="20,50"><path class="symbol" d="M20,50 L0,50 L0,40"/><path class="symbol" d="M-10,40 L10,40"/><text class="name" x="0" y="35" text-anchor="middle">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="terminal" data-net="vin" data-at="220,150"><text class="name" x="216.5" y="154" text-anchor="end">V<tspan class="index" dy="3">in</tspan></text></g>
+<g class="terminal" data-net="vin" data-at="220,50"><text class="name" x="216.5" y="54" text-anchor="end">V<tspan class="index" dy="3">in</tspan></text></g>
+<g class="terminal" data-net="vout" data-at="260,110"><circle class="port" cx="262.8" cy="110" r="2.8"/><text class="name" x="267.5" y="114" text-anchor="start">V<tspan class="index" dy="3">out</tspan></text></g>
+<g class="device" data-name="Mdummy1" data-kind="nmos" data-pins="{&quot;D&quot;:[110,120],&quot;S&quot;:[110,180],&quot;G&quot;:[140,150]}"><title>Mdummy1 sg13_lv_nmos 2/1</title><path class="symbol" d="M110,120 L110,139 L121.5,139"/><path class="symbol" d="M110,180 L110,161 L121.5,161"/><path class="plate" d="M121.5,135 L121.5,165"/><path class="plate" d="M127.5,138 L127.5,162"/><path class="symbol" d="M127.5,150 L140,150"/><path class="solid" d="M110,161 L117.5,157.85 L117.5,164.15 Z"/><text class="name" x="104" y="150" text-anchor="end">M<tspan class="index" dy="3">dummy1</tspan></text><text class="value" x="104" y="161.5" text-anchor="end">2/1</text></g>
+<g class="device" data-name="Mdummy2" data-kind="pmos" data-pins="{&quot;S&quot;:[50,20],&quot;D&quot;:[50,80],&quot;G&quot;:[20,50]}"><title>Mdummy2 sg13_lv_pmos 12/1</title><path class="symbol" d="M50,20 L50,39 L38.5,39"/><path class="symbol" d="M50,80 L50,61 L38.5,61"/><path class="plate" d="M38.5,35 L38.5,65"/><path class="plate" d="M32.5,38 L32.5,62"/><path class="symbol" d="M32.5,50 L20,50"/><path class="solid" d="M40,39 L47.5,42.15 L47.5,35.85 Z"/><text class="name" x="56" y="50" text-anchor="start">M<tspan class="index" dy="3">dummy2</tspan></text><text class="value" x="56" y="61.5" text-anchor="start">12/1</text></g>
+<g class="device" data-name="M1" data-kind="nmos" data-pins="{&quot;D&quot;:[250,120],&quot;S&quot;:[250,180],&quot;G&quot;:[220,150]}"><title>M1 sg13_lv_nmos 20/1</title><path class="symbol" d="M250,120 L250,139 L238.5,139"/><path class="symbol" d="M250,180 L250,161 L238.5,161"/><path class="plate" d="M238.5,135 L238.5,165"/><path class="plate" d="M232.5,138 L232.5,162"/><path class="symbol" d="M232.5,150 L220,150"/><path class="solid" d="M250,161 L242.5,157.85 L242.5,164.15 Z"/><text class="name" x="256" y="150" text-anchor="start">M<tspan class="index" dy="3">1</tspan></text><text class="value" x="256" y="161.5" text-anchor="start">20/1</text></g>
+<g class="device" data-name="M2" data-kind="pmos" data-pins="{&quot;S&quot;:[250,20],&quot;D&quot;:[250,80],&quot;G&quot;:[220,50]}"><title>M2 sg13_lv_pmos 120/1</title><path class="symbol" d="M250,20 L250,39 L238.5,39"/><path class="symbol" d="M250,80 L250,61 L238.5,61"/><path class="plate" d="M238.5,35 L238.5,65"/><path class="plate" d="M232.5,38 L232.5,62"/><path class="symbol" d="M232.5,50 L220,50"/><path class="solid" d="M240,39 L247.5,42.15 L247.5,35.85 Z"/><text class="name" x="256" y="50" text-anchor="start">M<tspan class="index" dy="3">2</tspan></text><text class="value" x="256" y="61.5" text-anchor="start">120/1</text></g>
+</svg>

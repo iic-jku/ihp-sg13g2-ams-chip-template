@@ -99,6 +99,8 @@
 │  └─ 📁 img/
 │     ├─ counter_top_black.png
 │     ├─ counter_top_librelane.png
+│     ├─ counter_top_netlist.svg
+│     ├─ counter_top_rtl.svg
 │     └─ counter_top_white.png
 ├─ 📁 rtl/
 │  ├─ constants.sv
@@ -178,7 +180,7 @@ make help
 
 ### PDK Guard
 
-Every target except `help`, `clean` and `run-summary` needs the `ihp-sg13g2` PDK. A wrong `$PDK`, for example `ihp-sg13cmos5l` from the sibling CMOS5L template, silently mixes technologies: LibreLane hardens against the wrong tech LEF and standard cells, the DRC and LVS inside the flow run against the wrong rule deck, and the results look valid. The Makefile therefore compares `$PDK` against `REQUIRED_PDK` once when it is parsed, before any target runs:
+Every target except `help`, `clean`, `run-summary` and `render-rtl` needs the `ihp-sg13g2` PDK. A wrong `$PDK`, for example `ihp-sg13cmos5l` from the sibling CMOS5L template, silently mixes technologies: LibreLane hardens against the wrong tech LEF and standard cells, the DRC and LVS inside the flow run against the wrong rule deck, and the results look valid. The Makefile therefore compares `$PDK` against `REQUIRED_PDK` once when it is parsed, before any target runs:
 
 ```sh
 $ sak-pdk ihp-sg13cmos5l
@@ -186,7 +188,7 @@ $ make librelane
 Makefile:25: *** PDK is "ihp-sg13cmos5l", but this macro needs "ihp-sg13g2". Run `sak-pdk ihp-sg13g2` in this shell and retry, or pass REQUIRED_PDK= to skip this check.  Stop.
 ```
 
-The check is a parse-time conditional at the top of the Makefile, not a prerequisite of each target, so it costs nothing and cannot be forgotten when a target is added. `help` and `clean` are exempt, so the usage text and the cleanup still work under any PDK, and so is `run-summary`, which reads only the LibreLane run. `open` is not exempt: it launches Xschem, KLayout and Magic, which all read the selected PDK.
+The check is a parse-time conditional at the top of the Makefile, not a prerequisite of each target, so it costs nothing and cannot be forgotten when a target is added. `help` and `clean` are exempt, so the usage text and the cleanup still work under any PDK, and so are `run-summary`, which reads only the LibreLane run, and `render-rtl`, which reads only the RTL. `open` is not exempt: it launches Xschem, KLayout and Magic, which all read the selected PDK.
 
 Switch the PDK with `sak-pdk ihp-sg13g2`, which also sets `PDKPATH`, `KLAYOUT_PATH`, `SPICE_USERINIT_DIR` and `STD_CELL_LIBRARY`. To run a single target against another PDK anyway, pass an empty `REQUIRED_PDK`:
 
@@ -559,6 +561,41 @@ make render-gds
 This only works if the final GDS exists in `final/gds/`, so run `make copy-final` first.
 
 
+### Draw the RTL
+
+Draws the RTL of a cell as a schematic with `sak-net2svg.py` from the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) and saves it as `render/img/<CELL>_rtl.svg`, which opens in a browser:
+
+```sh
+make render-rtl                # counter_top, with the counter inside its box
+make render-rtl CELL=counter   # the counter alone, with the default parameters of its module
+```
+
+<p align="center">
+  <a href="render/img/counter_top_rtl.svg">
+    <img src="render/img/counter_top_rtl.svg" alt="Schematic of the counter_top RTL: the inverter at reset_n_i, and inside the counter box the flip-flops, the incrementer, the comparator and the multiplexer" width=100%>
+  </a>
+</p>
+
+The drawing shows the code as Yosys reads it, before the mapping to standard cells, with unused bits removed. It checks nothing, so it is not part of `make all`. Run it again after a change of the RTL.
+
+
+### Draw the Gate-Level Netlist
+
+Draws the gate-level netlist `netlist/nl/<CELL>.nl.v` as a schematic with the same script and saves it as `render/img/<CELL>_netlist.svg`:
+
+```sh
+make render-netlist
+```
+
+<p align="center">
+  <a href="render/img/counter_top_netlist.svg">
+    <img src="render/img/counter_top_netlist.svg" alt="Schematic of the counter_top gate-level netlist: the clock tree, the eight flip-flops with a tie cell at each reset, the logic between them, the hold buffers and the output buffers" width=100%>
+  </a>
+</p>
+
+The drawing shows what LibreLane made of the RTL: the standard cells, the clock tree and the buffers. Cells that drive nothing are left out, such as fill and decap cells, antenna diodes and spare gates. It checks nothing, so it is not part of `make all`. Run it again after a new LibreLane run and `make copy-netlist`. The script gives its better layout at most 15 s, so a busy machine can place the same netlist in another way.
+
+
 ### Build FPGA
 
 Emulates the macro on an FPGA. The flow supports three boards across two FPGA architectures, and `counter_top` is synthesized directly onto board pins, without a board-top wrapper:
@@ -901,7 +938,7 @@ make sim-gl-xschem
 - `flow/librelane/runs/` and `flow/final/` (LibreLane run directories and the saved views)
 - `final/` (GDS, LEF, Liberty, NL, PNL, SPEF and Verilog header deliverables)
 - `netlist/` (NL, PNL, SPICE, XSPICE and the extracted PEX netlists)
-- `render/img/` (the layout renders)
+- `render/img/` (the layout renders and the drawings of the RTL and of the gate-level netlist)
 - `verification/` (the reports copied from the last LibreLane run)
 - `schematic/xschem/simulations/`, `testbenches/xschem/simulations/` and the `plot_simulations/` outputs (`data/`, `figures/`, `__pycache__/`)
 - `testbenches/cocotb/sim_build/`, the Icarus Verilog waveforms in `testbenches/verilog/`, and the `__pycache__` folders under `scripts/` and `testbenches/cocotb/`
@@ -912,6 +949,8 @@ Every target recreates the folders it writes to, so a clean rebuild is:
 ```sh
 make clean
 make all
+make render-rtl       # not part of make all
+make render-netlist   # not part of make all
 ```
 
 > [!WARNING]

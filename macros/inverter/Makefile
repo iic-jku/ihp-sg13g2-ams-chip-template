@@ -361,10 +361,15 @@ copy-gds: ## Copy the TOP cell GDS from layout/ to final/gds/
 
 # Render Target
 render-gds: ## Render images from the final GDS using sak-render.py
-	rm -rf $(RENDER_IMG_DIR)/
 	mkdir -p $(RENDER_IMG_DIR)/
 	sak-render.py -t ihp-sg13g2 -w 2048 -s 4 -o $(RENDER_IMG_DIR)/$(TOP) $(LAY_DIR)/$(TOP).gds
 .PHONY: render-gds
+
+render-netlist: ## Draw the schematic netlist of CELL cell in render/img/<CELL>_netlist.svg using sak-net2svg.py (usage: make render-netlist [CELL=<cellname>])
+	$(MAKE) magic-lvs-netlist CELL=$(CELL)
+	mkdir -p $(RENDER_IMG_DIR)/
+	sak-net2svg.py $(NET_SCH_DIR)/$(CELL)_magic.spice $(RENDER_IMG_DIR)/$(CELL)_netlist.svg $(CELL)
+.PHONY: render-netlist
 # ================================================================================================
 
 

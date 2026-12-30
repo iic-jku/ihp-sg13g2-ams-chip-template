@@ -737,6 +737,26 @@ All three images are 2048 px wide and rendered with 4x oversampling. `sak-render
 This only works if the latest run completed without errors. This command is also available for the digital macros.
 
 
+### Draw the Chip RTL
+
+Draws the RTL of the chip as a schematic with `sak-net2svg.py` from the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) and saves it as `render/img/<CELL>_rtl.svg`, which opens in a browser:
+
+```sh
+make render-rtl                  # chip_top, with the pads, the logos and the core as boxes
+make render-rtl CELL=chip_core   # the core, with the macros and the SRAM as boxes
+```
+
+<!-- template-only -->
+<p align="center">
+  <a href="render/img/chip_core_rtl.svg">
+    <img src="render/img/chip_core_rtl.svg" alt="Schematic of the chip_core RTL: the two counters, the two inverter macros and the SRAM as boxes, wired to the ports that lead to the pads" width=100%>
+  </a>
+</p>
+
+<!-- /template-only -->
+The drawings leave out the power pins and every pin without a connection, and put an `inout` pin on the right like an output, or on the left when it is tied to a constant. They read the files of `lint-verilog`, so the stubs of the macros and logos have to exist. They check nothing, so they are not part of `make all`. Run the target again after a change of `rtl/chip_top.sv`, `rtl/chip_core.sv` or the ports of a macro. The script gives its better layout at most 15 s, so a busy machine can place the same RTL in another way. The counter has the same target for its own RTL, see [macros/counter/README.md](macros/counter/README.md).
+
+
 ### Build Bondpad
 
 To build the bondpad in the `ip` folder, run the following command:
@@ -1337,6 +1357,7 @@ The following tools and flows are checked:
 | `fst2vcd` + OpenSTA power from the gate-level waveform (`read_vcd`, `report_power`) | counter `sim-gl-power-cocotb` |
 | `verilog2sym.py` (Xschem symbol check) + Xschem + ngspice `d_cosim` with Icarus Verilog and Verilator (`vlnggen`), the RTL inside an analog testbench | counter `sim-rtl-xschem`, `sim-rtl-xschem SIM=verilator` |
 | Yosys + nextpnr-ice40 + icepack (FPGA) | counter `build-fpga` |
+| netlistsvg (`sak-net2svg.py`) | inverter and counter `render-netlist`, counter `render-rtl`, `visualize` and `visualize_generic` in its `fpga/`, chip `render-rtl` of `chip_top` and `chip_core` |
 | LibreLane (OpenROAD / Yosys / KLayout streamout / Netgen LVS) | counter `librelane-magicdrc`, chip `librelane-nodrc` |
 | gdscheck DRC (`main` suite) + KLayout DRC (`precheck` level) of the whole chip | `gdscheck-drc-regular`, `klayout-drc-minimum` on the `chip_top_logo_fill.gds.gz` of the run, after `copy-gds` |
 | Magic DRC (sign-off, run inside LibreLane) | counter `librelane-magicdrc` |
@@ -1352,7 +1373,7 @@ The following tools and flows are checked:
 - `flow/librelane/runs/` and `flow/final/` (LibreLane run directories and the saved views), and in `flow/eqy/` the `work/` folder and the links of `lec`
 - `layout/` (`chip_top.gds.gz` and `chip_top_logo_fill.gds.gz`)
 - `netlist/` (schematic, layout, PEX, PnL, NL and SPICE netlists, SPEF and SDC)
-- `render/img/` (the chip renders)
+- `render/img/` (the chip renders and the drawings of the RTL)
 - `verification/drc/`, `verification/lvs/`, `verification/via_redundancy/`, `verification/current_density/`, `verification/xor/` and `verification/reports/`
 - `schematic/xschem/simulations/`, `testbenches/xschem/simulations/` and the `plot_simulations/` outputs (`data/`, `figures/`, `__pycache__/`)
 - `testbenches/cocotb/sim_build/` and the `__pycache__` folders under `scripts/`, `packaging/scripts/`, `testbenches/cocotb/` and `flow/librelane/plugins/`
@@ -1370,6 +1391,13 @@ make clean-all    # chip top-level, IPs and macros
 ```sh
 make clean-all
 make all
+# the drawings of the RTL and of the netlists are not part of make all
+make render-rtl
+make render-rtl CELL=chip_core
+make -C macros/counter render-rtl
+make -C macros/counter render-netlist
+make -C macros/inverter render-netlist
+make -C macros/inverter render-netlist CELL=inverter
 ```
 
 > [!WARNING]

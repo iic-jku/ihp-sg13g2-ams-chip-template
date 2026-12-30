@@ -6,7 +6,7 @@ all: fig-pdf ## Render the tutorial to HTML and PDF
 .PHONY: all
 
 fig-pdf: ## Convert the figure SVGs of every subfolder to PDF next to them, for a local render
-# A tracked PDF is a draw.io export committed next to its SVG, converting the SVG over it only dirties the tree
+# A tracked PDF stays, since the conversion here can lose parts of its drawing
 	find fig -name '*.svg' | while read -r f; do \
 		out="$${f%.svg}.pdf"; \
 		if git ls-files --error-unmatch "$$out" >/dev/null 2>&1; then continue; fi; \

@@ -136,7 +136,7 @@ As mentioned above, the container includes four Open-PDKs. To activate or switch
 By default, the container is already configured for `ihp-sg13g2`, so both options above are only needed when switching between PDKs. However, since this tutorial can also be used for all other PDKs, it is worth knowing how to switch the active PDK.
 :::
 
-Every `Makefile` in this repository guards against a mismatch. All targets except `help` and `clean` (plus `clean-all` and `project` at the top level, and `run-summary` at the top level and in the counter) compare `$PDK` against `REQUIRED_PDK`, which defaults to `ihp-sg13g2`, and abort before any tool starts:
+Every `Makefile` in this repository guards against a mismatch. All targets except `help` and `clean` (plus `clean-all` and `project` at the top level, `run-summary` at the top level and in the counter, and `render-rtl` in the counter) compare `$PDK` against `REQUIRED_PDK`, which defaults to `ihp-sg13g2`, and abort before any tool starts:
 
 ```sh
 sak-pdk ihp-sg13cmos5l
@@ -251,6 +251,7 @@ The [top-level Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template
 | `make open`         | Open the design files of this folder in the `sak-open.py` file browser (needs the VNC/X11 desktop).    |
 | `make init-submodules` | Initialise and update git submodules (for example the ArtistIC logo flow).                         |
 | `make lint-verilog` | Lint the chip RTL with Verilator against the IO cells, the SRAM model and the macro stubs. |
+| `make render-rtl` (`CELL=chip_core`) | Draw the RTL of the chip, or of its core, as a schematic in `render/img/<CELL>_rtl.svg`. Not part of `make all`. |
 | `make sim-rtl-cocotb` / `sim-gl-cocotb` | Run the RTL / gate-level (GL) cocotb testbench for the top-level.                       |
 | `make sim-gl-power-cocotb` | Estimate the power of the chip with OpenSTA from the switching activity of the GL cocotb simulation. |
 | `make sim-gl-xschem` | Run the gate-level Xschem testbench in batch mode (`TB` defaults to `<CELL>_tb_tran`). Part of `sim-all`, but it may take a long time depending on the hardware used. |
@@ -303,6 +304,8 @@ The [counter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/b
 | `make sim-gl-xschem` / `sim-view-xschem`          | Run the mixed-signal XSPICE simulation in Xschem (batch mode) and plot the results. `TB` defaults to `<CELL>_tb_tran` and `SCRIPT` to `plot_<CELL>`. |
 | `make build-fpga`                                 | Run the full FPGA flow: lint, synthesis, P&R, and bitstream generation. The board is selected with `BOARD=` and defaults to the pico-ice. |
 | `make build-top`                                  | Run LibreLane, copy reports, netlists, and final views, generate the XSPICE model, and render the final GDS. |
+| `make render-rtl` (`CELL=<cell>`)                 | Draw the RTL as a schematic in `render/img/<CELL>_rtl.svg`. Needs no LibreLane run and is not part of `make all`. |
+| `make render-netlist`                             | Draw the gate-level netlist of the last LibreLane run in `render/img/<CELL>_netlist.svg`. Not part of `make all`. |
 | `make run-summary`                                | Summarize the last LibreLane run in `verification/run_summary.txt`, and fail on a check or timing violation. Last step of `build-top`. |
 | `make lec` / `lec-mutant`                         | Prove the final netlist equivalent to the RTL with EQY (`LEC_NETLIST` selects another netlist), and check that the proof can fail. |
 | `make symbol-pex`                                 | Build the Xschem PEX symbol `<CELL>_pex.sym` from `<CELL>.sym`. Runs automatically before every extraction. |
@@ -334,6 +337,7 @@ The [inverter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/
 | `make lef` / `make lib` / `make verilog`          | Generate the LEF, the Liberty stub, and the Verilog stub for top-level integration.   |
 | `make check-boundary`                             | Check that the top cell layout carries the PR boundary box on layer 189 that the chip flow needs. |
 | `make build-top`                                  | Build the analog macro deliverables: PR boundary check, LEF, LIB, Verilog stub, GDS and rendered layout image. |
+| `make render-netlist` (`CELL=<cell>`)             | Export the schematic netlist from Xschem and draw it in `render/img/<CELL>_netlist.svg`. Not part of `make all`. |
 | `make check-via-redundancy`                       | Report the single cuts whose failure opens a net of a cell, with a room test for a second cut. |
 | `make current-view` / `check-current-density`     | Write the current view `final/current/<CELL>.yaml` from the testbench `<CELL>_tb_current`, and check the cell against the PDK limits from it. |
 | `make all`                                        | Write the layouts from their scripts (unless `LAYOUT_SOURCE=manual`), then run the KLayout, gdscheck and Magic verification, the analog macro build flow, all simulations, and the via redundancy and current density checks. |
@@ -379,6 +383,10 @@ The logic is implemented in [`counter.sv`](https://github.com/iic-jku/ihp-sg13g2
 {{< include ../macros/counter/rtl/counter.sv >}}
 ```
 
+@fig-counter-rtl shows the same code as a schematic, as Yosys reads it before the mapping to standard cells. The reset and the enable of the `always_ff` block became the pins `SRST` and `EN` of the flip-flops, so only the wrap-around is left in the data path: the comparator `= 255` selects between the incremented value and 0.
+
+![The RTL of `counter` as a schematic, drawn with `make render-rtl CELL=counter`.](fig/counter_top/counter_rtl.svg){#fig-counter-rtl}
+
 ### `counter_top.sv`
 
 [`counter_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/counter_top.sv) wraps the counter and converts the active-low reset (`reset_n_i`) to an active-high signal `reset`.
@@ -386,6 +394,8 @@ The logic is implemented in [`counter.sv`](https://github.com/iic-jku/ihp-sg13g2
 ```{.systemverilog filename="macros/counter/rtl/counter_top.sv"}
 {{< include ../macros/counter/rtl/counter_top.sv >}}
 ```
+
+`make render-rtl` without `CELL` draws this wrapper, with the counter inside its box, into [`render/img/counter_top_rtl.svg`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/render/img/counter_top_rtl.svg).
 
 Shared defaults are defined in [`constants.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/macros/counter/rtl/constants.sv). For example, for the final implementation, the maximum counter value is defined in `constants.sv` with the variable `COUNTER_MAX_DEFAULT`. For the testbenches, `CLK_FREQ_DEFAULT` is defined there to set the default clock frequency (e.g. 50 MHz) for the simulations. They are exposed as `` `define `` macros instead of a SystemVerilog `package`, because Yosys 0.64 cannot parse `import pkg::*` in a module header.
 
@@ -2182,6 +2192,8 @@ This chip keeps its own [`rtl/chip_top.sv`](https://github.com/iic-jku/ihp-sg13g
 
 The padframe wrapper [`chip_top.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_top.sv) declares the chip's parameters and ports. The parameter block at the top of the module controls the number of pads of each type and is the place to update when the pinout changes.
 
+`make render-rtl` draws the wrapper as a schematic, with every pad and the core as a box, into [`render/img/chip_top_rtl.svg`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/render/img/chip_top_rtl.svg).
+
 ```{.systemverilog filename="rtl/chip_top.sv (code snippet)"}
 module chip_top #(
     // Power / ground pads for digital core / analog front-end
@@ -2259,6 +2271,10 @@ endgenerate
 ## Understanding `chip_core.sv`
 
 The core [`chip_core.sv`](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/rtl/chip_core.sv) is where the macros are instantiated and wired to the chip's I/O pads. The `enable` signal is mapped to `input_PAD[0]`, the two `counter_top` instances share the clock and reset, the two `inverter_top` instances are wired up (one digital, one analog), and the SRAM output is XOR-reduced to a single bit on `output_PAD[16]`. The input and output assignments at the top and bottom of the file correspond to the bit-to-role mapping documented in [pinout.md](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/blob/main/doc/pinout.md). For improved clarity, every assignment is written on a separate line. Advanced designers can also use bus notation for more compact code.
+
+@fig-chip-core-rtl shows the core as a schematic, with the macros and the SRAM as boxes. It leaves out the power pins and every pin without a connection, such as `vout3` and `vout4` of `inverter2`, whose inputs `vin3` and `vin4` are tied to 0. Every pin of `inverter_top` is `inout`, which the drawing puts on the right like an output, or on the left when it is tied to a constant.
+
+![The RTL of `chip_core` as a schematic, drawn with `make render-rtl CELL=chip_core`.](fig/chip_top/chip_core_rtl.svg){#fig-chip-core-rtl}
 
 ```{.systemverilog filename="rtl/chip_core.sv (code snippet)"}
 // ======================================================
