@@ -71,8 +71,8 @@ macro: ## Start a new macro as a renamed copy of an existing one (usage: make ma
 	@echo "Copying $(FROM)/ to $(NAME)/ ..."
 	@mkdir -p $(NAME)
 # git ls-files also lists tracked files deleted from the working tree (e.g. by make clean), cp would abort on them
-	@if git -C $(FROM) rev-parse --is-inside-work-tree >/dev/null 2>&1; then \
-		cd $(FROM) && git ls-files --cached --others --exclude-standard -z \
+	@if git -C $(FROM) -c safe.directory='*' rev-parse --is-inside-work-tree >/dev/null 2>&1; then \
+		cd $(FROM) && git -c safe.directory='*' ls-files --cached --others --exclude-standard -z \
 			| xargs -0 -r sh -c 'for f do if [ -e "$$f" ]; then printf "%s\0" "$$f"; fi; done' sh \
 			| xargs -0 -r cp --parents -t $(MAKEFILE_DIR)/$(NAME); \
 	else \
