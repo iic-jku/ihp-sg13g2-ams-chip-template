@@ -135,7 +135,7 @@ CURRENT_RPT_DIR := verification/current_density
 
 # Help Target
 help: ## Show this help message
-	@echo 'Usage: make <target> [CELL=<cellname>] [LAYOUT_SOURCE=<script|manual>] [EXT_MODE=<1|2|3>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [EV_PRECISION=<digits>] [TB=<testbenchname>] [SCRIPT=<scriptname>] [OPEN_ARGS=<options>]'
+	@echo 'Usage: make <target> [CELL=<cellname>] [LAYOUT_SOURCE=<script|manual>] [EXT_MODE=<1|2|3>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [EV_PRECISION=<digits>] [TB=<testbenchname>] [SCRIPT=<scriptname>] [CASE=<n>] [DATASHEET=<name>] [RUN=<timestamp>] [OPEN_ARGS=<options>]'
 	@echo ''
 	@echo 'Available targets:'
 	@grep -E '^[a-zA-Z0-9_.-]+:.*## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-20s %s\n", $$1, $$2}'
@@ -154,6 +154,7 @@ help: ## Show this help message
 	@echo 'EV_PRECISION defaults to 5 significant digits for xschem ev function.'
 	@echo 'TB selects the Xschem testbench for sim-xschem (default: <CELL>_tb_tran).'
 	@echo 'SCRIPT selects the plotting script for sim-view-xschem (default: plot_<CELL>).'
+	@echo 'CASE is the case that sim-chipify-case replays, the run_id in simulation_results.csv. DATASHEET (default: inverter_mismatch) and RUN (default: the newest finished sim-chipify run) select its run.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
 	@echo 'REQUIRED_PDK defaults to $(REQUIRED_PDK). Every target except help and clean aborts if $$PDK differs.'
 .PHONY: help
@@ -174,6 +175,15 @@ TB ?= $(CELL)_tb_tran
 # Plotting script for sim-view-xschem (default: plot_<CELL>)
 # Override with: make <target> SCRIPT=<scriptname>
 SCRIPT ?= plot_$(CELL)
+# Case that sim-chipify-case replays, the run_id in out/<DATASHEET>/simulation_results.csv
+# Override with: make sim-chipify-case CASE=<n>
+CASE ?=
+# Datasheet of that case, without .yaml
+# Override with: make sim-chipify-case DATASHEET=<name>
+DATASHEET ?= inverter_mismatch
+# Finished run of that case, the timestamp of a run_<timestamp>.csv in out/<DATASHEET>/history/ (default: empty = the newest)
+# Override with: make sim-chipify-case RUN=<timestamp>
+RUN ?=
 
 sim-xschem: ## Run TB simulation with Xschem in batch mode (usage: make sim-xschem [TB=<testbenchname>])
 	mkdir -p $(XSCHEM_TB_DIR)/simulations
@@ -213,6 +223,22 @@ sim-cace: ## Run CACE simulations and collect the summary and result plots
 sim-chipify: ## Run the Chipify corner and mismatch sweeps, write their reports and fail on a missed limit
 	cd $(CHIPIFY_DIR) && chipify-cli --batch datasheets --reports --strict
 .PHONY: sim-chipify
+
+sim-chipify-case: ## Replay one case of a finished Chipify run with the datasheet and netlists of that run (usage: make sim-chipify-case CASE=<n> [DATASHEET=<name>] [RUN=<timestamp>])
+	@if [ -z "$(CASE)" ]; then \
+		echo "ERROR: pass CASE=<n>, the run_id in $(CHIPIFY_DIR)/out/$(DATASHEET)/simulation_results.csv."; \
+		exit 1; \
+	fi; \
+	cd $(CHIPIFY_DIR) || exit 1; \
+	csv=$$(ls out/$(DATASHEET)/history/run_$(or $(RUN),*).csv 2>/dev/null | tail -n 1); \
+	if [ -z "$$csv" ]; then \
+		echo "ERROR: no finished run$(if $(RUN), $(RUN)) in $(CHIPIFY_DIR)/out/$(DATASHEET)/history. Run make sim-chipify first."; \
+		exit 1; \
+	fi; \
+	run="$$PWD/$${csv%.csv}"; \
+	set -x; \
+	chipify-cli -c "$$run.datasheet.yaml" --templates-dir "$${run}_templates" --out "$$PWD/out/$(DATASHEET)" --case $(CASE)
+.PHONY: sim-chipify-case
 
 sim-view-chipify: ## Open the Chipify results in its GUI (needs the VNC/X11 desktop)
 	cd $(CHIPIFY_DIR) && chipify

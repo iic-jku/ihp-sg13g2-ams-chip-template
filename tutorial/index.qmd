@@ -324,6 +324,7 @@ The [inverter Makefile](https://github.com/iic-jku/ihp-sg13g2-ams-chip-template/
 | `make sim-xschem` / `make sim-view-xschem`        | Run an Xschem testbench (batch mode) and plot its results with Python. `TB` defaults to `<CELL>_tb_tran` and `SCRIPT` to `plot_<CELL>`, override with `TB=<tb>` / `SCRIPT=<script>`. |
 | `make sim-cace`                                   | Run [CACE](https://github.com/fossi-foundation/cace) Monte Carlo / mismatch characterisations. |
 | `make sim-chipify` / `make sim-view-chipify`      | Run the [Chipify](https://github.com/iic-jku/chipify) corner and mismatch sweeps, or open their results in the Chipify GUI. |
+| `make sim-chipify-case CASE=<n>`                  | Replay one case of a finished Chipify run with the netlists of that run.    |
 | `make klayout-script` / `klayout-script-all`      | Write `layout/<CELL>.gds` with the KLayout Python script `scripts/layout/<CELL>.py`, or both layouts, the unit cell first. Both skip with `LAYOUT_SOURCE=manual`. |
 | `make klayout-drc` / `magic-drc` (`DRC_LEVEL=<precheck|macro|regular>`) | Run DRC using KLayout or Magic.                       |
 | `make gdscheck-drc` / `gdscheck-drc-all` (`GDSCHECK_SUITE=<suite>` or `GDSCHECK_DECKS=<decks>`) | Run the standalone gdscheck DRC for a given cell, or for `inverter` and `inverter_top`. |
@@ -1480,12 +1481,14 @@ The ac testbench biases the input at $V_\mathrm{DD}/2$, so the shifted threshold
 
 ![Distribution of $A_\mathrm{ol}$ over 200 mismatch seeds, from the Chipify report.](fig/inverter_top/chipify_Adc_ol_dB_mm.svg){#fig-inverter-chipify-mm width=75%}
 
-To find out what happened in one case, run it alone. Chipify then keeps its netlists, logs and waveforms in `out/debug/`:
+To find out what happened in one case, replay it alone with its number, the `run_id` in `simulation_results.csv`. The cases count from 0 and the seeds from 1, so the lowest gain, at seed 73, is case 72. Chipify then keeps its netlists, logs and waveforms in `out/inverter_mismatch/debug/`:
 
 ```sh
-cd macros/inverter/verification/chipify
-chipify-cli -c inverter_corners.yaml --case 0
+cd macros/inverter
+make sim-chipify-case CASE=72
 ```
+
+The target takes the newest finished `make sim-chipify` run of the mismatch datasheet, or the one you name with `DATASHEET` and `RUN`, and simulates the netlists archived with it. The PDK models, extracted netlists and `settings.json` are not archived. The seed alone does not bring a mismatch case back after an edit of the schematic: Ngspice draws the mismatch in the order of the netlist, so in a netlist with another device order a device gets the draw of another one.
 
 ### Chipify or CACE? {#sec-chipify-cace}
 
