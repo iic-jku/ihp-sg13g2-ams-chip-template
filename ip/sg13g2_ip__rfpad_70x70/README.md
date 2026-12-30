@@ -51,7 +51,7 @@ make all
 
 ### PDK Guard
 
-Every target except `help` and `clean` needs the `ihp-sg13g2` PDK. A wrong `$PDK`, for example `ihp-sg13cmos5l` from the sibling CMOS5L template, breaks this IP in both directions: the `rfpad` target reads the KLayout technology from `$PDK_ROOT/$PDK` and asks for `sg13g2` by name, which another PDK does not provide, and `sak-drc.sh` runs the DRC against the rule deck of whatever `$PDK` says. The Makefile therefore compares `$PDK` against `REQUIRED_PDK` once when it is parsed, before any target runs. Switch the PDK with `sak-pdk ihp-sg13g2`, pass `REQUIRED_PDK=` to skip the check, or `REQUIRED_PDK=<pdk>` to require a different PDK.
+Every target except `help` and `clean` needs the `ihp-sg13g2` PDK. A wrong `$PDK`, for example `ihp-sg13cmos5l` from the sibling CMOS5L template, breaks this IP in both directions: the `rfpad` target reads the KLayout technology from `$PDK_ROOT/$PDK` and asks for `sg13g2` by name, which another PDK does not provide, and `sak-drc.py` runs the DRC against the rule deck of whatever `$PDK` says. The Makefile therefore compares `$PDK` against `REQUIRED_PDK` once when it is parsed, before any target runs. Switch the PDK with `sak-pdk ihp-sg13g2`, pass `REQUIRED_PDK=` to skip the check, or `REQUIRED_PDK=<pdk>` to require a different PDK.
 
 
 ### Individual Targets
@@ -60,9 +60,9 @@ Every target except `help` and `clean` needs the `ihp-sg13g2` PDK. A wrong `$PDK
 | ------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `rfpad`       | Generate GDS, LEF and Liberty via `rfpad.py`, which stops on a broken geometry or connectivity |
 | `verilog`     | Generate the Verilog blackbox stub |
-| `klayout-drc` | Run KLayout DRC using `sak-drc.sh`, passes only with exactly the waived `Pad.fR_M1` markers (usage: `make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [DRC_JOBS=<n>]`) |
-| `magic-drc`   | Run Magic DRC using `sak-drc.sh` (usage: `make magic-drc [CELL=<cellname>]`), not part of `make all` |
-| `gdscheck-drc` | Run gdscheck DRC using `sak-drc.sh` (usage: `make gdscheck-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [GDSCHECK_SUITE=<suite>\|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>]`) |
+| `klayout-drc` | Run KLayout DRC using `sak-drc.py`, passes only with exactly the waived `Pad.fR_M1` markers (usage: `make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [DRC_JOBS=<n>]`) |
+| `magic-drc`   | Run Magic DRC using `sak-drc.py` (usage: `make magic-drc [CELL=<cellname>]`), not part of `make all` |
+| `gdscheck-drc` | Run gdscheck DRC using `sak-drc.py` (usage: `make gdscheck-drc [CELL=<cellname>] [DRC_LEVEL=<precheck\|macro\|regular>] [GDSCHECK_SUITE=<suite>\|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>]`) |
 | `klayout-lvs-netlist` | Export the CDL netlist from Xschem |
 | `klayout-lvs` | Run KLayout LVS against the schematic |
 | `open`        | Browse this folder with `sak-open.py` and open each file in its tool |
@@ -98,7 +98,7 @@ A circuit on its own, higher supply can therefore drive this pad, but `vdd` has 
 
 | Part | fF | Source |
 | --- | --- | --- |
-| All metal on the node | 152.1 | Magic, `sak-pex.sh -m 2` |
+| All metal on the node | 152.1 | Magic, `sak-pex.py --mode 2` |
 | `diodevss_2kv` at 0.6 V | 27.2 | PDK model card |
 | `diodevdd_2kv` at 0.6 V to `vdd` | 24.6 | PDK model card |
 
@@ -114,7 +114,7 @@ The schematic carries the metal as four `Cm_*` capacitors, one per chip net, wit
 
 ## Design Rule Check (DRC) and LVS
 
-All flows use `sak-drc.sh` and `sak-lvs.sh` and write their reports into per-cell run folders under `verification/drc/` and `verification/lvs/`. Results on image `ghcr.io/iic-jku/iic-osic-tools:nightly` (`8ea7cab3bd18`), PDK `ac438346`:
+All flows use `sak-drc.py` and `sak-lvs.py` and write their reports into per-cell run folders under `verification/drc/` and `verification/lvs/`. Results on image `ghcr.io/iic-jku/iic-osic-tools:nightly` (`8ea7cab3bd18`), PDK `ac438346`:
 
 | Check | Result |
 | --- | --- |

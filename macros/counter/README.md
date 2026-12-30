@@ -732,7 +732,7 @@ The `EXT_MODE` parameter selects the extraction mode:
 - `2` = C-coupled
 - `3` = full-RC (default)
 
-**Magic PEX** uses `sak-pex.sh` (installed in the IIC-OSIC-TOOLS container):
+**Magic PEX** uses `sak-pex.py` (installed in the IIC-OSIC-TOOLS container):
 
 ```sh
 make magic-pex
@@ -740,7 +740,7 @@ make magic-pex CELL=counter_top
 make magic-pex CELL=counter_top EXT_MODE=1
 ```
 
-**KLayout PEX** uses `sak-pex.sh -k`, which extracts with the 2.5D engine of `kpex`. Both come with the image from `2026.11` on (kpex 0.10.0):
+**KLayout PEX** uses `sak-pex.py --engine kpex`, which extracts with the 2.5D engine of `kpex`. The image ships the engine from `2026.11` on (kpex 0.10.0):
 
 ```sh
 make klayout-pex
@@ -752,23 +752,23 @@ make klayout-pex CELL=counter_top EXT_MODE=1
 
 Both targets read `final/gds/<CELL>.gds`, so **`make build-top` (or at least `make copy-final`) has to have run first**. They abort with a clear message if the GDS is missing, instead of failing somewhere inside the extractor. Unlike the analog macro there is no Xschem schematic to hand to kpex as the reference netlist, so `klayout-pex` passes the LibreLane-extracted `netlist/spice/<CELL>.spice` instead. LibreLane writes the standard cells there as empty black boxes, which would leave the device check of kpex without devices, so the target first fills in their transistors from the CDL of the PDK (`sg13g2_stdcell.cdl`), in a temporary `netlist/pex/<CELL>_kpex_schematic.spice`.
 
-`klayout-pex` runs `sak-pex.sh -k` as for the analog macros: it keeps MIM and MOM capacitors as devices (`--blackbox y`), reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`) and ties the substrate port `sub!` of the 2.5D netlist to `PEX_SUB_NET` (default `VSS`), as Magic ties the substrate to `VSS`, so the netlist keeps the pins of `<CELL>_pex.sym`.
+`klayout-pex` runs `sak-pex.py --engine kpex` as for the analog macros: it keeps MIM and MOM capacitors as devices (`--blackbox y`), reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`) and ties the substrate port `sub!` of the 2.5D netlist to `PEX_SUB_NET` (default `VSS`), as Magic ties the substrate to `VSS`, so the netlist keeps the pins of `<CELL>_pex.sym`.
 
-In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh -c`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
+In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.py --cap-threshold`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
 
-For full-RC extraction (`EXT_MODE=3`), `magic-pex` additionally exposes the three `extresist` tuning parameters of `sak-pex.sh`. They are ignored in `EXT_MODE=1`/`2`:
+For full-RC extraction (`EXT_MODE=3`), `magic-pex` additionally exposes the three `extresist` tuning parameters of `sak-pex.py`. They are ignored in `EXT_MODE=1`/`2`:
 
-| Variable | `sak-pex.sh` option | Default | Meaning |
+| Variable | `sak-pex.py` option | Default | Meaning |
 | --- | --- | --- | --- |
-| `THRESHOLD` | `-t` | `10000` mOhm | only nets above this resistance are split into an RC network |
-| `MINRES` | `-r` | `1000` mOhm | resistors below this value are merged away |
-| `MINDELAY` | `-y` | `1` ps | nets with a smaller RC delay are not split (`0` = gate by resistance only) |
+| `THRESHOLD` | `--res-threshold` | `10000` mOhm | only nets above this resistance are split into an RC network |
+| `MINRES` | `--min-res` | `1000` mOhm | resistors below this value are merged away |
+| `MINDELAY` | `--min-delay` | `1` ps | nets with a smaller RC delay are not split (`0` = gate by resistance only) |
 
 ```sh
 make magic-pex CELL=counter_top EXT_MODE=3 THRESHOLD=5000 MINRES=500 MINDELAY=2
 ```
 
-The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.sh` option `-n <CELL>_pex`.
+The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.py` option `--name <CELL>_pex`.
 
 Both targets start by running `symbol-pex` (see above), so `schematic/xschem/<CELL>_pex.sym` always reflects the current cell symbol. The `.subckt` pin order in the extracted SPICE file is then reordered with `sak-pin-reorder.py` (installed in the IIC-OSIC-TOOLS container) to match that symbol's pin positions, matching by `sim_pinname` because the symbol and the layout use different pin names. Both targets finish by running [`scripts/check_pex_ports.py`](scripts/check_pex_ports.py), which verifies that every pin of the `.subckt` really reaches the circuit and fails the target otherwise. It is the same check the analog macro runs, see [`macros/inverter/README.md`](../inverter/README.md) for the three cases it catches.
 
