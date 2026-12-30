@@ -196,6 +196,7 @@ sim-view-xschem: ## Plot Xschem simulation results (usage: make sim-view-xschem 
 
 sim-cace: ## Run CACE simulations and collect the summary and result plots
 	cd $(CACE_DIR) && \
+	rm -rf _runs _docs netlist && \
 	mkdir -p results/inverter && \
 	\
 	cace inverter.yaml -p ac_mm_params ac_mc_params ac_params --parallel-parameters 1 && \

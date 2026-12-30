@@ -753,8 +753,8 @@ release: ## Copy the gds, netlist files and chip renders to the release folder a
 regression: ## Regression test target for IIC-OSIC-TOOLS
 # 	Analog macro: inverter (Xschem + CACE + layout scripts + DRC/LVS/PEX + build-top)
 	$(MAKE) -C $(MACROS_DIR)/inverter sim-xschem TB=inverter_tb_dc_vout
-# 	ONE CACE run: the lightweight AC VDD sweep (no Monte-Carlo) to keep runtime short.
-	cd $(MACROS_DIR)/inverter/verification/cace && cace inverter.yaml -p ac_params && rm -rf _runs _docs netlist
+# 	ONE CACE run: the lightweight AC VDD sweep (no Monte-Carlo) to keep runtime short. CACE exits 0 on a datasheet it rejects, but writes no summary.
+	cd $(MACROS_DIR)/inverter/verification/cace && rm -rf _runs _docs netlist && cace inverter.yaml -p ac_params && ls _runs/RUN_*/summary.md && rm -rf _runs _docs netlist
 # 	The layouts from their KLayout scripts, so the checks below run on what the scripts write with the installed PDK.
 	$(MAKE) -C $(MACROS_DIR)/inverter klayout-script-all
 # 	KLayout DRC, LVS and PEX and Magic LVS and PEX of the inverter_top cell.
