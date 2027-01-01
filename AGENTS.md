@@ -57,6 +57,7 @@ make check-macro-xor               # XOR of each macro and IP block in the chip 
 make check-via-redundancy          # single cuts that open a net in the chip's wiring, a report that never fails
 make check-current-density         # DC current of every wire and cut against the PDK limits, from the current budget
 make regression                    # the CI smoke test
+make regression-chip               # only its chip part, with the committed macros (also regression-macros and regression-chipify)
 make -C macros/counter lint-verilog-all     # Verilator lint (template macro)
 make -C macros/counter sim-rtl-verilog      # Icarus Verilog testbench
 make -C macros/counter sim-rtl-cocotb       # cocotb testbench

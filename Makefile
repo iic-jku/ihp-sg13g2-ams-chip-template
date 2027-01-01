@@ -750,7 +750,19 @@ release: ## Copy the gds, netlist files and chip renders to the release folder a
 
 
 # Regression Target
-regression: ## Regression test target for IIC-OSIC-TOOLS
+# Number of checks of the built chip that regression-chip runs at the same time. Each LVS run needs several GB.
+# Override with: make regression-chip REGRESSION_JOBS=<n>
+REGRESSION_JOBS ?= 1
+
+# The parts of the regression, which a CI can run on separate machines. Each part works on a fresh clone.
+regression: ## Regression test target for IIC-OSIC-TOOLS, all parts one after the other (usage: make regression [REGRESSION_JOBS=<n>])
+	$(MAKE) regression-macros
+	$(MAKE) regression-chip
+# 	Last, since Chipify 0.2.3 deletes /dev/null when it runs as root, as in CI, and LibreLane's Netgen LVS reads /dev/null (iic-jku/chipify#4).
+	$(MAKE) regression-chipify
+.PHONY: regression
+
+regression-macros: ## Part of the regression: the inverter and the counter macro
 # 	Analog macro: inverter (Xschem + CACE + layout scripts + DRC/LVS/PEX + build-top)
 	$(MAKE) -C $(MACROS_DIR)/inverter sim-xschem TB=inverter_tb_dc_vout
 # 	ONE CACE run: the lightweight AC VDD sweep (no Monte-Carlo) to keep runtime short.
@@ -796,8 +808,10 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) -C $(MACROS_DIR)/counter check-current-density
 	$(MAKE) -C $(MACROS_DIR)/counter generate-xspice
 	$(MAKE) -C $(MACROS_DIR)/counter sim-gl-xschem
+.PHONY: regression-macros
 
-# 	Top-level assembly
+# Run on its own, this part takes the committed views of the macros. In regression, it takes the ones built before.
+regression-chip: ## Part of the regression: build the chip and check it (usage: make regression-chip [REGRESSION_JOBS=<n>])
 	$(MAKE) init-submodules
 	$(MAKE) build-bondpad
 # 	Magic DRC of a cell it passes, so that a broken Magic fails the regression.
@@ -807,24 +821,19 @@ regression: ## Regression test target for IIC-OSIC-TOOLS
 	$(MAKE) lint-verilog
 # 	librelane-nodrc: full RTL-to-GDS. DRC is skipped for runtime.
 	$(MAKE) librelane-nodrc
-# 	gdscheck and KLayout DRC of the chip GDS this run built, so that a PDK or tool update that breaks the routing, the fill or a rule deck fails the regression.
 	$(MAKE) copy-gds
-	$(MAKE) check-macro-xor
-	$(MAKE) gdscheck-drc-regular
-	$(MAKE) klayout-drc-minimum
-# 	Via redundancy and current density of the same chip GDS, the latter from the current views the macros wrote above.
-# 	The current density check refuses the chip when its copy of the counter or the inverter differs from the macro built above.
-	$(MAKE) check-via-redundancy
-	$(MAKE) check-current-density
-# 	Top-level LVS of the chip this run built, against the netlists of the same run, as in make all.
 	$(MAKE) copy-netlist
-	$(MAKE) lec
-	$(MAKE) klayout-lvs CELL=$(TOP)_logo_fill
-	$(MAKE) magic-lvs CELL=$(TOP)_logo_fill
-# 	ONE Chipify case of the inverter: the nominal corner through all three testbenches, fails on a simulation error.
-# 	Last, since Chipify 0.2.3 deletes /dev/null when it runs as root, as in CI, and LibreLane's Netgen LVS reads /dev/null (iic-jku/chipify#4).
+# 	The checks read only the GDS and the netlists of the chip this run built, so they can run at the same time. The longest ones come first.
+# 	- LVS with both engines against the netlists of the same run, as in make all, and the equivalence check.
+# 	- gdscheck and KLayout DRC, so that a PDK or tool update that breaks the routing, the fill or a rule deck fails the regression.
+# 	- Via redundancy and current density, the latter from the current views of the macros. It refuses the chip when its copy of the counter or the inverter differs from the macro.
+	$(MAKE) -j$(REGRESSION_JOBS) CELL=$(TOP)_logo_fill magic-lvs klayout-lvs check-current-density klayout-drc-minimum gdscheck-drc-regular check-via-redundancy check-macro-xor lec
+.PHONY: regression-chip
+
+regression-chipify: ## Part of the regression: one Chipify case of the inverter macro
+# 	The nominal corner through all three testbenches, fails on a simulation error.
 	cd $(MACROS_DIR)/inverter/verification/chipify && chipify-cli -c inverter_corners.yaml --case 0
-.PHONY: regression
+.PHONY: regression-chipify
 # ================================================================================================
 
 
