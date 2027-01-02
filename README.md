@@ -1295,6 +1295,16 @@ The `regression` target is the project's end-to-end smoke test for the [IIC-OSIC
 make regression
 ```
 
+`make regression` runs its parts one after the other. Each part also works on its own on a fresh clone, so a CI can run them at the same time on separate machines:
+
+```sh
+make regression-macros                    # the inverter and the counter macro
+make regression-chip REGRESSION_JOBS=2    # build the chip and check it
+make regression-chipify                   # one Chipify case of the inverter
+```
+
+`regression-chip` on its own integrates the committed views of the macros, within `make regression` the ones built just before. `REGRESSION_JOBS=<n>` runs that many checks of the finished chip (DRC, LVS, XOR and the others) at the same time (default: 1). Each LVS run needs several GB of memory.
+
 This target also runs automatically in continuous integration: the [`regression`](.github/workflows/regression.yml) GitHub Actions workflow runs `make regression` inside the `IIC-OSIC-TOOLS` container on every push to `main` (and on manual dispatch), and its status is shown by the *Regression* badge at the top of this README.
 
 To keep the runtime low while still covering the full toolchain, the regression makes the following trade-offs:
@@ -1307,9 +1317,9 @@ To keep the runtime low while still covering the full toolchain, the regression 
 - Exactly **one** CACE parameter set is run (the AC VDD sweep `ac_params`, no Monte Carlo). Swap `ac_params` for `ac_mc_params` / `ac_mm_params` in the target to also exercise the Monte Carlo flow.
 - Exactly **one** Chipify case is run, the nominal corner of `inverter_corners.yaml` through its three testbenches (`--case 0`). It fails on a simulation error, not on a missed limit. It runs last, since Chipify 0.2.3 deletes `/dev/null` when it runs as root, as in CI, and the counter's LibreLane LVS reads `/dev/null` ([iic-jku/chipify#4](https://github.com/iic-jku/chipify/issues/4)).
 - The via redundancy, current view and current density run on the inverter and the counter, and the via redundancy and current density on the chip GDS the run built, from the current views written by the same run. The chip current density check refuses a GDS whose copy of the counter or the inverter differs from the macro the same run built, which the chip of the regression always matches, since it integrates those macros.
-- The top-level LVS runs last, on the chip the run built, as in `make all`: `copy-netlist` copies the netlists of the chip run into `netlist/`, and KLayout and Magic + Netgen check `chip_top_logo_fill`. Run locally, `copy-netlist` overwrites the committed chip netlists. The run times are in [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs).
+- The top-level LVS runs on the chip the run built, as in `make all`: `copy-netlist` copies the netlists of the chip run into `netlist/`, and KLayout and Magic + Netgen check `chip_top_logo_fill`. Run locally, `copy-netlist` overwrites the committed chip netlists. The run times are in [Top-Level Layout Versus Schematic (LVS)](#top-level-layout-versus-schematic-lvs).
 
-The regression runs bottom-up: first the inverter macro and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo), the lint of the chip RTL and finally the chip top-level LibreLane run that integrates the freshly built macros and IP, followed by `copy-gds`, the XOR of each macro in the chip GDS it built against the macro's own GDS, the DRC of that chip GDS and the via redundancy and current density check of that GDS, then `copy-netlist`, the logic equivalence check (`lec`) and the top-level LVS of that chip. After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb-overclock`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
+The regression runs bottom-up: first the inverter macro and the counter macro, then the top-level prerequisites (submodules, bondpad, RF pad, logo), the lint of the chip RTL and finally the chip top-level LibreLane run that integrates the freshly built macros and IP, followed by `copy-gds` and `copy-netlist` and the checks of that chip: the top-level LVS, the current density, the DRC, the via redundancy, the XOR of each macro in the chip GDS against the macro's own GDS and the logic equivalence check (`lec`). After the counter is hardened, `copy-final` copies its fresh `flow/final/` views into `macros/counter/final/`, so that the logic equivalence check (`lec`), the gate-level simulations (`sim-gl-cocotb`, `sim-gl-sdf-cocotb-overclock`, `sim-gl-sdf-cocotb`, `sim-gl-power-cocotb`) and the chip top-level integration use the freshly built outputs rather than the committed ones.
 
 The following tools and flows are checked:
 
